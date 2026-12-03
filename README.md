@@ -7,6 +7,7 @@ App web per disegnare forme col dito (o col mouse), inserire le misure e calcola
 ## Cosa fa
 
 - **Cartelle e sottocartelle** per organizzare i disegni (rinomina, elimina, duplica).
+- **Tabella misure (senza disegno):** in ogni cartella puoi creare una o più tabelle tipo Excel: per ogni riga scrivi descrizione (es. “muro 1”), lunghezza e altezza, e con **Calcola area** ottieni il totale in m². Le righe col **−** si sottraggono (porte, finestre). Unità mm, cm o m; nelle caselle si possono scrivere anche conti (es. `2,5+1,2` o `3x2`).
 - **Strumenti 2D:** linee, mano libera e **Forme**: rettangolo, quadrato, cerchio, ellisse, ovale, semicerchio, quarto di cerchio, settore, segmento circolare, semiluna, corona circolare, mezza corona, triangoli (3 lati, equilatero, isoscele, rettangolo), trapezi, parallelogramma, rombo, pentagono, esagono, ottagono, poligono regolare, stella, forme a L, T e U.
 - **Misure:** tocca un lato (o una forma) e scrivi la misura in mm, cm, m o km. Cambiare unità cambia solo l'etichetta: i numeri restano quelli (4 cm → 4 m) e il disegno resta identico.
 - **Forme composte:** se due forme si toccano lungo un lato, tocca quel lato e scegli “Elimina questa linea e unisci” (oppure seleziona una forma → “Unisci con un’altra forma”): diventano un’unica forma con la sua area.
