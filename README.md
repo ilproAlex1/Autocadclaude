@@ -26,5 +26,5 @@ App web per disegnare forme col dito (o col mouse), inserire le misure e calcola
 
 ## Note
 
-- È un unico file (`index.html`), senza dipendenze: funziona anche aprendolo con doppio clic.
+- L'app è tutta in `index.html`, senza dipendenze: funziona anche aprendola con doppio clic. La cartella `icone` e `manifest.webmanifest` servono solo per l'icona.
 - Aperta da GitHub Pages o dal file, i disegni restano nel browser del dispositivo (usa il backup per spostarli).
