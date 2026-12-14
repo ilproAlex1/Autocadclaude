@@ -155,9 +155,7 @@ input,select{-webkit-user-select:text;user-select:text}
 .tb-wrap{flex:1;overflow:auto;padding:12px 10px;padding-bottom:120px}
 /* --tbg e --tln: colore della tabella, dal numero nel nome */
 .tbx{max-width:760px;margin:0 auto 30px;scroll-margin-top:12px}
-.tbx-head,.tbx-sub{display:flex;align-items:center;gap:6px;margin-bottom:6px}
-.tbx-sub{justify-content:flex-end}
-.tbx-sub label{font-size:13px;color:var(--mut)}
+.tbx-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .tbx-name{flex:1;min-width:0;font:inherit;font-size:17px;font-weight:700;padding:8px 10px;border:1px solid var(--tln,var(--line));border-radius:10px;background:var(--tbg,#fff);color:var(--txt);outline:none}
 .tbx-name:focus{border-color:var(--acc)}
 .tbx .unit-sel{border-color:var(--tln,var(--line));background:var(--tbg,#fff)}
@@ -166,26 +164,27 @@ input,select{-webkit-user-select:text;user-select:text}
 .mv .btn{text-align:left;font-size:15px;padding:10px 12px;word-break:break-word}
 .tbx-head .tb-x{font-size:20px;width:36px;height:36px;flex-shrink:0}
 .tb{background:var(--tbg,#fff);border:1px solid var(--tln,var(--line));border-radius:14px;overflow:hidden}
-.tb-row{display:grid;grid-template-columns:minmax(0,1fr) 68px minmax(142px,1.15fr) 26px;gap:4px;align-items:center;padding:4px 4px 4px 3px;border-top:1px solid var(--tln,var(--line))}
-.tb-row select{width:100%;min-width:0;font:inherit;font-size:14px;padding:8px 1px;border:1px solid var(--tln,var(--line));border-radius:8px;background:rgba(255,255,255,.75);color:var(--txt)}
+.tb-row{display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(168px,1.3fr) 24px;gap:4px;align-items:center;padding:4px 4px 4px 3px;border-top:1px solid var(--tln,var(--line))}
+.tb-row select{width:100%;min-width:0;font:inherit;font-size:14px;padding:8px 1px;border:1px solid var(--tln,var(--line));border-radius:8px;background:rgba(255,255,255,.75);color:var(--txt);-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center;cursor:pointer}
 .tb .tb-row.head{border-top:0;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.02em;padding:8px 4px 8px 8px}
+.tb-row.head span:nth-child(n+2){text-align:center}
+.tb-row.head span:nth-child(2){margin:0 -6px}
 .tb-row .lg{display:flex;align-items:center;min-width:0}
 .tb-row .lg b{padding-left:5px;font-size:17px;color:var(--danger)}
-.tb-row .ms{display:flex;flex-wrap:wrap;align-items:center;gap:0 3px;min-width:0}
+.tb-row .ms{display:flex;align-items:center;gap:3px;min-width:0}
 .tb-row .ms .num{flex:1 1 0}
-.tb-row .ms select{flex:0 0 52px}
-.tb-row .ms select.fmt{flex:0 0 72px}
+.tb-row .ms select{flex:0 0 46px}
+.tb-row .ms select.fmt{flex:0 0 66px}
 .tb-row .ms i{font-style:normal;font-size:13px;color:var(--mut)}
 .tb-row input{width:100%;min-width:0;font:inherit;font-size:15px;padding:8px 5px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--txt);outline:none}
 .tb-row input:focus{border-color:var(--acc);background:#fff}
-.tb-row input.num{text-align:right;background:rgba(255,255,255,.75)}
+.tb-row input.num{text-align:center;padding:8px 2px;background:rgba(255,255,255,.75)}
 .tb-row input.num::placeholder{font-size:12.5px}
 .tb-row input.bad{border-color:var(--danger);background:#fdecec}
-.tb-row .ar{flex:1 0 100%;text-align:right;font-weight:700;font-size:13.5px;padding:2px 5px 1px 0}
-.tb-row .ar:empty{display:none}
+.tb-row .ar{flex:0 0 auto;min-width:68px;text-align:center;white-space:nowrap;font-weight:700;font-size:13px}
 .tb-row.minus .ar,.tb-row.minus input{color:var(--danger)}
 .tb-x{border:0;background:none;color:var(--mut);font-size:16px;cursor:pointer;width:30px;height:30px;border-radius:8px;padding:0}
-.tb-row .tb-x{width:26px}
+.tb-row .tb-x{width:24px}
 .tb-x:active{background:var(--bg)}
 .tb-plus{display:block;width:100%;border:0;border-top:1px solid var(--tln,var(--line));background:none;font:inherit;font-size:22px;font-weight:700;line-height:1;padding:10px;color:var(--acc);cursor:pointer}
 .tb-plus:active{background:rgba(255,255,255,.6)}
@@ -307,10 +306,12 @@ input,select{-webkit-user-select:text;user-select:text}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '13';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '14';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['14', ['<b>Tabella più semplice:</b> scritte in mezzo alle caselle e niente frecce su tipologia e misure.',
+    '<b>Rivestimento:</b> tutto in una riga e sempre in metri. Le misure che erano in cm o mm vengono convertite da sole.']],
   ['13', ['<b>Pavimass e CEB:</b> in alto a sinistra scegli la ditta. Ognuna ha i suoi clienti. Quelli che c’erano già sono in Pavimass: per spostarne uno premi ⋯ e poi Sposta in.',
     '<b>Sposta in…:</b> con i tre puntini ⋯ sposti un appartamento, un disegno, un lavoro o un cliente dove vuoi, anche in un altro cliente o nell’altra ditta.',
     '<b>Nuovo cliente</b>, poi <b>Nuovo lavoro</b>, poi <b>Nuovo appartamento</b>: il pulsante è sempre in basso a sinistra.',
@@ -1186,6 +1187,13 @@ function rowQty(r, t){
   const h = evalNum(r.h), f = TB_F[t.unit] || 1;
   return ok(h) ? {v:(l / f) * (h / f), u:'m²'} : null;
 }
+/* dalla versione 14 lunghezza e altezza sono sempre in metri: quelle scritte in cm o mm si convertono aprendo la tabella */
+function tableToMeters(t){
+  const f = TB_F[t.unit]; if(!f || f === 1) return;
+  const conv = (r, k) => { const v = evalNum(r[k]); if(v != null && !isNaN(v)) r[k] = (v / f).toLocaleString('it-IT', {maximumFractionDigits:6, useGrouping:false}); };
+  t.rows.forEach(r => { conv(r, 'h'); if(TB_TYPES[rowKind(r, t)].rect) conv(r, 'l'); });
+  t.unit = 'm'; tbSave(t);
+}
 /* somme di una o più tabelle, divise per tipologia */
 function tableCalc(ts){
   const c = {n:0, miss:0, sums:[]};
@@ -1256,6 +1264,7 @@ function moveTables(fid, ids){
 }
 function openTable(fid){
   T = {fid}; if(!openTables().length){ T = null; return; }
+  openTables().forEach(tableToMeters);
   $('#home').classList.add('hidden'); $('#sheet').classList.remove('hidden');
   renderTable();
   $('#tbWrap').scrollTop = 0;
@@ -1303,7 +1312,6 @@ function tableHTML(t){
     <div class="tbx-head"><input class="tbx-name" data-k="name" value="${esc(t.name)}" maxlength="60" autocomplete="off" aria-label="Nome dell’appartamento">
       <select class="unit-sel" data-k="piano" aria-label="Piano">${opt('', fl, 'Piano…')}${TB_FLOORS.map(x => opt(x, fl)).join('')}${fl && !TB_FLOORS.includes(fl) ? opt(fl, fl) : ''}${opt('+', '', 'Scrivi tu…')}</select>
       <button class="tb-x" data-tmenu aria-label="Opzioni appartamento">⋯</button></div>
-    ${t.rows.some(r => TB_TYPES[rowKind(r, t)].rect) ? `<div class="tbx-sub"><label>Lungh. × alt. in <select class="unit-sel" data-k="unit">${['mm','cm','m'].map(u => opt(u, t.unit)).join('')}</select></label></div>` : ''}
     <div class="tb">
       <div class="tb-row head"><span>Luogo</span><span>Tipologia</span><span>Misure</span><span></span></div>
       ${t.rows.map((r, i) => `<div class="tb-row ${r.minus?'minus':''}" data-r="${esc(r.id)}">
@@ -1357,7 +1365,7 @@ $('#tbWrap').addEventListener('change', async e => {
     if(!v) return renderTable();
     v = k === 'f' ? v.replace(/\s*[x×*]\s*/gi, 'x').slice(0, 20) : v.slice(0, 30);
   }
-  if(k === 'unit' || k === 'piano') t[k] = v; else if(r) r[k] = v; else return;
+  if(k === 'piano') t.piano = v; else if(r) r[k] = v; else return;
   tbSave(t); renderTable();
 });
 $('#tbWrap').addEventListener('keydown', e => {
