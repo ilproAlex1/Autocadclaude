@@ -42,11 +42,9 @@ input,select{-webkit-user-select:text;user-select:text}
 .card .more:active{background:var(--bg)}
 .card .ico{width:44px;height:36px;color:#f2b632}
 .card .name{font-weight:650;word-break:break-word;padding-right:26px;font-size:15px}
+.card .name.sal{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;padding-right:0}
+.name.sal small,.title-btn .sal small{display:inline;font-size:12.5px;font-weight:500;color:var(--mut)}
 .card .meta{font-size:12px;color:var(--mut)}
-.card .upd{margin-top:2px;line-height:1.35}
-.upd-bar{flex-shrink:0;background:#fff;border-bottom:1px solid var(--line);padding:5px 14px;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.upd-bar b{color:var(--txt);font-weight:650}
-.card .upd b{color:var(--txt);font-weight:650}
 .thumb{height:96px;background:#f8fafc;border:1px solid #eef1f5;border-radius:10px;margin-bottom:4px;overflow:hidden}
 .thumb svg{width:100%;height:100%;display:block}
 .empty{text-align:center;color:var(--mut);margin-top:12vh;padding:0 24px;line-height:1.5}
@@ -154,7 +152,7 @@ input,select{-webkit-user-select:text;user-select:text}
 .card.tab .ico{color:#16a34a}
 .tb-wrap{flex:1;overflow:auto;padding:12px 10px;padding-bottom:120px}
 /* --tbg e --tln: colore della tabella, dal numero nel nome */
-.tbx{max-width:760px;margin:0 auto 30px;scroll-margin-top:12px}
+.tbx{max-width:760px;margin:0 auto 14px;scroll-margin-top:12px}
 .tbx-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .tbx-name{flex:1;min-width:0;font:inherit;font-size:17px;font-weight:700;padding:8px 10px;border:1px solid var(--tln,var(--line));border-radius:10px;background:var(--tbg,#fff);color:var(--txt);outline:none}
 .tbx-name:focus{border-color:var(--acc)}
@@ -168,13 +166,15 @@ input,select{-webkit-user-select:text;user-select:text}
 .tb-row select{width:100%;min-width:0;font:inherit;font-size:14px;padding:8px 1px;border:1px solid var(--tln,var(--line));border-radius:8px;background:rgba(255,255,255,.75);color:var(--txt);-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center;cursor:pointer}
 .tb .tb-row.head{border-top:0;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.02em;padding:8px 4px 8px 8px}
 .tb-row.head span:nth-child(n+2){text-align:center}
-.tb-row.head span:nth-child(2){margin:0 -6px}
 .tb-row .lg{display:flex;align-items:center;min-width:0}
 .tb-row .lg b{padding-left:5px;font-size:17px;color:var(--danger)}
 .tb-row .ms{display:flex;align-items:center;gap:3px;min-width:0}
 .tb-row .ms .num{flex:1 1 0}
-.tb-row .ms select{flex:0 0 46px}
-.tb-row .ms select.fmt{flex:0 0 66px}
+.tb-row .ms select{text-overflow:ellipsis}
+.tb-row .ms select.um{flex:1 0 46px;font-size:16px;font-weight:700}
+.tb-row .ms .num.q{flex:0 1 88px}
+.tb-row .dr{flex:1 1 0;min-width:0;font:inherit;font-size:14px;font-weight:700;padding:8px 4px;border:1px solid var(--tln,var(--line));border-radius:8px;background:rgba(255,255,255,.75);color:var(--txt);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-row .ms select.fmt{flex:0 0 62px}
 .tb-row .ms i{font-style:normal;font-size:13px;color:var(--mut)}
 .tb-row input{width:100%;min-width:0;font:inherit;font-size:15px;padding:8px 5px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--txt);outline:none}
 .tb-row input:focus{border-color:var(--acc);background:#fff}
@@ -186,11 +186,12 @@ input,select{-webkit-user-select:text;user-select:text}
 .tb-x{border:0;background:none;color:var(--mut);font-size:16px;cursor:pointer;width:30px;height:30px;border-radius:8px;padding:0}
 .tb-row .tb-x{width:24px}
 .tb-x:active{background:var(--bg)}
-.tb-plus{display:block;width:100%;border:0;border-top:1px solid var(--tln,var(--line));background:none;font:inherit;font-size:22px;font-weight:700;line-height:1;padding:10px;color:var(--acc);cursor:pointer}
-.tb-plus:active{background:rgba(255,255,255,.6)}
-.tb-actions{display:flex;gap:6px;margin-top:8px;justify-content:space-between}
-.tb-actions .btn{font-size:14px;padding:10px 12px;white-space:nowrap}
-.tb-upd{font-size:12px;color:var(--mut);margin-top:6px}
+.tb-plus{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--tln,var(--line))}
+.tb-plus button{border:0;border-left:1px solid var(--tln,var(--line));background:none;font:inherit;font-size:24px;font-weight:700;line-height:1;height:44px;padding:0;color:var(--acc);cursor:pointer}
+.tb-plus button:first-child{border-left:0}
+.tb-plus [data-minus]{color:var(--danger)}
+.tb-plus [data-draw]{font-size:15px}
+.tb-plus button:active{background:rgba(255,255,255,.6)}
 .tb-res{margin-top:10px;background:var(--tbg,#fff);border:1px solid var(--tln,var(--line));border-radius:14px;padding:6px 14px}
 .tb-res .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--tln,var(--line));font-size:15px}
 .tb-res .row:first-child{border-top:0}
@@ -198,7 +199,9 @@ input,select{-webkit-user-select:text;user-select:text}
 .tb-res .row:first-child b{white-space:normal}
 .tb-res small{display:block;color:var(--mut);font-size:12px}
 .calc-bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:center;z-index:5}
-.calc-bar .btn{font-size:17px;padding:13px 22px}
+.calc-bar{gap:8px}
+.calc-bar .btn{font-size:14px;padding:13px 10px;white-space:nowrap}
+.tb-row select.long{font-size:11px;padding:10px 0}
 /* novità della versione */
 .news h4{margin:14px 0 4px;font-size:14px;color:var(--acc)}
 .news ul{margin:0;padding-left:20px;font-size:15px;line-height:1.5}
@@ -229,9 +232,9 @@ input,select{-webkit-user-select:text;user-select:text}
     <select id="unitSel" class="unit-sel" aria-label="Unità di misura">
       <option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option><option value="km">km</option>
     </select>
+    <button id="btnOk" class="btn sm primary hidden">✓ Conferma</button>
     <button id="btnPdf" class="icon-btn" aria-label="Computo metrico e PDF" title="Computo metrico e PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M14 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h4.5"/></svg></button>
   </header>
-  <div id="edUpd" class="upd-bar hidden"></div>
   <div id="stage">
     <canvas id="cv"></canvas>
     <div id="hint" class="hint"></div>
@@ -295,7 +298,7 @@ input,select{-webkit-user-select:text;user-select:text}
     <div id="tbTitle" class="title-btn" style="cursor:default"></div>
   </header>
   <main class="tb-wrap" id="tbWrap"></main>
-  <div class="calc-bar"><button class="btn primary shadow" id="tbCalc">🧮 Calcola totali</button></div>
+  <div class="calc-bar" style="justify-content:space-between"><button class="btn primary" id="tbCalc">🧮 Calcola totali</button><button class="btn" id="tbAdd">＋ Aggiungi appartamento</button></div>
 </div>
 
 <div id="login" class="screen login hidden"><div class="login-box" id="loginBox"></div></div>
@@ -306,10 +309,17 @@ input,select{-webkit-user-select:text;user-select:text}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '15';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '16';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['16', ['<b>Nuovo Sal:</b> dentro un lavoro, in basso a sinistra. Si chiamano da soli Sal N1, Sal N2… con accanto la data di creazione. Gli appartamenti si fanno dentro il Sal.',
+    '<b>Disegno nella tabella:</b> sotto le righe ci sono +, − e Disegno. Disegni la forma, premi Conferma e diventa una riga con la sua area. Per riaprirlo tocca la matita.',
+    '<b>Tipo:</b> oltre a quelli che ci sono puoi scriverne uno tuo.',
+    '<b>Unità:</b> tocca m², ml o pz accanto alla misura per cambiarla, o scrivine una tua.',
+    '<b>Formato:</b> quelli che aggiungi tu si mettono da soli tra i quadrati o i rettangolari.',
+    '<b>Aggiungi appartamento</b> è in basso a destra, accanto a Calcola totali.',
+    'Tolta la scritta “Ultimo aggiornamento fatto da …”.']],
   ['15', ['<b>Nuova icona</b> dell’app, con il metro.']],
   ['14', ['<b>Tabella più semplice:</b> scritte in mezzo alle caselle e niente frecce su tipologia e misure.',
     '<b>Rivestimento:</b> tutto in una riga e sempre in metri. Le misure che erano in cm o mm vengono convertite da sole.']],
@@ -581,7 +591,7 @@ function cloudDrain(){
   if(curFolder && !db.folders.find(f => f.id === curFolder)) curFolder = null;
   const after = seen();
   if(before != null && after == null){
-    if(D){ D = null; $('#editor').classList.add('hidden'); $('#home').classList.remove('hidden'); } else closeTable(true);
+    if(D){ D = null; drawFor = null; $('#editor').classList.add('hidden'); $('#home').classList.remove('hidden'); } else closeTable(true);
     renderHome(); cloudNote('Quello che avevi aperto è stato eliminato da un’altra persona.');
   } else if(D){
     if(after !== before){
@@ -709,24 +719,6 @@ async function cloudFail(e){
 window.addEventListener('online', () => cloudSchedule(300));
 window.addEventListener('offline', () => { if(CL.on) setAcct('error'); });
 
-/* ---- "Ultimo aggiornamento fatto da ..." ---- */
-function whenText(ms){
-  const d = new Date(ms), day = x => new Date(x).setHours(0,0,0,0), diff = Math.round((day(Date.now()) - day(ms)) / 864e5);
-  const h = d.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
-  if(diff === 0) return 'oggi alle ' + h;
-  if(diff === 1) return 'ieri alle ' + h;
-  return d.toLocaleDateString('it-IT', d.getFullYear() === new Date().getFullYear() ? {day:'numeric', month:'short'} : {day:'numeric', month:'short', year:'numeric'}) + ' alle ' + h;
-}
-function folderMeta(fid){   // la modifica più recente nella cartella e in tutto quello che contiene
-  const ids = descendants(fid);
-  return ids.map(i => 'f_' + i).concat(
-    db.folders.filter(f => ids.includes(f.id)).flatMap(f => (f.tables || []).map(t => 't_' + t.id)),
-    db.drawings.filter(d => ids.includes(d.folderId)).map(d => 'd_' + d.id)
-  ).map(k => CL.meta[k]).filter(Boolean).sort((a,b) => b.at - a.at)[0];
-}
-const updText = m => m ? `Ultimo aggiornamento fatto da <b>${esc(m.by)}</b>, ${whenText(m.at)}` : 'Non ancora salvato online';
-const updLine = m => CL.on ? `<div class="meta upd">${updText(m)}</div>` : '';
-function updBar(sel, k){ const b = $(sel); b.classList.toggle('hidden', !CL.on); b.innerHTML = CL.on ? updText(CL.meta[k]) : ''; }
 
 let noteT = null;
 function cloudNote(m){ const n = $('#note'); n.textContent = m; n.classList.remove('hidden'); clearTimeout(noteT); noteT = setTimeout(() => n.classList.add('hidden'), 5000); }
@@ -812,7 +804,7 @@ function cloudStart(name, cached){
 function cloudStop(){
   if(CL.unsub) CL.unsub();
   [CL.timer, CL.drainT, CL.rescueT].forEach(clearTimeout);
-  closeModal(); clearTimeout(tbSaveT); T = null; D = null;
+  closeModal(); clearTimeout(tbSaveT); T = null; D = null; drawFor = null;
   ['editor','sheet'].forEach(x => $('#' + x).classList.add('hidden')); $('#home').classList.remove('hidden');
   Object.assign(CL, {on:false, ready:false, unsub:null, user:null, name:'', synced:{}, rev:{}, meta:{}, wait:{}});
   db = loadDB(); acct.name = ''; curFolder = null; setAcct('local'); renderHome();
@@ -987,11 +979,21 @@ function paramForm(o){
 }
 
 /* =================== HOME / CARTELLE =================== */
-/* Livelli: ditta > cliente (cartella nella radice) > lavoro (sottocartella) > appartamenti e disegni.
+/* Livelli: ditta > cliente (cartella nella radice) > lavoro (sottocartella) > Sal (f.sal = numero) > appartamenti e disegni.
+   Gli appartamenti fatti prima della versione 16 stanno direttamente nel lavoro.
    La ditta sta solo nella cartella del cliente (f.ditta); chi non ce l'ha è di Pavimass. */
 const DITTE = {pavimass:'Pavimass', ceb:'CEB'};
 const curDitta = () => DITTE[opts.ditta] ? opts.ditta : 'pavimass';
 const dittaOf = f => DITTE[f.ditta] ? f.ditta : 'pavimass';
+const byName = (a, b) => a.name.localeCompare(b.name, 'it', {numeric:true});
+const salDate = f => f.sal ? `<small>${new Date(f.created).toLocaleDateString('it-IT', {day:'2-digit', month:'2-digit', year:'numeric'})}</small>` : '';
+const inLavoro = path => path.length === 2 && !path[1].sal;   // qui si creano i Sal
+function newSal(pid){
+  const n = Math.max(0, ...db.folders.filter(f => f.parentId === pid && f.sal).map(f => Math.max(f.sal, +(/^\s*sal\s+n\s*(\d+)\s*$/i.exec(f.name) || [])[1] || 0))) + 1;
+  const f = {id:uid(), name:'Sal N' + n, sal:n, parentId:pid, created:Date.now()};
+  db.folders.push(f); persist(); renderHome();
+  const c = $(`[data-folder="${f.id}"]`); if(c) c.scrollIntoView({block:'nearest'});
+}
 function setDitta(k){ opts.ditta = k; saveOpts(); }
 let curFolder = null;
 const ICON_FOLDER = `<svg class="ico" viewBox="0 0 44 36"><path d="M2 6a3 3 0 013-3h11l4 4h19a3 3 0 013 3v21a3 3 0 01-3 3H5a3 3 0 01-3-3z" fill="currentColor"/><path d="M2 12h40v19a3 3 0 01-3 3H5a3 3 0 01-3-3z" fill="#f7c94b"/></svg>`;
@@ -1002,7 +1004,10 @@ function folderPath(id){
   return path;
 }
 function countIn(fid){
-  return { f: db.folders.filter(x => x.parentId === fid).length, d: db.drawings.filter(x => x.folderId === fid).length };
+  // f = cartelle (di cui s = Sal) che contiene; t e d = appartamenti e disegni, anche quelli più dentro
+  const sub = db.folders.filter(x => x.parentId === fid), ids = descendants(fid), inTab = tableDrawings();
+  return { f: sub.length, s: sub.filter(x => x.sal).length,
+    t: db.folders.filter(x => ids.includes(x.id)).reduce((n, x) => n + (x.tables || []).length, 0), d: db.drawings.filter(x => ids.includes(x.folderId) && !inTab.has(x.id)).length };
 }
 function descendants(fid){
   const out = [fid];
@@ -1029,35 +1034,37 @@ function renderHome(){
   $('#crumbs').querySelectorAll('[data-ditta]').forEach(b => b.onclick = () => { setDitta(b.dataset.ditta); renderHome(); $('#list').scrollTop = 0; });
   $('#btnUp').classList.toggle('hidden', !curFolder);
   const level = path.length;   // 0 = clienti, 1 = lavori di un cliente, 2 o più = dentro un lavoro
-  $('#btnNewFolder').textContent = ['📁 Nuovo cliente', '📁 Nuovo lavoro'][level] || '🏠 Nuovo appartamento';
+  $('#btnNewFolder').textContent = ['📁 Nuovo cliente', '📁 Nuovo lavoro'][level] || (inLavoro(path) ? '📋 Nuovo Sal' : '🏠 Nuovo appartamento');
   $('#fab').classList.toggle('hidden', level < 2);
 
-  const subs = db.folders.filter(f => f.parentId === curFolder && (level || dittaOf(f) === curDitta())).sort((a,b) => a.name.localeCompare(b.name, 'it'));
-  const draws = curFolder ? db.drawings.filter(d => d.folderId === curFolder).sort((a,b) => b.updated - a.updated) : [];
+  const subs = db.folders.filter(f => f.parentId === curFolder && (level || dittaOf(f) === curDitta())).sort(byName);
+  const inTab = tableDrawings();   // quelli nelle tabelle si aprono da lì
+  const draws = curFolder ? db.drawings.filter(d => d.folderId === curFolder && !inTab.has(d.id)).sort((a,b) => b.updated - a.updated) : [];
   const curF = curFolder ? db.folders.find(f => f.id === curFolder) : null;
   let html = '';
   const tabs = curF && curF.tables || [];
   if(tabs.length){   // un solo collegamento: gli appartamenti stanno tutti nella stessa pagina
-    const last = tabs.map(t => CL.meta['t_' + t.id]).filter(Boolean).sort((a,b) => b.at - a.at)[0];
     html += `<div class="grid"><div class="card tab" id="tbOpen">${ICON_TABLE}<div class="name">Appartamenti</div>
-      <div class="meta">${tabs.map(t => esc(t.name)).join(', ')}</div>${updLine(last)}
+      <div class="meta">${tabs.map(t => esc(t.name)).join(', ')}</div>
       <button class="more" id="tbMore" aria-label="Opzioni">⋯</button></div></div>`;
   }
   if(!subs.length && !draws.length && !tabs.length)
-    html += `<div class="empty"><div class="big">📐</div>${['<b>' + DITTE[curDitta()] + '</b><br>Nessun cliente.', 'Nessun lavoro.'][level] || 'Nessun appartamento e nessun disegno.'}</div>`;
-  if(subs.length){
-    html += `<div class="sec-title">${['Clienti','Lavori'][level] || 'Cartelle'}</div><div class="grid">` + subs.map(f => {
+    html += `<div class="empty"><div class="big">📐</div>${['<b>' + DITTE[curDitta()] + '</b><br>Nessun cliente.', 'Nessun lavoro.'][level] || (inLavoro(path) ? 'Nessun Sal.' : 'Nessun appartamento e nessun disegno.')}</div>`;
+  const folderCards = (title, list) => {
+    if(list.length) html += `<div class="sec-title">${title}</div><div class="grid">` + list.map(f => {
       const c = countIn(f.id);
-      return `<div class="card" data-folder="${f.id}">${ICON_FOLDER}<div class="name">${esc(f.name)}</div>
-        <div class="meta">${[!level || c.f ? (level ? plural(c.f,'cartella','cartelle') : plural(c.f,'lavoro','lavori')) : '',
-          level || (f.tables||[]).length ? plural((f.tables||[]).length,'appartamento','appartamenti') : '', c.d ? plural(c.d,'disegno','disegni') : ''].filter(Boolean).join(' · ')}</div>${CL.on ? updLine(folderMeta(f.id)) : ''}
+      return `<div class="card" data-folder="${f.id}">${ICON_FOLDER}<div class="name ${f.sal ? 'sal' : ''}"><span>${esc(f.name)}</span>${salDate(f)}</div>
+        <div class="meta">${[level ? '' : plural(c.f,'lavoro','lavori'), level && c.s ? c.s + ' Sal' : '', level && c.f > c.s ? plural(c.f - c.s,'cartella','cartelle') : '',
+          level || c.t ? plural(c.t,'appartamento','appartamenti') : '', c.d ? plural(c.d,'disegno','disegni') : ''].filter(Boolean).join(' · ')}</div>
         <button class="more" data-fmenu="${f.id}" aria-label="Opzioni">⋯</button></div>`;
     }).join('') + `</div>`;
-  }
+  };
+  folderCards('Sal', subs.filter(f => f.sal));
+  folderCards(['Clienti','Lavori'][level] || 'Cartelle', subs.filter(f => !f.sal));
   if(draws.length){
     html += `<div class="sec-title">Disegni</div><div class="grid">` + draws.map(d =>
       `<div class="card" data-draw="${d.id}"><div class="thumb">${thumbSVG(d)}</div><div class="name">${esc(d.name)}</div>
-        <div class="meta">${CL.on ? plural(d.shapes.length,'forma','forme') : new Date(d.updated).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})}${(d.solids||[]).length ? ' · 3D: ' + plural(d.solids.length,'solido','solidi') : ''}</div>${updLine(CL.meta['d_' + d.id])}
+        <div class="meta">${CL.on ? plural(d.shapes.length,'forma','forme') : new Date(d.updated).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})}${(d.solids||[]).length ? ' · 3D: ' + plural(d.solids.length,'solido','solidi') : ''}</div>
         <button class="more" data-dmenu="${d.id}" aria-label="Opzioni">⋯</button></div>`).join('') + `</div>`;
   }
   $('#list').innerHTML = html;
@@ -1087,11 +1094,11 @@ function thumbSVG(d){
 /* scelta di dove spostare qualcosa. o.here = dove si trova adesso, o.not = cartelle da non proporre (se stessa e
    quelle che contiene), o.root = si può mettere anche direttamente in una ditta: diventa un cliente */
 function pickPlace(what, o, fn){
-  const places = [], kids = p => db.folders.filter(f => f.parentId === p && !(o.not || []).includes(f.id)).sort((a,b) => a.name.localeCompare(b.name, 'it'));
-  const tree = (f, n) => { places.push({id:f.id, name:f.name, n}); kids(f.id).forEach(x => tree(x, n + 1)); };
+  const places = [], kids = p => db.folders.filter(f => f.parentId === p && !(o.not || []).includes(f.id)).sort(byName);
+  const tree = (f, n) => { places.push({id:f.id, name:f.name, sal:f.sal, n}); kids(f.id).forEach(x => tree(x, n + 1)); };
   Object.keys(DITTE).forEach(k => { places.push({ditta:k, name:DITTE[k], n:0}); kids(null).filter(f => dittaOf(f) === k).forEach(f => tree(f, 1)); });
   openModal(`<h3>Sposta “${esc(what)}” in…</h3><div class="mv">${places.map((p, i) => p.ditta && !o.root ? `<div class="cm-h">${p.name}</div>`
-    : `<button class="btn" data-i="${i}" style="margin-left:${p.n * 18}px" ${(p.id || p.ditta) === o.here ? 'disabled' : ''}>${p.ditta ? '🏢' : p.n === 1 ? '👤' : '📁'} ${esc(p.name)}${(p.id || p.ditta) === o.here ? ' (è qui)' : ''}</button>`).join('')}</div>
+    : `<button class="btn" data-i="${i}" style="margin-left:${p.n * 18}px" ${(p.id || p.ditta) === o.here ? 'disabled' : ''}>${p.ditta ? '🏢' : p.sal ? '📋' : p.n === 1 ? '👤' : '📁'} ${esc(p.name)}${(p.id || p.ditta) === o.here ? ' (è qui)' : ''}</button>`).join('')}</div>
     <div class="mrow"><button class="btn ghost" id="mCancel">Annulla</button></div>`);
   $('#mCancel').onclick = closeModal;
   $('#modalBox').querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
@@ -1124,11 +1131,11 @@ function folderMenu(id){
       x.parentId = to; if(to) delete x.ditta; else x.ditta = ditta;
       persist(); renderHome();
     })},
-    {label: client ? '📁 Nuovo lavoro' : '📁 Nuova sottocartella qui', fn: async () => { const nf = await newFolder(f.id); if(nf){ curFolder = f.id; renderHome(); } }},
+    ...(f.sal ? [] : [{label: client ? '📁 Nuovo lavoro' : '📁 Nuova sottocartella qui', fn: async () => { const nf = await newFolder(f.id); if(nf){ curFolder = f.id; renderHome(); } }}]),
     {label: client ? '🗑 Elimina cliente' : '🗑 Elimina', danger:true, fn: async () => {
-      const ids = descendants(id);
+      const ids = descendants(id), c = countIn(id);
       const nd = db.drawings.filter(d => ids.includes(d.folderId)).length, nt = db.folders.filter(x => ids.includes(x.id)).flatMap(x => x.tables || []).length;
-      const ok = await askConfirm('Eliminare “' + f.name + '”?', `Verranno eliminati anche ${client ? plural(ids.length-1,'lavoro','lavori') : plural(ids.length-1,'sottocartella','sottocartelle')}, ${plural(nt,'appartamento','appartamenti')} e ${plural(nd,'disegno','disegni')}. L'operazione non si può annullare.`);
+      const ok = await askConfirm('Eliminare “' + f.name + '”?', `Verranno eliminati anche ${f.sal ? '' : (client ? plural(c.f,'lavoro','lavori') : c.f === c.s ? c.s + ' Sal' : plural(ids.length-1,'sottocartella','sottocartelle')) + ', '}${plural(nt,'appartamento','appartamenti')} e ${plural(nd,'disegno','disegni')}. L'operazione non si può annullare.`);
       if(ok){ db.folders = db.folders.filter(x => !ids.includes(x.id)); db.drawings = db.drawings.filter(d => !ids.includes(d.folderId)); persist(); renderHome(); }
     }},
   ]);
@@ -1150,7 +1157,8 @@ function drawingMenu(id){
    Una tabella = un appartamento. Quelle di una cartella (lavoro) stanno una sotto l'altra nella stessa pagina
    e si salvano dentro la cartella (f.tables): seguono account, backup ed eliminazione della cartella.
    t.piano = piano, t.num = numero dato alla creazione (serve per il colore se il nome non ha numeri).
-   r.tipo = tipologia della riga. Le righe fatte prima della versione 13 non ce l'hanno: vale quella della
+   r.tipo = tipo della riga, "x:Nome" se l'ha scritto l'utente. r.um = unità scelta, se diversa da quella normale del tipo.
+   r.d = disegno della riga (in db.drawings, nella stessa cartella): r.l è la sua area in m², scritta alla conferma. Le righe fatte prima della versione 13 non ce l'hanno: vale quella della
    tabella (t.tipo); prima della 12 non c'era nemmeno quella ed erano lunghezza × altezza.
    L'area, i metri lineari e i pezzi stanno in r.l: chi ha ancora aperta una versione vecchia dell'app
    cancellerebbe dall'archivio in comune le righe senza n, l o h. */
@@ -1170,9 +1178,38 @@ const TB_FORMATS = [['Quadrate', ['20x20','30x30','60x60']], ['Rettangolari', ['
 const TB_FLOORS = ['Piano terra','1° piano','2° piano','3° piano'];
 const TB_F = {mm:1000, cm:100, m:1};   // quante unità in un metro
 let T = null;            // {fid} cartella di cui sono aperte le tabelle
-const rowKind = (r, t) => TB_TYPES[r.tipo] ? r.tipo : TB_TYPES[t.tipo] ? t.tipo : 'alt';
-const rowFilled = r => !!(String(r.n||'').trim() || String(r.l||'').trim() || String(r.h||'').trim());
-const fmtQty = (v, u) => nf(v, 2, u === 'pz' ? 0 : 2) + ' ' + u;
+const isKind = k => typeof k === 'string' && (Object.keys(TB_TYPES).includes(k) || /^x:./.test(k));
+const kindInfo = k => TB_TYPES[k] || {nm:k.slice(2), ab:k.slice(2)};
+const rowKind = (r, t) => isKind(r.tipo) ? r.tipo : isKind(t.tipo) ? t.tipo : 'alt';
+const rowUnit = (r, K) => r.um || (K.lin ? (r.u === 'pz' ? 'pz' : 'ml') : 'm²');
+const TB_UNITS = ['m²','ml','pz'];
+/* tipi, unità e formati aggiunti dall'utente: quelli usati in una riga qualsiasi dell'archivio */
+let tbOwn = {tipo:[], um:[], f:[]};
+function readOwn(){
+  const rows = db.folders.flatMap(f => (f.tables || []).flatMap(t => t.rows));
+  const of = (k, ok) => [...new Set(rows.map(r => r[k]).filter(v => v && typeof v === 'string' && ok(v)))].sort((a,b) => a.localeCompare(b, 'it', {numeric:true}));
+  tbOwn = {tipo:of('tipo', v => /^x:./.test(v)), um:of('um', v => !TB_UNITS.includes(v)), f:of('f', v => !TB_FORMATS.some(g => g[1].includes(v)))};
+}
+const sameText = (a, b) => a.localeCompare(b, 'it', {sensitivity:'base'}) === 0;
+function askedKind(v){
+  v = v.slice(0, 20);
+  const k = TB_ORDER.find(x => sameText(v.replace(/\.$/, ''), TB_TYPES[x].ab.replace(/\.$/, '')) || sameText(v, TB_TYPES[x].nm));
+  return k || tbOwn.tipo.find(x => sameText(x.slice(2), v)) || 'x:' + v;
+}
+function askedUnit(v){
+  v = v.slice(0, 12); const s = v.toLowerCase().replace(/[.\s]/g, '');
+  return {mq:'m²', m2:'m²', 'm²':'m²', mc:'m³', m3:'m³', 'm³':'m³', ml:'ml', pz:'pz', pezzi:'pz'}[s] || tbOwn.um.find(x => sameText(x, v)) || v;
+}
+const askedFormat = v => v.replace(/\s*cm\s*$/i, '').replace(/\s*[x×*]\s*/gi, 'x').trim().slice(0, 20);
+/* i formati scritti dall'utente vanno tra i quadrati o i rettangolari secondo le misure */
+function formatGroups(){
+  const g = [...TB_FORMATS.map(x => [x[0], [...x[1]]]), ['Altri', []]];
+  tbOwn.f.forEach(v => { const m = /^(\d+(?:[.,]\d+)?)x(\d+(?:[.,]\d+)?)(?:x.*)?$/.exec(v); g[!m ? 2 : evalNum(m[1]) === evalNum(m[2]) ? 0 : 1][1].push(v); });
+  g.forEach(x => x[1].sort((a,b) => a.localeCompare(b, 'it', {numeric:true})));
+  return g.filter(x => x[1].length);
+}
+const rowFilled = r => !!(r.d || String(r.n||'').trim() || String(r.l||'').trim() || String(r.h||'').trim());
+const fmtQty = (v, u) => nf(v, 2, u === 'm²' || u === 'ml' ? 2 : 0) + ' ' + u;
 /* accetta 3,5 · 3.5 · 2+1,5 · 2x3 · (4-0,8)*2 */
 function evalNum(s){
   s = String(s == null ? '' : s).replace(/\s/g,'').replace(/,/g,'.').replace(/[x×X]/g,'*').replace(/:/g,'/');
@@ -1180,11 +1217,12 @@ function evalNum(s){
   if(!/^[0-9+\-*/().]+$/.test(s)) return NaN;
   try{ const v = Function('"use strict";return (' + s + ')')(); return typeof v === 'number' && isFinite(v) ? v : NaN; }catch(e){ return NaN; }
 }
-/* quantità di una riga: {v, u} con u = m², ml o pz; null se manca o è sbagliata */
+/* quantità di una riga: {v, u} con u = unità; null se manca o è sbagliata */
 function rowQty(r, t){
-  const ok = v => v != null && !isNaN(v) && v >= 0, l = evalNum(r.l), K = TB_TYPES[rowKind(r, t)];
+  const ok = v => v != null && !isNaN(v) && v >= 0, l = evalNum(r.l), K = kindInfo(rowKind(r, t));
   if(!ok(l)) return null;
-  if(!K.rect) return {v:l, u: K.lin ? (r.u === 'pz' ? 'pz' : 'ml') : 'm²'};
+  if(r.d) return {v:l, u:'m²'};
+  if(!K.rect) return {v:l, u:rowUnit(r, K)};
   const h = evalNum(r.h), f = TB_F[t.unit] || 1;
   return ok(h) ? {v:(l / f) * (h / f), u:'m²'} : null;
 }
@@ -1192,7 +1230,7 @@ function rowQty(r, t){
 function tableToMeters(t){
   const f = TB_F[t.unit]; if(!f || f === 1) return;
   const conv = (r, k) => { const v = evalNum(r[k]); if(v != null && !isNaN(v)) r[k] = (v / f).toLocaleString('it-IT', {maximumFractionDigits:6, useGrouping:false}); };
-  t.rows.forEach(r => { conv(r, 'h'); if(TB_TYPES[rowKind(r, t)].rect) conv(r, 'l'); });
+  t.rows.forEach(r => { conv(r, 'h'); if(!r.d && kindInfo(rowKind(r, t)).rect) conv(r, 'l'); });
   t.unit = 'm'; tbSave(t);
 }
 /* somme di una o più tabelle, divise per tipologia */
@@ -1206,7 +1244,7 @@ function tableCalc(ts){
     let s = c.sums.find(x => x.k === k && x.u === q.u); if(!s) c.sums.push(s = {k, u:q.u, pos:0, neg:0});
     s[r.minus ? 'neg' : 'pos'] += q.v;
   }));
-  const ks = Object.keys(TB_TYPES); c.sums.sort((a,b) => ks.indexOf(a.k) - ks.indexOf(b.k));
+  const pos = k => (Object.keys(TB_TYPES).indexOf(k) + 1) || 99; c.sums.sort((a,b) => pos(a.k) - pos(b.k) || a.k.localeCompare(b.k, 'it'));
   return c;
 }
 /* colore dal primo numero del nome: "Appartamento 1" e "Cucina 1" uguali. I formati (60x60) non contano. */
@@ -1220,8 +1258,8 @@ function tableColor(t){
 const openTables = () => { const f = T && db.folders.find(x => x.id === T.fid); return f && f.tables || []; };
 function emptyRow(t){   // tipologia, formato e ml/pz si ripetono dalle righe sopra
   const last = x => ([...t.rows].reverse().find(y => y[x]) || {})[x], prev = t.rows[t.rows.length - 1];
-  const tipo = prev ? rowKind(prev, t) : TB_TYPES[t.tipo] ? t.tipo : 'pav';
-  return {id:uid(), n:'', tipo, l:'', h:'', f:last('f') || '', u:last('u') || 'ml', minus:false};
+  const tipo = prev ? rowKind(prev, t) : isKind(t.tipo) ? t.tipo : 'pav';
+  return {id:uid(), n:'', tipo, l:'', h:'', f:last('f') || '', u:last('u') || 'ml', um:prev && prev.um || '', minus:false};
 }
 const APT = /^\s*appartamento\s+(\d+)\s*$/i;
 const nextApt = f => Math.max(0, ...(f.tables || []).map(t => +(APT.exec(t.name) || [])[1] || 0)) + 1;
@@ -1238,13 +1276,17 @@ function tableMenu(tid){
   const show = () => { persist(); if(f.tables.length) renderTable(); else closeTable(); };
   actionSheet(t.name, [
     {label:'📄 Duplica', fn: () => {
-      const c = JSON.parse(JSON.stringify(t)); c.id = uid(); c.rows.forEach(r => r.id = uid()); c.created = c.updated = Date.now();
+      const c = JSON.parse(JSON.stringify(t)); c.id = uid(); c.created = c.updated = Date.now();
+      c.rows.forEach(r => {
+        r.id = uid(); const d = r.d && db.drawings.find(x => x.id === r.d);
+        if(d){ const e = JSON.parse(JSON.stringify(d)); e.id = r.d = uid(); db.drawings.push(e); }
+      });
       if(APT.test(t.name)){ c.num = nextApt(f); c.name = 'Appartamento ' + c.num; } else c.name = t.name + ' (copia)';
       f.tables.push(c); show(); tbEl(c.id).scrollIntoView({block:'start'});
     }},
     {label:'📂 Sposta in…', fn: () => moveTables(f.id, [tid])},
     {label:'🗑 Elimina', danger:true, fn: async () => {
-      if(await askConfirm('Eliminare “' + t.name + '”?', "L'operazione non si può annullare.")){ f.tables = f.tables.filter(x => x.id !== tid); show(); }
+      if(await askConfirm('Eliminare “' + t.name + '”?', "L'operazione non si può annullare.")){ f.tables = f.tables.filter(x => x.id !== tid); dropDrawings(t.rows); show(); }
     }},
   ]);
 }
@@ -1257,11 +1299,65 @@ function moveTables(fid, ids){
   pickPlace(what, {here:fid}, to => {
     const [f, list] = find(), d = db.folders.find(x => x.id === to); if(!d || !list.length) return;
     d.tables = d.tables || [];
-    list.forEach((t, i) => { const c = JSON.parse(JSON.stringify(t)); c.id = uid(); c.created = c.updated = Date.now() + i; d.tables.push(c); });
+    list.forEach((t, i) => { const c = JSON.parse(JSON.stringify(t)); c.id = uid(); c.created = c.updated = Date.now() + i; d.tables.push(c);
+      c.rows.forEach(r => { const e = r.d && db.drawings.find(x => x.id === r.d); if(e) e.folderId = to; }); });
     f.tables = f.tables.filter(t => !list.includes(t));
     clearTimeout(tbSaveT); persist();
     if(!T) renderHome(); else if(openTables().length) renderTable(); else closeTable();
   });
+}
+const tableDrawings = () => new Set(db.folders.flatMap(f => (f.tables || []).flatMap(t => t.rows.map(r => r.d).filter(Boolean))));
+function dropDrawings(rows){ const ids = rows.map(r => r.d).filter(Boolean); if(ids.length) db.drawings = db.drawings.filter(d => !ids.includes(d.id)); }
+/* ---- disegno dentro una tabella ----
+   drawFor = {fid, tid, rid} riga per cui si sta disegnando (rid manca se è nuova). Finché non è confermato il disegno non è
+   legato a nessuna riga: se l'app si chiude a metà lo si ritrova tra i disegni della cartella. */
+let drawFor = null;
+function drawRow(t, r){
+  const at = {fid:T.fid, tid:t.id, rid:r && r.id};
+  let d = r && db.drawings.find(x => x.id === r.d);
+  if(r && !d) return cloudNote('Questo disegno non c’è più.');
+  closeTable(true);
+  if(!d) db.drawings.push(d = {id:uid(), name:'Disegno', folderId:at.fid, shapes:[], solids:[], scale:null, unit:'m', created:Date.now(), updated:Date.now()});
+  drawFor = at; openEditor(d.id);
+}
+function drawnArea(){   // area in m² delle forme chiuse, '' se mancano le misure
+  const a = D.shapes.map(shapeAreaCm2).filter(v => v != null);
+  return a.length ? (a.reduce((x, y) => x + y, 0) / 1e4).toLocaleString('it-IT', {maximumFractionDigits:4, useGrouping:false}) : '';
+}
+function leaveDraw(to){   // torna alla tabella
+  drawFor = null; D = null; $('#editor').classList.add('hidden'); $('#home').classList.remove('hidden');
+  persist(); openTable(to.fid);
+  if(!T){ renderHome(); return; }
+  const s = tbEl(to.tid, to.rid); if(s) s.scrollIntoView({block:to.rid ? 'center' : 'start'});
+}
+function confirmDraw(){
+  const to = drawFor; if(!D || !to) return;
+  if(rotEdit) endRotate(true);
+  if(draft.length) finishDraft(false);
+  if(!D.shapes.length) return toast('Disegna prima una forma');
+  save();
+  const f = db.folders.find(x => x.id === to.fid), t = f && (f.tables || []).find(x => x.id === to.tid);
+  let r = t && to.rid && t.rows.find(x => x.id === to.rid);
+  if(t && !r){
+    r = emptyRow(t); r.n = 'Disegno'; r.um = ''; r.d = D.id;
+    if(kindInfo(r.tipo).lin) r.tipo = 'pav';
+    if(t.rows.length && !rowFilled(t.rows[t.rows.length-1])) t.rows.pop();
+    t.rows.push(r);
+  }
+  if(r){ r.l = drawnArea(); t.updated = Date.now(); to.rid = r.id; }
+  leaveDraw(to);
+  if(!t) cloudNote('L’appartamento non c’è più: il disegno è rimasto nella cartella.');
+}
+function backFromDraw(){
+  if(drawFor.rid && D.shapes.length) return confirmDraw();   // era già in tabella: si aggiorna
+  if(draft.length) finishDraft(false);
+  const to = drawFor, id = D.id;
+  if(to.rid) return leaveDraw(to);
+  const drop = () => { db.drawings = db.drawings.filter(d => d.id !== id); leaveDraw(to); };
+  if(!D.shapes.length) return drop();
+  openModal(`<h3>Mettere il disegno nella tabella?</h3><div class="mrow"><button class="btn danger" id="mCancel">Elimina disegno</button><button class="btn primary" id="mOk">✓ Conferma</button></div>`);
+  $('#mCancel').onclick = () => { closeModal(); drop(); };
+  $('#mOk').onclick = () => { closeModal(); confirmDraw(); };
 }
 function openTable(fid){
   T = {fid}; if(!openTables().length){ T = null; return; }
@@ -1281,9 +1377,8 @@ function closeTable(silent){
 let tbSaveT = null;
 function tbSave(t){ t.updated = Date.now(); clearTimeout(tbSaveT); tbSaveT = setTimeout(persist, 400); }
 function tableTitle(){
-  const p = folderPath(T.fid).map(x => x.name);
-  $('#tbTitle').innerHTML = esc(p.pop() || '') + (p.length ? `<small>${esc(p.join(' › '))}</small>` : '');
-  $('#tbWrap').querySelectorAll('.tbx').forEach(s => { s.querySelector('.tb-upd').innerHTML = CL.on ? updText(CL.meta['t_' + s.dataset.t]) : ''; });
+  const p = folderPath(T.fid), f = p.pop(); if(!f) return;
+  $('#tbTitle').innerHTML = `<span class="sal">${esc(f.name)} ${salDate(f)}</span>` + (p.length ? `<small>${esc(p.map(x => x.name).join(' › '))}</small>` : '');
 }
 /* elemento di una tabella, di una sua riga o di una sua casella */
 function tbEl(tid, rid, k){
@@ -1299,14 +1394,14 @@ function tbAt(el){
 function tableHTML(t){
   const opt = (v, cur, txt) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(txt || v)}</option>`;
   const num = (f, r, lab, ph) => `<input data-k="${f}" class="num" value="${esc(r[f]||'')}" inputmode="decimal" placeholder="${ph || '0'}" autocomplete="off" aria-label="${lab}">`;
-  const kindSel = k => `<select data-k="tipo" aria-label="Tipologia">${(TB_ORDER.includes(k) ? TB_ORDER : [k, ...TB_ORDER]).map(x => opt(x, k, TB_TYPES[x].ab)).join('')}</select>`;
+  const kindSel = k => `<select data-k="tipo" class="${kindInfo(k).ab.length > 6 ? 'long' : ''}" aria-label="Tipo">${[...new Set([...TB_ORDER, ...tbOwn.tipo, k])].map(x => opt(x, k, kindInfo(x).ab)).join('')}${opt('+', '', 'Scrivi tu…')}</select>`;
+  const unitSel = u => `<select class="um" data-k="um" aria-label="Unità di misura">${[...new Set([...TB_UNITS, ...tbOwn.um, u])].map(x => opt(x, u)).join('')}${opt('+', '', 'Altro…')}</select>`;
+  const fmtSel = r => `<select class="fmt" data-k="f" aria-label="Formato in cm">${opt('', r.f || '', 'Form.')}${formatGroups().map(g => `<optgroup label="${g[0]}">${g[1].map(v => opt(v, r.f)).join('')}</optgroup>`).join('')}${opt('+', '', 'Altro…')}</select>`;
   const cells = r => {
-    const k = rowKind(r, t), K = TB_TYPES[k];
+    const k = rowKind(r, t), K = kindInfo(k), pre = k === 'pav' ? fmtSel(r) : '';
+    if(r.d){ const q = rowQty(r, t); return pre + `<button class="dr" data-open aria-label="Apri il disegno">✏️ ${q ? fmtQty(q.v, q.u) : 'apri'}</button>`; }
     if(K.rect) return num('l', r, 'Lunghezza', 'lungh.') + '<i>×</i>' + num('h', r, 'Altezza', 'alt.') + '<span class="ar" data-ar></span>';
-    if(K.lin) return num('l', r, 'Misura') + `<select data-k="u" aria-label="Metri lineari o pezzi">${opt('ml', r.u)}${opt('pz', r.u)}</select>`;
-    const area = num('l', r, 'Area in metri quadri') + '<i>m²</i>'; if(k !== 'pav') return area;
-    const own = r.f && !TB_FORMATS.some(g => g[1].includes(r.f));
-    return `<select class="fmt" data-k="f" aria-label="Formato in cm">${opt('', r.f || '', 'Form.')}${own ? opt(r.f, r.f) : ''}${TB_FORMATS.map(g => `<optgroup label="${g[0]}">${g[1].map(v => opt(v, r.f)).join('')}</optgroup>`).join('')}${opt('+', '', 'Altro…')}</select>` + area;
+    return pre + num('l', r, 'Misura').replace('class="num"', 'class="num q"') + unitSel(rowUnit(r, K));
   };
   const fl = t.piano || '';
   return `<section class="tbx" data-t="${esc(t.id)}" style="${tableColor(t)}">
@@ -1314,23 +1409,22 @@ function tableHTML(t){
       <select class="unit-sel" data-k="piano" aria-label="Piano">${opt('', fl, 'Piano…')}${TB_FLOORS.map(x => opt(x, fl)).join('')}${fl && !TB_FLOORS.includes(fl) ? opt(fl, fl) : ''}${opt('+', '', 'Scrivi tu…')}</select>
       <button class="tb-x" data-tmenu aria-label="Opzioni appartamento">⋯</button></div>
     <div class="tb">
-      <div class="tb-row head"><span>Luogo</span><span>Tipologia</span><span>Misure</span><span></span></div>
+      <div class="tb-row head"><span>Luogo</span><span>Tipo</span><span>Misure</span><span></span></div>
       ${t.rows.map((r, i) => `<div class="tb-row ${r.minus?'minus':''}" data-r="${esc(r.id)}">
         <span class="lg">${r.minus ? '<b aria-label="Da togliere">−</b>' : ''}<input data-k="n" value="${esc(r.n||'')}" placeholder="${r.minus ? 'es. porta' : 'Stanza ' + (i+1)}" maxlength="80" autocomplete="off" aria-label="Luogo, riga ${i+1}"></span>
         ${kindSel(rowKind(r, t))}
         <span class="ms">${cells(r)}</span>
         <button class="tb-x" data-del aria-label="Elimina riga ${i+1}">✕</button>
       </div>`).join('')}
-      <button class="tb-plus" data-add aria-label="Aggiungi riga">＋</button>
+      <div class="tb-plus"><button data-add aria-label="Aggiungi riga">＋</button><button data-minus aria-label="Aggiungi riga da togliere">−</button><button data-draw>✏️ Disegno</button></div>
     </div>
-    <div class="tb-actions"><button class="btn" data-minus style="color:var(--danger)">− Togli</button><button class="btn" data-new>＋ Aggiungi appartamento</button></div>
-    <div class="tb-upd"></div>
   </section>`;
 }
 function renderTable(){
   if(!T) return;
   const w = $('#tbWrap'), top = w.scrollTop, ts = openTables();
   ts.forEach(t => { if(!t.rows.length) t.rows.push(emptyRow(t)); });
+  readOwn();
   w.innerHTML = ts.map(tableHTML).join('');
   w.scrollTop = top;
   tableTitle(); ts.forEach(updateTableCalc);
@@ -1359,14 +1453,20 @@ $('#tbWrap').addEventListener('change', async e => {
   if(el.tagName !== 'SELECT') return;
   let v = el.value;
   if(v === '+'){
-    v = await askText(k === 'f' ? 'Formato (cm)' : 'Piano', (k === 'f' ? r.f : t.piano) || '', 'OK');
+    const K = r && kindInfo(rowKind(r, t));
+    v = await askText({f:'Formato (cm)', tipo:'Tipo', um:'Unità di misura', piano:'Piano'}[k], k === 'f' ? r.f : k === 'piano' ? t.piano : k === 'tipo' && /^x:/.test(r.tipo) ? K.nm : '', 'OK');
     // mentre scriveva l'archivio in comune può aver sostituito tabella e riga
     t = openTables().find(x => x.id === t.id); r = t && r && t.rows.find(x => x.id === r.id);
     if(!t) return;
     if(!v) return renderTable();
-    v = k === 'f' ? v.replace(/\s*[x×*]\s*/gi, 'x').slice(0, 20) : v.slice(0, 30);
+    v = k === 'f' ? askedFormat(v) : k === 'tipo' ? askedKind(v) : k === 'um' ? askedUnit(v) : v.slice(0, 30);
   }
-  if(k === 'piano') t.piano = v; else if(r) r[k] = v; else return;
+  if(k === 'piano') t.piano = v;
+  else if(!r) return;
+  else if(k === 'um'){   // l'unità normale del tipo resta vuota; ml e pz stanno in r.u, che leggono anche le versioni vecchie
+    const lin = kindInfo(rowKind(r, t)).lin;
+    if(lin && (v === 'ml' || v === 'pz')){ r.u = v; r.um = ''; } else r.um = !lin && v === 'm²' ? '' : v;
+  } else { r[k] = v; if(k === 'tipo') r.um = ''; }
   tbSave(t); renderTable();
 });
 $('#tbWrap').addEventListener('keydown', e => {
@@ -1381,25 +1481,36 @@ $('#tbWrap').addEventListener('click', e => {
   const {t, r} = tbAt(b), d = b.dataset; if(!t) return;
   if('add' in d) addRow(t, false);
   else if('minus' in d) addRow(t, true);
-  else if('new' in d) newApartment(T.fid);
+  else if('draw' in d) drawRow(t);
+  else if('open' in d && r) drawRow(t, r);
   else if('tmenu' in d) tableMenu(t.id);
-  else if(r){ t.rows = t.rows.filter(x => x !== r); tbSave(t); renderTable(); }
+  else if(r) delRow(t, r);
 });
+async function delRow(t, r){
+  if(r.d){
+    if(!await askConfirm('Eliminare “' + (r.n || 'Disegno') + '”?', 'Si elimina anche il disegno.')) return;
+    t = openTables().find(x => x.id === t.id); if(!t) return;
+  }
+  dropDrawings([r]); t.rows = t.rows.filter(x => x.id !== r.id); tbSave(t); renderTable();
+}
 function showTotals(){
   const box = (title, sub, c, style) => !c.n && !c.miss ? '' :
     `<div class="tb-res" style="${style}"><div class="row"><b>${esc(title)}</b><span>${esc(sub)}</span></div>` + c.sums.map(s =>
-      `<div class="row"><span>${TB_TYPES[s.k].nm}${s.neg ? `<small>${fmtQty(s.pos, s.u)} − ${fmtQty(s.neg, s.u)}</small>` : ''}</span><b>${fmtQty(s.pos - s.neg, s.u)}</b></div>`).join('')
+      `<div class="row"><span>${esc(kindInfo(s.k).nm)}${s.neg ? `<small>${fmtQty(s.pos, s.u)} − ${fmtQty(s.neg, s.u)}</small>` : ''}</span><b>${fmtQty(s.pos - s.neg, s.u)}</b></div>`).join('')
       + (c.miss ? `<div class="row" style="color:var(--danger)"><span>${plural(c.miss,'riga incompleta','righe incomplete')}: non ${c.miss === 1 ? 'conteggiata' : 'conteggiate'}</span></div>` : '') + '</div>';
   const ts = openTables(), h = ts.map(t => box(t.name, t.piano || '', tableCalc([t]), tableColor(t))).join('');
-  openModal(`<h3>Totali</h3>${h ? h + (ts.length > 1 ? box('Tutto il lavoro', '', tableCalc(ts), '') : '') : '<p>Scrivi almeno una misura.</p>'}<div class="mrow"><button class="btn primary" id="mOk">Chiudi</button></div>`);
+  openModal(`<h3>Totali</h3>${h ? h + (ts.length > 1 ? box('Tutti gli appartamenti', '', tableCalc(ts), '') : '') : '<p>Scrivi almeno una misura.</p>'}<div class="mrow"><button class="btn primary" id="mOk">Chiudi</button></div>`);
   $('#mOk').onclick = closeModal;
 }
 $('#tbCalc').onclick = showTotals;
+$('#tbAdd').onclick = () => newApartment(T.fid);
 $('#tbBack').onclick = () => closeTable();
 
 $('#btnUp').onclick = () => { const f = db.folders.find(x => x.id === curFolder); curFolder = f ? f.parentId : null; renderHome(); };
 $('#btnNewFolder').onclick = async () => {
-  if(folderPath(curFolder).length > 1) return newApartment(curFolder);
+  const path = folderPath(curFolder);
+  if(inLavoro(path)) return newSal(curFolder);
+  if(path.length > 1) return newApartment(curFolder);
   const f = await newFolder(curFolder); if(f){ curFolder = f.id; renderHome(); $('#list').scrollTop = 0; }
 };
 $('#fab').onclick = () => newDrawing(curFolder);
@@ -1702,6 +1813,8 @@ function openEditor(id){
   cam = {yaw:-0.38, pitch:0.5, k:1, px:0, py:0}; viewIdx = 0;
   $('#home').classList.add('hidden'); $('#editor').classList.remove('hidden');
   $('#unitSel').value = D.unit;
+  $('#btnOk').classList.toggle('hidden', !drawFor);
+  ['#modeSeg','#btnPdf'].forEach(x => $(x).classList.toggle('hidden', !!drawFor));
   updateTitle();
   tool = D.shapes.length ? 'select' : 'line';
   lastSize = null; resize();
@@ -1710,13 +1823,14 @@ function openEditor(id){
   syncToggles(); fitView(); fit3D();
 }
 function closeEditor(){
+  if(drawFor) return backFromDraw();
   if(draft.length) finishDraft(false);
   draft = []; rubber = null; act = null;
   save();
   $('#editor').classList.add('hidden'); $('#home').classList.remove('hidden');
   D = null; renderHome();
 }
-function updateTitle(){ $('#title').innerHTML = esc(D.name) + `<small>${esc(folderPath(D.folderId).map(f=>f.name).join(' › '))}</small>`; updBar('#edUpd', 'd_' + D.id); }
+function updateTitle(){ $('#title').innerHTML = esc(D.name) + `<small>${esc(folderPath(D.folderId).map(f=>f.name).join(' › '))}</small>`; }
 function save(){ if(!D) return; D.updated = Date.now(); persist(); }
 function pushHistory(){ history.push(JSON.stringify({shapes:D.shapes, scale:D.scale, solids:D.solids, unit:D.unit})); if(history.length > 80) history.shift(); }
 function undo(){
@@ -1751,6 +1865,7 @@ function changeUnit(u){
 }
 
 $('#btnBack').onclick = closeEditor;
+$('#btnOk').onclick = confirmDraw;
 $('#title').onclick = async () => { const v = await askText('Nome del disegno', D.name, 'Salva'); if(v){ D.name = v; save(); updateTitle(); } };
 // cambiare unità cambia solo l'etichetta: i numeri (4 cm → 4 m), il disegno e la vista restano identici
 $('#unitSel').onchange = e => { pushHistory(); changeUnit(e.target.value); save(); refresh(); };
