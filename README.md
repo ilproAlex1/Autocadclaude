@@ -6,7 +6,7 @@ App web per disegnare forme col dito (o col mouse), inserire le misure e calcola
 
 ## Cosa fa
 
-- **Ditte, clienti e lavori:** in alto a sinistra si sceglie la ditta (**Pavimass** o **CEB**): ognuna ha i suoi clienti. Dentro un cliente si creano i lavori, dentro un lavoro i **Sal** (si numerano da soli, Sal N1, Sal N2…, con la data di creazione) e dentro un Sal gli appartamenti e i disegni. Con ⋯ e **Sposta in…** si sposta un appartamento, un disegno, un lavoro o un cliente in qualsiasi altra cartella o ditta; le cartelle create prima della versione 13 sono di Pavimass.
+- **Ditte, clienti e lavori:** in alto a sinistra si sceglie la ditta (**Pavimass** o **CEB**): ognuna ha i suoi clienti. Dentro un cliente si creano i lavori, dentro un lavoro i **Sal** (si numerano da soli, Sal N1, Sal N2…, con la data di creazione; nome e data si cambiano toccando il titolo della tabella). Il Sal si apre direttamente sulla tabella degli appartamenti. Con ⋯ e **Sposta in…** si sposta un appartamento, un disegno, un lavoro o un cliente in qualsiasi altra cartella o ditta; le cartelle create prima della versione 13 sono di Pavimass.
 - **Appartamenti (tabelle senza disegno):** quanti ne vuoi, uno sotto l'altro nella stessa pagina, ognuno di un solo colore (dal numero nel nome) e con il suo piano: terra, 1°, 2°, 3° o scritto da te. In ogni riga si scrive il luogo e si sceglie il tipo:
   - **Pav.** (pavimento): area in m² e formato della mattonella (20x20, 30x30, 60x60, 30x60, 20x120, 60x120 o uno tuo).
   - **Riv.** (rivestimento): lunghezza × altezza, in metri.

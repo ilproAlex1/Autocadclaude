@@ -154,15 +154,15 @@ input,select{-webkit-user-select:text;user-select:text}
 /* --tbg e --tln: colore della tabella, dal numero nel nome */
 .tbx{max-width:760px;margin:0 auto 14px;scroll-margin-top:12px}
 .tbx-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
-.tbx-name{flex:1;min-width:0;font:inherit;font-size:17px;font-weight:700;padding:8px 10px;border:1px solid var(--tln,var(--line));border-radius:10px;background:var(--tbg,#fff);color:var(--txt);outline:none}
+.tbx-name{flex:1;min-width:0;font:inherit;font-size:15.5px;font-weight:700;padding:9px 7px;border:1px solid var(--tln,var(--line));border-radius:10px;background:var(--tbg,#fff);color:var(--txt);outline:none}
 .tbx-name:focus{border-color:var(--acc)}
 .tbx .unit-sel{border-color:var(--tln,var(--line));background:var(--tbg,#fff)}
-.tbx-head .unit-sel{width:118px;padding:9px 4px}
+.tbx-head .unit-sel{flex:0 0 42%;min-width:0;padding:9px 4px}
 .mv{display:flex;flex-direction:column;gap:6px}
 .mv .btn{text-align:left;font-size:15px;padding:10px 12px;word-break:break-word}
-.tbx-head .tb-x{font-size:20px;width:36px;height:36px;flex-shrink:0}
+.tbx-head .tb-x{font-size:20px;width:30px;height:36px;flex-shrink:0}
 .tb{background:var(--tbg,#fff);border:1px solid var(--tln,var(--line));border-radius:14px;overflow:hidden}
-.tb-row{display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(168px,1.3fr) 24px;gap:4px;align-items:center;padding:4px 4px 4px 3px;border-top:1px solid var(--tln,var(--line))}
+.tb-row{display:grid;grid-template-columns:minmax(0,1fr) 50px minmax(min(186px,52vw),1.8fr) 22px;gap:3px;align-items:center;padding:4px 4px 4px 3px;border-top:1px solid var(--tln,var(--line))}
 .tb-row select{width:100%;min-width:0;font:inherit;font-size:14px;padding:8px 1px;border:1px solid var(--tln,var(--line));border-radius:8px;background:rgba(255,255,255,.75);color:var(--txt);-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center;cursor:pointer}
 .tb .tb-row.head{border-top:0;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.02em;padding:8px 4px 8px 8px}
 .tb-row.head span:nth-child(n+2){text-align:center}
@@ -177,14 +177,15 @@ input,select{-webkit-user-select:text;user-select:text}
 .tb-row .ms select.fmt{flex:0 0 62px}
 .tb-row .ms i{font-style:normal;font-size:13px;color:var(--mut)}
 .tb-row input{width:100%;min-width:0;font:inherit;font-size:15px;padding:8px 5px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--txt);outline:none}
+.tb-row .lg input{font-size:14.5px;padding-right:1px}
 .tb-row input:focus{border-color:var(--acc);background:#fff}
 .tb-row input.num{text-align:center;padding:8px 2px;background:rgba(255,255,255,.75)}
 .tb-row input.num::placeholder{font-size:12.5px}
 .tb-row input.bad{border-color:var(--danger);background:#fdecec}
-.tb-row .ar{flex:0 0 auto;min-width:68px;text-align:center;white-space:nowrap;font-weight:700;font-size:13px}
+.tb-row .ar{flex:0 0 auto;min-width:64px;min-height:37px;padding:0 3px;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:700;font-size:13px;border:1px solid var(--tln,var(--line));border-radius:8px}
 .tb-row.minus .ar,.tb-row.minus input{color:var(--danger)}
 .tb-x{border:0;background:none;color:var(--mut);font-size:16px;cursor:pointer;width:30px;height:30px;border-radius:8px;padding:0}
-.tb-row .tb-x{width:24px}
+.tb-row .tb-x{width:22px}
 .tb-x:active{background:var(--bg)}
 .tb-plus{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--tln,var(--line))}
 .tb-plus button{border:0;border-left:1px solid var(--tln,var(--line));background:none;font:inherit;font-size:24px;font-weight:700;line-height:1;height:44px;padding:0;color:var(--acc);cursor:pointer}
@@ -295,7 +296,7 @@ input,select{-webkit-user-select:text;user-select:text}
 <div id="sheet" class="screen hidden">
   <header class="bar">
     <button id="tbBack" class="icon-btn" aria-label="Indietro">‹</button>
-    <div id="tbTitle" class="title-btn" style="cursor:default"></div>
+    <button id="tbTitle" class="title-btn"></button>
   </header>
   <main class="tb-wrap" id="tbWrap"></main>
   <div class="calc-bar" style="justify-content:space-between"><button class="btn primary" id="tbCalc">🧮 Calcola totali</button><button class="btn" id="tbAdd">＋ Aggiungi appartamento</button></div>
@@ -309,10 +310,14 @@ input,select{-webkit-user-select:text;user-select:text}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '16';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '17';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['17', ['<b>Nuovo Sal</b> apre subito la tabella, con Appartamento 1 già pronto. Anche toccando un Sal si va diretti alla tabella.',
+    '<b>Nome e data del Sal:</b> tocca il nome in alto nella tabella, oppure ⋯ sul Sal, per cambiarli.',
+    '<b>Tabella:</b> casella del piano più larga, tipo più a sinistra e più posto per le misure.',
+    '<b>Rivestimento:</b> lunghezza, altezza e area stanno ognuna nella sua casella.']],
   ['16', ['<b>Nuovo Sal:</b> dentro un lavoro, in basso a sinistra. Si chiamano da soli Sal N1, Sal N2… con accanto la data di creazione. Gli appartamenti si fanno dentro il Sal.',
     '<b>Disegno nella tabella:</b> sotto le righe ci sono +, − e Disegno. Disegni la forma, premi Conferma e diventa una riga con la sua area. Per riaprirlo tocca la matita.',
     '<b>Tipo:</b> oltre a quelli che ci sono puoi scriverne uno tuo.',
@@ -991,8 +996,37 @@ const inLavoro = path => path.length === 2 && !path[1].sal;   // qui si creano i
 function newSal(pid){
   const n = Math.max(0, ...db.folders.filter(f => f.parentId === pid && f.sal).map(f => Math.max(f.sal, +(/^\s*sal\s+n\s*(\d+)\s*$/i.exec(f.name) || [])[1] || 0))) + 1;
   const f = {id:uid(), name:'Sal N' + n, sal:n, parentId:pid, created:Date.now()};
-  db.folders.push(f); persist(); renderHome();
-  const c = $(`[data-folder="${f.id}"]`); if(c) c.scrollIntoView({block:'nearest'});
+  db.folders.push(f); newApartment(f.id);
+}
+/* un Sal si apre direttamente sulla tabella; la pagina della cartella serve solo se contiene altro (disegni sciolti, cartelle) */
+function openFolder(id){
+  const f = db.folders.find(x => x.id === id); if(!f) return renderHome();
+  const inTab = tableDrawings();
+  if(f.sal && !db.folders.some(x => x.parentId === id) && !db.drawings.some(d => d.folderId === id && !inTab.has(d.id)))
+    return (f.tables || []).length ? openTable(id) : newApartment(id);
+  curFolder = id; renderHome(); $('#list').scrollTop = 0;
+}
+/* la data del Sal è f.created: così la vedono giusta anche le versioni vecchie dell'app */
+function editSal(id){
+  const f = db.folders.find(x => x.id === id); if(!f) return;
+  const c = new Date(f.created), p = n => String(n).padStart(2, '0');
+  openModal(`<h3>Nome e data del Sal</h3>
+    <div class="fld"><label for="slN">Nome</label><input id="slN" class="inp" maxlength="60" autocomplete="off" value="${esc(f.name)}"></div>
+    <div class="fld"><label for="slD">Data</label><input id="slD" class="inp" type="date" min="2000-01-01" max="2099-12-31" value="${c.getFullYear()}-${p(c.getMonth() + 1)}-${p(c.getDate())}"></div>
+    <div class="mrow"><button class="btn ghost" id="mCancel">Annulla</button><button class="btn primary" id="mOk">Salva</button></div>`);
+  const day = $('#slD').value;
+  $('#mCancel').onclick = closeModal;
+  $('#mOk').onclick = () => {
+    const n = $('#slN').value.trim(), d = $('#slD');
+    if(!n) return $('#slN').focus();
+    if(!d.value || !d.checkValidity()) return d.focus();
+    closeModal();
+    const x = db.folders.find(y => y.id === id); if(!x) return;   // l'archivio in comune può averlo sostituito
+    x.name = n;
+    if(d.value !== day){ const [y, m, g] = d.value.split('-'); x.created = new Date(+y, m - 1, +g, 12).getTime(); }
+    persist(); if(T) tableTitle(); else renderHome();
+  };
+  $('#modalBox').querySelectorAll('input').forEach(el => el.onkeydown = e => { if(e.key === 'Enter') $('#mOk').click(); if(e.key === 'Escape') closeModal(); });
 }
 function setDitta(k){ opts.ditta = k; saveOpts(); }
 let curFolder = null;
@@ -1068,7 +1102,7 @@ function renderHome(){
         <button class="more" data-dmenu="${d.id}" aria-label="Opzioni">⋯</button></div>`).join('') + `</div>`;
   }
   $('#list').innerHTML = html;
-  $('#list').querySelectorAll('[data-folder]').forEach(el => el.onclick = () => { curFolder = el.dataset.folder; renderHome(); $('#list').scrollTop = 0; });
+  $('#list').querySelectorAll('[data-folder]').forEach(el => el.onclick = () => openFolder(el.dataset.folder));
   $('#list').querySelectorAll('[data-draw]').forEach(el => el.onclick = () => openEditor(el.dataset.draw));
   $('#list').querySelectorAll('[data-fmenu]').forEach(el => el.onclick = e => { e.stopPropagation(); folderMenu(el.dataset.fmenu); });
   $('#list').querySelectorAll('[data-dmenu]').forEach(el => el.onclick = e => { e.stopPropagation(); drawingMenu(el.dataset.dmenu); });
@@ -1125,7 +1159,7 @@ function newDrawing(folderId){
 function folderMenu(id){
   const f = db.folders.find(x => x.id === id), client = !f.parentId;
   actionSheet(f.name, [
-    {label:'✏️ Rinomina', fn: async () => { const v = await askText('Rinomina', f.name, 'Salva'); if(v){ f.name = v; persist(); renderHome(); } }},
+    f.sal ? {label:'✏️ Nome e data', fn: () => editSal(id)} : {label:'✏️ Rinomina', fn: async () => { const v = await askText('Rinomina', f.name, 'Salva'); if(v){ f.name = v; persist(); renderHome(); } }},
     {label:'📂 Sposta in…', fn: () => pickPlace(f.name, {here:f.parentId || dittaOf(f), not:descendants(id), root:true}, (to, ditta) => {
       const x = db.folders.find(y => y.id === id); if(!x || descendants(id).includes(to)) return;
       x.parentId = to; if(to) delete x.ditta; else x.ditta = ditta;
@@ -1378,7 +1412,9 @@ let tbSaveT = null;
 function tbSave(t){ t.updated = Date.now(); clearTimeout(tbSaveT); tbSaveT = setTimeout(persist, 400); }
 function tableTitle(){
   const p = folderPath(T.fid), f = p.pop(); if(!f) return;
-  $('#tbTitle').innerHTML = `<span class="sal">${esc(f.name)} ${salDate(f)}</span>` + (p.length ? `<small>${esc(p.map(x => x.name).join(' › '))}</small>` : '');
+  $('#tbTitle').innerHTML = `<span class="sal">${esc(f.name)} ${salDate(f)}${f.sal ? ' <small>✏️</small>' : ''}</span>` + (p.length ? `<small>${esc(p.map(x => x.name).join(' › '))}</small>` : '');
+  $('#tbTitle').onclick = f.sal ? () => editSal(f.id) : null;
+  $('#tbTitle').style.cursor = f.sal ? '' : 'default';
 }
 /* elemento di una tabella, di una sua riga o di una sua casella */
 function tbEl(tid, rid, k){
@@ -1434,7 +1470,7 @@ function updateTableCalc(t){
   s.querySelectorAll('.tb-row[data-r]').forEach((el, i) => {
     const r = t.rows[i], ar = el.querySelector('[data-ar]'), q = ar && rowQty(r, t);
     el.querySelectorAll('.num').forEach(inp => { const v = evalNum(inp.value); inp.classList.toggle('bad', v != null && (isNaN(v) || v < 0)); });
-    if(ar) ar.textContent = q ? '= ' + (r.minus ? '−' : '') + fmtQty(q.v, q.u) : '';
+    if(ar) ar.textContent = q ? (r.minus ? '−' : '') + fmtQty(q.v, q.u) : 'm²';
   });
 }
 function addRow(t, minus){
