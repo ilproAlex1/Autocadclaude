@@ -13,7 +13,9 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icone/metro-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Misure Forme</title>
-<script>try{ if(JSON.parse(localStorage.getItem('misure_forme_opts') || '{}').dark) document.documentElement.classList.add('dark'); }catch(e){}</script>
+<script>try{ if(JSON.parse(localStorage.getItem('misure_forme_opts') || '{}').dark) document.documentElement.classList.add('dark'); }catch(e){}
+/* l'iPad si presenta come un Mac: lo si riconosce dal tocco */
+if((/iPad/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('ipad-app');</script>
 <style>
 /* --acc e --danger per scritte e linee, --accb e --dangerb per gli sfondi con la scritta bianca */
 :root{color-scheme:light;--acc:#1f6feb;--accb:#1f6feb;--acc-soft:#e8f0fe;--bg:#f4f6fa;--card:#fff;--cell:#fff;--stage:#fbfcfe;--ink:#243042;--txt:#1b2330;--mut:#6b7686;--line:#e3e7ee;--danger:#d93a3a;--dangerb:#d93a3a;--err:#fdecec;--ok:#16a34a;--ok-soft:#e7f7ee;--ok-line:#bfe8cf;--note:#1b2330}
@@ -24,7 +26,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 input,select{-webkit-user-select:text;user-select:text}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column}
 .hidden{display:none!important}
-.bar{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--line);min-height:56px;flex-shrink:0}
+.screen{background:var(--bg)}
+/* sticky + sfondo pieno: iPadOS/iOS 26 sfuma quello che sta sotto la barra di stato, a meno che in cima non ci sia un elemento fissato di un solo colore */
+.bar{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--line);min-height:56px;flex-shrink:0}
 .icon-btn{width:40px;height:40px;flex-shrink:0;border:0;background:transparent;font-size:30px;line-height:1;border-radius:10px;cursor:pointer;color:var(--txt);display:flex;align-items:center;justify-content:center}
 .icon-btn svg{width:24px;height:24px}
 .icon-btn:active{background:var(--bg)}
@@ -75,8 +79,8 @@ input,select{-webkit-user-select:text;user-select:text}
 #stage{flex:1;position:relative;touch-action:none;overflow:hidden;background:var(--stage)}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .hint:empty{display:none}
-.hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(27,35,48,.84);color:#fff;font-size:13px;padding:7px 13px;border-radius:20px;max-width:calc(100% - 80px);text-align:center;pointer-events:none;line-height:1.35}
-.rot-bar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:min(94%,440px);background:var(--card);padding:10px 12px;border-radius:14px;display:flex;flex-direction:column;gap:8px;z-index:5}
+.hint{position:absolute;top:10px;left:0;right:0;margin:0 auto;width:fit-content;background:rgba(27,35,48,.84);color:#fff;font-size:13px;padding:7px 13px;border-radius:20px;max-width:calc(100% - 80px);text-align:center;pointer-events:none;line-height:1.35}
+.rot-bar{position:absolute;bottom:12px;left:0;right:0;margin:0 auto;width:min(94%,440px);background:var(--card);padding:10px 12px;border-radius:14px;display:flex;flex-direction:column;gap:8px;z-index:5}
 .rot-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
 .rot-val{display:flex;align-items:center;gap:4px;font-weight:650}
 .rot-val .inp{width:84px;padding:6px 8px;text-align:right}
@@ -85,7 +89,7 @@ input,select{-webkit-user-select:text;user-select:text}
 .rot-row .btn.sm{padding:7px 9px;font-size:13px}
 .rot-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
 .rot-steps .btn.sm{padding:8px 0;font-size:12.5px;text-align:center}
-.draft-bar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:var(--card);padding:6px;border-radius:14px;white-space:nowrap}
+.draft-bar{position:absolute;bottom:12px;left:0;right:0;margin:0 auto;width:fit-content;display:flex;gap:6px;background:var(--card);padding:6px;border-radius:14px;white-space:nowrap}
 .zoom-ctrls{position:absolute;right:10px;top:54px;display:flex;flex-direction:column;gap:6px}
 .zoom-ctrls button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px;cursor:pointer;color:var(--txt);display:flex;align-items:center;justify-content:center}
 .zoom-ctrls svg{width:20px;height:20px}
@@ -120,7 +124,7 @@ input,select{-webkit-user-select:text;user-select:text}
 .login-box h1{font-size:25px;margin:18px 0 4px}
 .login-box p{margin:0 0 18px;color:var(--mut);line-height:1.45}
 .login-box form .btn{width:100%;margin-top:10px;padding:13px}
-.note{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom));z-index:60;background:var(--note);color:#fff;border-radius:12px;padding:11px 16px;font-size:14px;line-height:1.4;width:max-content;max-width:min(88vw,420px);pointer-events:none}
+.note{position:fixed;left:0;right:0;margin:0 auto;bottom:calc(100px + env(safe-area-inset-bottom));z-index:60;background:var(--note);color:#fff;border-radius:12px;padding:11px 16px;font-size:14px;line-height:1.4;width:max-content;max-width:min(88vw,420px);pointer-events:none}
 .inp{width:100%;font-size:19px;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-family:inherit;outline:none;background:var(--card);color:var(--txt)}
 .inp:focus{border-color:var(--acc)}
 .mrow{display:flex;gap:8px;margin-top:14px;justify-content:flex-end;flex-wrap:wrap}
@@ -181,7 +185,7 @@ html.dark .tbx,html.dark .tb-res{--tbg:hsl(var(--h) 20% 28%);--tln:hsl(var(--h) 
 .tb-row .ms select.um{font-size:16px;font-weight:700}
 .tb-row .dr{flex:1 1 0;min-width:0;font:inherit;font-size:14px;font-weight:700;padding:8px 4px;border:1px solid var(--tln,var(--line));border-radius:8px;background:var(--cell);color:var(--txt);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tb-row.head .ms span{flex:1 1 0}
-.tb-row .ms select.fmt,.tb-row .ms .hf{flex:0 0 60px;width:60px}
+.tb-row .ms select.fmt,.tb-row.head .ms span.hf{flex:0 0 60px;width:60px}
 /* le tendine le apre openDrop: quella del telefono occupa tutto lo schermo */
 select{pointer-events:none}
 .drop-bg{position:fixed;inset:0;z-index:70}
@@ -226,6 +230,80 @@ select{pointer-events:none}
 .news h4{margin:14px 0 4px;font-size:14px;color:var(--acc)}
 .news ul{margin:0;padding-left:20px;font-size:15px;line-height:1.5}
 .news li{margin-bottom:5px}
+
+/* ===== iPad e computer (il telefono resta com'è sopra) ===== */
+@media(min-width:700px){
+  .bar{min-height:64px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));gap:12px}
+  .crumbs,.title-btn{font-size:20px}
+  .crumbs .seg button{font-size:17px;padding:10px 20px}
+  .title-btn small,.title-btn .sal small{font-size:14px}
+  .acct{font-size:15px;padding:9px 15px;max-width:320px}
+  .unit-sel{font-size:16px;padding:8px 12px}
+  .bar .seg button{padding:9px 16px;font-size:16px}
+  .list{padding:24px max(24px,calc((100% - 1200px)/2)) 130px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-bottom:28px}
+  .sec-title{font-size:13px}
+  .card{padding:16px}
+  .card .name{font-size:17px}
+  .card .meta{font-size:14px}
+  .name.sal small{font-size:14px}
+  .thumb{height:140px}
+  .empty{font-size:18px}
+  .home-actions{left:24px}
+  .fab{right:24px}
+  .home-actions .btn{font-size:17px;padding:14px 20px}
+  .modal-box{max-width:520px;padding:24px}
+  .modal-box.wide{max-width:760px}
+  /* tabella: caselle e scritte più grandi */
+  .tb-wrap{padding:20px 24px 130px}
+  .tbx{max-width:980px;margin-bottom:24px}
+  .tbx-head{gap:10px;margin-bottom:8px}
+  .tbx-name{font-size:18px;padding:11px 12px}
+  .tbx-head .unit-sel{flex-basis:30%;padding:11px 8px}
+  .tb-row{grid-template-columns:minmax(0,1fr) 84px minmax(0,1.5fr) 34px;gap:8px;padding:6px 8px}
+  .tb .tb-row.head{font-size:13px;padding:10px 8px}
+  .tb-row .ms{gap:8px}
+  .tb-row select,.tb-row .dr{font-size:16px;padding:10px 4px}
+  .tb-row input,.tb-row .lg input{font-size:17px;padding:10px 8px}
+  .tb-row input.num{padding:10px 4px}
+  .tb-row input.num::placeholder{font-size:15px}
+  .tb-row .ms select.um,.tb-row .ar,.tb-row.head .ms .hu{flex-basis:92px;width:92px}
+  .tb-row .ms select.fmt,.tb-row.head .ms span.hf{flex-basis:92px;width:92px}
+  .tb-row .ar{font-size:16px;min-height:43px}
+  .tb-row .ar.long,.tb-row select.long{font-size:13px}
+  .tb-row .tb-x{width:34px;height:36px;font-size:18px}
+  .tb-plus [data-draw]{font-size:17px}
+  .tb-res .row{font-size:17px}
+  .tb-res .row.fm{font-size:15.5px}
+  .drop button{font-size:17px;padding:12px 10px}
+  .calc-bar{padding-left:max(24px,calc((100% - 980px)/2));padding-right:max(24px,calc((100% - 980px)/2))}
+  .calc-bar .btn{font-size:17px;padding:14px 20px}
+  /* disegno: strumenti su una riga sola */
+  .tools{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,110px);justify-content:center}
+  .tool{font-size:12.5px}
+  .hint{font-size:15px;padding:8px 16px}
+  .zoom-ctrls{right:14px}
+  .zoom-ctrls button{width:46px;height:46px}
+}
+/* schermo largo (iPad in orizzontale, computer): strumenti a sinistra, così il disegno ha tutta l'altezza */
+@media(min-width:900px) and (min-height:560px){
+  #editor{display:grid;grid-template:auto minmax(0,1fr)/104px minmax(0,1fr)}
+  #editor .bar{grid-column:1/-1}
+  #editor .tools{grid-area:2/1;grid-auto-flow:row;grid-template-columns:1fr;grid-auto-columns:auto;grid-auto-rows:minmax(48px,68px);align-content:start;overflow-y:auto;border-top:0;border-right:1px solid var(--line);padding:8px 8px max(8px,env(safe-area-inset-bottom))}
+  #stage{grid-area:2/2}
+  .tool{justify-content:center}
+}
+/* app installata su iPad: la testata sta sotto l'ora e i pulsanti della finestra, fuori dalla sfumatura di iPadOS */
+html.ipad-app .bar{padding-top:max(24px,calc(env(safe-area-inset-top) + 12px))}
+html.ipad-app .login{padding-top:max(40px,calc(env(safe-area-inset-top) + 28px))}
+/* col mouse */
+@media(hover:hover) and (pointer:fine){
+  .btn:hover,.acct:hover,.seg button:not(.on):hover,.pick:hover,.unit-sel:hover{filter:brightness(.96)}
+  html.dark :is(.btn,.acct,.seg button:not(.on),.pick,.unit-sel):hover{filter:brightness(1.12)}
+  .icon-btn:hover,.card .more:hover,.tool:not(.on):hover,.drop button:not(.on):not(.del):hover{background:var(--bg)}
+  .card:hover{border-color:var(--acc)}
+}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 </style>
 </head>
 <body>
@@ -239,7 +317,7 @@ select{pointer-events:none}
     <button id="acct" class="acct" title="Account e salvataggio">📱 Su questo dispositivo</button>
   </header>
   <main id="list" class="list"></main>
-  <div id="verTag" style="position:fixed;bottom:calc(6px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:11px;color:var(--mut);pointer-events:none"></div>
+  <div id="verTag" style="position:fixed;bottom:calc(6px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:11px;color:var(--mut);pointer-events:none"></div>
   <div class="home-actions"><button id="btnNewFolder" class="btn shadow">📁 Nuovo cliente</button></div>
   <button id="fab" class="fab" aria-label="Nuovo disegno" title="Nuovo disegno">+</button>
 </div>
@@ -330,10 +408,13 @@ select{pointer-events:none}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '19';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '20';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['20', ['<b>iPad e computer:</b> l’app usa tutto lo schermo, con scritte, cartelle e tabelle più grandi.',
+    '<b>Disegno:</b> sugli schermi larghi gli strumenti stanno a sinistra e il disegno ha più spazio.',
+    '<b>Scritta in alto su iPad:</b> sistemata, per non farla più apparire offuscata.']],
   ['19', ['<b>Modalità scura:</b> tocca la luna in alto nella schermata iniziale. Il sole rimette quella chiara.',
     '<b>Tabella:</b> sopra le colonne ci sono Luogo, Tipo, Formato, QT (quantità) e UM (unità di misura), ognuna centrata sulle sue caselle.',
     '<b>Calcola totali:</b> in “Tutti gli appartamenti” le aree sono divise per tipologia e, per i pavimenti, anche per formato.']],
@@ -2817,7 +2898,7 @@ function endPointer(e){
 cv.addEventListener('pointerup', endPointer);
 cv.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); act = null; act3 = null; gesture = null; if(!pointers.size) gestureLock = false; refresh(); });
 cv.addEventListener('contextmenu', e => e.preventDefault());
-cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(sp(e), Math.exp(-e.deltaY * 0.0015)); }, {passive:false});
+cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(sp(e), Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015))); }, {passive:false});
 
 function onDown(p){
   const w = toW(p);
@@ -3593,6 +3674,9 @@ function shot3D(w, h){
 
 /* ---- tastiera (PC) ---- */
 document.addEventListener('keydown', e => {
+  const typing = e.target.matches && e.target.matches('input,textarea');
+  if(e.key === 'Escape' && !typing && !$('#modal').classList.contains('hidden')){ const c = modalCancel; closeModal(); if(c) c(); return; }
+  if(typing && e.target.type !== 'range') return;   // sta scrivendo (es. i gradi): Canc non deve eliminare la forma
   if(!D || !$('#modal').classList.contains('hidden')) return;
   if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); undo(); }
   else if(e.key === 'Delete' || e.key === 'Backspace'){ deleteSelected(); }
