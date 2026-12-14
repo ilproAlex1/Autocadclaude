@@ -23,8 +23,9 @@ App web per disegnare forme col dito (o col mouse), inserire le misure e calcola
 - **3D:** solidi (parallelepipedo, cubo, cilindro, tubo, cono, tronco di cono, sfera, semisfera, calotta, ellissoide, piramide, tronco di piramide, prismi, toro) ed **estrusione** di una forma del disegno 2D. Volume in m³ e litri.
 - **Computo metrico PDF:** descrizione per ogni voce, disegno in scala, tabella di superfici e volumi con i totali.
 - **Account:** aperta da claude.ai, ogni persona salva i propri disegni nel proprio account (privati) e li ritrova su tutti i dispositivi. Backup esportabile/importabile in .json.
+- **Archivio in comune** (come è stato configurato: `GUIDA-ONLINE.md`)**:** ognuno entra col proprio account (nome, email, password) e il codice del gruppo; tutti vedono e modificano le stesse cartelle, tabelle e disegni, e su ognuno si legge “Ultimo aggiornamento fatto da …”. Due persone nella stessa tabella: le modifiche si uniscono. Nello stesso disegno nello stesso momento: si tengono entrambe le versioni.
 
 ## Note
 
-- L'app è tutta in `index.html`, senza dipendenze: funziona anche aprendola con doppio clic. La cartella `icone` e `manifest.webmanifest` servono solo per l'icona.
-- Aperta da GitHub Pages o dal file, i disegni restano nel browser del dispositivo (usa il backup per spostarli).
+- L'app è tutta in `index.html`. Senza archivio in comune non ha dipendenze e funziona anche aprendola con doppio clic. La cartella `icone` e `manifest.webmanifest` servono solo per l'icona.
+- Senza account i disegni restano nel browser del dispositivo (usa il backup per spostarli).

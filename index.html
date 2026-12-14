@@ -41,6 +41,10 @@ input,select{-webkit-user-select:text;user-select:text}
 .card .ico{width:44px;height:36px;color:#f2b632}
 .card .name{font-weight:650;word-break:break-word;padding-right:26px;font-size:15px}
 .card .meta{font-size:12px;color:var(--mut)}
+.card .upd{margin-top:2px;line-height:1.35}
+.upd-bar{flex-shrink:0;background:#fff;border-bottom:1px solid var(--line);padding:5px 14px;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upd-bar b{color:var(--txt);font-weight:650}
+.card .upd b{color:var(--txt);font-weight:650}
 .thumb{height:96px;background:#f8fafc;border:1px solid #eef1f5;border-radius:10px;margin-bottom:4px;overflow:hidden}
 .thumb svg{width:100%;height:100%;display:block}
 .empty{text-align:center;color:var(--mut);margin-top:12vh;padding:0 24px;line-height:1.5}
@@ -107,6 +111,13 @@ input,select{-webkit-user-select:text;user-select:text}
 @media(min-width:600px){.modal{align-items:center}.modal-box{border-radius:20px}}
 .modal-box h3{margin:0 0 6px;font-size:19px}
 .modal-box p{margin:0 0 12px;color:var(--mut);font-size:14px;line-height:1.45}
+.login{z-index:40;background:var(--bg);overflow-y:auto;padding:max(28px,env(safe-area-inset-top)) 20px 28px}
+.login-box{width:100%;max-width:380px;margin:auto}
+.login-box img{border-radius:20px;display:block}
+.login-box h1{font-size:25px;margin:18px 0 4px}
+.login-box p{margin:0 0 18px;color:var(--mut);line-height:1.45}
+.login-box form .btn{width:100%;margin-top:10px;padding:13px}
+.note{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom));z-index:60;background:#1b2330;color:#fff;border-radius:12px;padding:11px 16px;font-size:14px;line-height:1.4;width:max-content;max-width:min(88vw,420px);pointer-events:none}
 .inp{width:100%;font-size:19px;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-family:inherit;outline:none;background:#fff;color:var(--txt)}
 .inp:focus{border-color:var(--acc)}
 .mrow{display:flex;gap:8px;margin-top:14px;justify-content:flex-end;flex-wrap:wrap}
@@ -195,6 +206,7 @@ input,select{-webkit-user-select:text;user-select:text}
     </select>
     <button id="btnPdf" class="icon-btn" aria-label="Computo metrico e PDF" title="Computo metrico e PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M14 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h4.5"/></svg></button>
   </header>
+  <div id="edUpd" class="upd-bar hidden"></div>
   <div id="stage">
     <canvas id="cv"></canvas>
     <div id="hint" class="hint"></div>
@@ -260,17 +272,20 @@ input,select{-webkit-user-select:text;user-select:text}
       <option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option>
     </select>
   </header>
+  <div id="tbUpd" class="upd-bar hidden"></div>
   <main class="tb-wrap" id="tbWrap"></main>
   <div class="calc-bar"><span class="live" id="tbLive"></span><button class="btn primary shadow" id="tbCalc">🧮 Calcola area</button></div>
 </div>
 
+<div id="login" class="screen login hidden"><div class="login-box" id="loginBox"></div></div>
+<div id="note" class="note hidden" role="status"></div>
 <div id="modal" class="modal hidden"><div class="modal-box" id="modalBox"></div></div>
 <input type="file" id="fileIn" accept=".json,application/json" class="hidden">
 
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '9';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '11';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 const LS_KEY = 'misure_forme_v1';
 const OPT_KEY = 'misure_forme_opts';
 const OWNER_KEY = 'misure_forme_owner';
@@ -284,7 +299,7 @@ function loadDB(){
   try{ const d = JSON.parse(lsGet(LS_KEY)); if(d && d.folders && d.drawings) return d; }catch(e){}
   return {folders:[], drawings:[]};
 }
-function persist(){ lsSet(LS_KEY, JSON.stringify(db)); scheduleSync(); }
+function persist(){ if(CL.on){ cloudSave(); cloudSchedule(); return; } lsSet(LS_KEY, JSON.stringify(db)); scheduleSync(); }
 function saveOpts(){ lsSet(OPT_KEY, JSON.stringify(opts)); }
 
 /* ---- Salvataggio nel tuo account (quando l'app è aperta su claude.ai) ----
@@ -373,6 +388,448 @@ document.addEventListener('visibilitychange', async () => {
   }catch(e){}
 });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+/* =================== ARCHIVIO IN COMUNE (Firebase) ===================
+   Tutti i membri del gruppo vedono e modificano le stesse cartelle, tabelle e disegni.
+   Con FIREBASE_CONFIG = null la funzione è spenta, l'app salva solo su questo dispositivo.
+   Questi dati non sono segreti: la protezione sta nelle regole (firestore.rules) e nel codice del gruppo.
+
+   Ogni cartella, tabella e disegno è un documento di "voci": f_<id>, t_<id>, d_<id>
+   {data: contenuto in JSON, rev: numero di revisione, byUid, byName, at}.
+   synced = ultima versione vista online: ciò che è diverso da synced è una modifica da inviare.
+   rev impedisce di scrivere sopra a una modifica di un altro che non abbiamo ancora ricevuto. */
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyArG-YaTW7qKFBnKyB_d5IxRcMLxfTu5jE',
+  authDomain: 'misure-cantieri.firebaseapp.com',
+  projectId: 'misure-cantieri',
+  storageBucket: 'misure-cantieri.firebasestorage.app',
+  messagingSenderId: '555683065731',
+  appId: '1:555683065731:web:736b934c486381211650b6'
+};
+const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/12.12.0/';
+const CLOUD_KEY = 'misure_forme_comune_', NOACCT_KEY = 'misure_forme_senza_account', BROUGHT_KEY = 'misure_forme_portati';
+const CL = {on:false, ready:false, fb:null, fs:null, auth:null, user:null, name:'', synced:{}, rev:{}, meta:{},
+  wait:{}, sending:{}, unsub:null, timer:null, drainT:null, rescueT:null, busy:false, again:false, joining:null};
+
+/* ---- contenuto confrontabile: senza ciò che cambia solo aprendo (data, vista, righe vuote, punti ricalcolabili) ---- */
+function cloudNorm(k, o){
+  const {updated, mode, tables, ...r} = o;
+  if(k[0] === 't') r.rows = (r.rows || []).filter(rowFilled);
+  if(k[0] === 'd'){
+    if(!r.solids) r.solids = [];
+    r.shapes = r.shapes.map(s => {
+      const c = {...s}; if(!c.measures) c.measures = {};
+      if(c.geo){ delete c.pts; delete c.holes; delete c.closed; }
+      return c;
+    });
+  }
+  return JSON.stringify(r);
+}
+function cloudGet(k){
+  const id = k.slice(2);
+  if(k[0] === 'f') return db.folders.find(f => f.id === id);
+  if(k[0] === 'd') return db.drawings.find(d => d.id === id);
+  for(const f of db.folders){ const t = (f.tables || []).find(x => x.id === id); if(t) return {...t, folderId:f.id}; }
+}
+function cloudKeys(){   // prima le cartelle (dalla più esterna), poi il contenuto
+  const depth = f => folderPath(f.id).length;
+  return [...db.folders].sort((a,b) => depth(a) - depth(b)).map(f => 'f_' + f.id)
+    .concat(db.folders.flatMap(f => (f.tables || []).map(t => 't_' + t.id)), db.drawings.map(d => 'd_' + d.id));
+}
+function cloudDirty(k){ const o = cloudGet(k); return (o ? cloudNorm(k, o) : undefined) !== CL.synced[k]; }
+function cloudPending(){ return [...new Set([...cloudKeys(), ...Object.keys(CL.synced)])].some(cloudDirty); }
+function refill(dst, src){ Object.keys(dst).forEach(x => delete dst[x]); return Object.assign(dst, src); }
+
+/* mette in db una voce arrivata da online (gli oggetti esistenti restano gli stessi: i menu aperti funzionano ancora) */
+function cloudPut(k, data, at){
+  const id = k.slice(2), o = JSON.parse(data);
+  if(o.id !== id) throw new Error('voce non valida');
+  if(k[0] === 'f'){
+    const f = cloudGet(k), tables = f && f.tables || [];
+    if(f) refill(f, {...o, tables}); else db.folders.push({...o, tables});
+  } else if(k[0] === 't'){
+    const f = db.folders.find(x => x.id === o.folderId); if(!f) return false;   // la cartella non c'è (ancora)
+    if(!TB_F[o.unit] || !Array.isArray(o.rows)) throw new Error('voce non valida');
+    delete o.folderId; o.updated = at;
+    f.tables = f.tables || [];
+    const t = f.tables.find(x => x.id === id);
+    if(t) refill(t, o); else { f.tables.push(o); f.tables.sort((a,b) => (a.created||0) - (b.created||0)); }
+  } else {
+    if(!UNITS.includes(o.unit) || !Array.isArray(o.shapes)) throw new Error('voce non valida');
+    o.shapes.forEach(s => { if(s.geo) regen(s); });
+    o.updated = at;
+    const d = cloudGet(k);
+    if(d) refill(d, {...o, mode:d.mode}); else db.drawings.push(o);
+  }
+  return true;
+}
+function cloudDrop(k){
+  const id = k.slice(2), not = x => x.id !== id;
+  if(k[0] === 'f') db.folders = db.folders.filter(not);
+  else if(k[0] === 'd') db.drawings = db.drawings.filter(not);
+  else db.folders.forEach(f => { if(f.tables) f.tables = f.tables.filter(not); });
+}
+/* due persone nella stessa tabella: si uniscono le modifiche, casella per casella */
+function mergeTable(base, mine, theirs){
+  const b = base ? JSON.parse(base) : {rows:[]}, r = JSON.parse(theirs), out = {...r};
+  const pick = (B, M, o) => Object.keys(M).forEach(x => { if(x !== 'rows' && x !== 'updated' && M[x] !== B[x]) o[x] = M[x]; });
+  if(base) pick(b, mine, out);
+  const by = a => new Map(a.map(x => [x.id, x])), B = by(b.rows), M = by(mine.rows), R = by(r.rows);
+  const changed = x => !B.has(x.id) || JSON.stringify(B.get(x.id)) !== JSON.stringify(x);
+  out.rows = r.rows.filter(x => M.has(x.id) || changed(x))
+    .map(x => { const o = {...x}, m = M.get(x.id); if(m) pick(B.get(x.id) || {}, m, o); return o; });
+  mine.rows.forEach(m => { if(!R.has(m.id) && changed(m)) out.rows.push({...m}); });
+  return JSON.stringify(out);
+}
+
+/* ---- ricezione ---- */
+const editorBusy = () => !!(draft.length || act || act3 || rotEdit || mergePick || mergePick3 || !$('#modal').classList.contains('hidden'));
+function cloudTake(k){
+  const w = CL.wait[k];
+  if(D && k === 'd_' + D.id && editorBusy()) return false;   // aspetta che finisca il gesto in corso
+  const B = CL.synced[k], o = cloudGet(k), L = o ? cloudNorm(k, o) : undefined;
+  let keep = false;
+  if(w.gone){
+    if(k[0] === 'f' && L !== undefined){
+      // chi elimina una cartella elimina prima il contenuto: se qui dentro c'è ancora qualcosa è stato aggiunto nel frattempo, e la cartella resta
+      const id = k.slice(2), inside = (o.tables || []).map(t => 't_' + t.id).concat(db.drawings.filter(d => d.folderId === id).map(d => 'd_' + d.id), db.folders.filter(f => f.parentId === id).map(f => 'f_' + f.id));
+      if(inside.some(x => CL.wait[x] && CL.wait[x].gone)) return false;
+      keep = inside.length > 0;
+    }
+    if(L !== undefined && L === B && !keep) cloudDrop(k);   // se invece ho modifiche mie, la voce viene ricreata
+    delete CL.synced[k]; delete CL.rev[k]; delete CL.meta[k];
+  } else if(w.rev >= (CL.rev[k] || 0)){
+    const R = w.data;
+    let put = null;
+    if(R === B || R === L || R === CL.sending[k]){ /* niente da cambiare qui */ }
+    else if(k[0] === 't' && o) put = mergeTable(B, o, R);
+    else if(L === B || L === undefined) put = R;
+    else if(k[0] === 'd'){
+      // stesso disegno modificato insieme: il mio resta, quello dell'altro diventa una copia. Non si perde niente.
+      const c = JSON.parse(R); c.id = uid(); c.name = (c.name + ' (versione di ' + w.by + ')').slice(0, 100);
+      cloudPut('d_' + c.id, JSON.stringify(c), w.at);
+      cloudNote(`${w.by} ha modificato “${o.name}” insieme a te: la sua versione è salvata come copia.`);
+    }
+    if(put != null && !cloudPut(k, put, w.at)) return false;
+    CL.synced[k] = R; CL.rev[k] = w.rev; CL.meta[k] = {by:w.by, at:w.at};
+  }
+  delete CL.wait[k];
+  return true;
+}
+function cloudDrain(){
+  clearTimeout(CL.drainT); if(!CL.on) return;
+  const openK = D ? 'd_' + D.id : T ? 't_' + T.tid : null;
+  const seen = () => { const o = openK && cloudGet(openK); return o ? cloudNorm(openK, o) : null; };
+  const before = seen(), by = openK && CL.wait[openK] && CL.wait[openK].by;
+  let foc = null;
+  if(T){
+    const e = document.activeElement, row = e && e.closest && e.closest('#tbWrap .tb-row[data-r]'), t = curTable();
+    if(row && e.dataset.k && t && t.rows[+row.dataset.r]) foc = {id:t.rows[+row.dataset.r].id, k:e.dataset.k, a:e.selectionStart, b:e.selectionEnd};
+  }
+  const rank = k => k[0] !== 'f' ? 1 : CL.wait[k].gone ? 2 : 0;
+  Object.keys(CL.wait).sort((a,b) => rank(a) - rank(b)).forEach(k => {
+    try{ cloudTake(k); }catch(e){ console.warn('Voce ignorata', k, e); delete CL.wait[k]; }
+  });
+  cloudSave();
+  if(curFolder && !db.folders.find(f => f.id === curFolder)) curFolder = null;
+  const after = seen();
+  if(before != null && after == null){
+    if(D){ D = null; $('#editor').classList.add('hidden'); $('#home').classList.remove('hidden'); } else closeTable(true);
+    renderHome(); cloudNote('Quello che avevi aperto è stato eliminato da un’altra persona.');
+  } else if(D){
+    if(after !== before){
+      history = []; selSide = null;
+      if(!D.shapes.find(s => s.id === selShape)) selShape = null;
+      if(!D.solids.find(s => s.id === selSolid)) selSolid = null;
+      $('#unitSel').value = D.unit; refresh(); cloudNote('Disegno aggiornato da ' + (by || 'un’altra persona'));
+    }
+    updateTitle();
+  } else if(T){
+    if(after !== before){
+      const top = $('#tbWrap').scrollTop;
+      if(!curTable().rows.length) curTable().rows.push(emptyRow());
+      renderTable(); $('#tbWrap').scrollTop = top;
+      const i = foc ? curTable().rows.findIndex(r => r.id === foc.id) : -1;
+      if(i >= 0){ const e = $(`#tbWrap .tb-row[data-r="${i}"] [data-k="${foc.k}"]`); e.focus({preventScroll:true}); try{ e.setSelectionRange(foc.a, foc.b); }catch(x){} }
+    } else tableTitle();
+  } else renderHome();
+  if(Object.keys(CL.wait).length) CL.drainT = setTimeout(cloudDrain, 600);
+  clearTimeout(CL.rescueT); CL.rescueT = setTimeout(cloudRescue, 5000);
+  cloudSchedule();
+}
+/* qualcuno ha aggiunto qualcosa in una cartella mentre un altro la eliminava: si recupera in "Recuperati" */
+function cloudRescue(){
+  if(!CL.on || !CL.ready) return;
+  const has = id => db.folders.some(f => f.id === id), miss = new Set();
+  db.drawings.forEach(d => { if(!has(d.folderId)) miss.add(d.folderId); });
+  db.folders.forEach(f => { if(f.parentId && !has(f.parentId)) miss.add(f.parentId); });
+  Object.keys(CL.wait).forEach(k => { if(k[0] === 't' && !CL.wait[k].gone){ const id = JSON.parse(CL.wait[k].data).folderId; if(!has(id)) miss.add(id); } });
+  const ok = [...miss].filter(id => /^[\w-]{1,40}$/.test(id || ''));
+  if(!ok.length) return;
+  ok.forEach(id => db.folders.push({id, name:'Recuperati', parentId:null, created:0}));
+  persist(); cloudDrain();
+}
+function cloudListen(){
+  const F = CL.fb;
+  CL.unsub = F.onSnapshot(F.collection(CL.fs, 'voci'), {includeMetadataChanges:true}, snap => {
+    if(!CL.on) return;
+    const first = !CL.ready;
+    if(first && snap.metadata.fromCache) return;    // senza rete l'elenco arriva vuoto: non è quello vero
+    const add = d => {
+      if(!/^[ftd]_[\w-]{1,40}$/.test(d.id)) return;
+      const v = d.data();
+      CL.wait[d.id] = {data:String(v.data), rev:v.rev, by:String(v.byName), at:v.at && v.at.toMillis ? v.at.toMillis() : Date.now()};
+    };
+    let n = 0;
+    if(first){
+      CL.ready = true; const ids = new Set(snap.docs.map(d => d.id));
+      snap.docs.forEach(add);
+      Object.keys(CL.synced).forEach(k => { if(!ids.has(k)) CL.wait[k] = {gone:true}; });
+      n = 1;
+    } else snap.docChanges().forEach(c => { n++; if(c.type === 'removed') CL.wait[c.doc.id] = {gone:true}; else add(c.doc); });
+    if(n) cloudDrain();
+    if(first) cloudOfferLocal();
+  }, e => { console.warn('Ascolto interrotto', e); cloudFail(e); });
+}
+
+/* ---- invio ---- */
+function cloudSave(){ if(CL.on) lsSet(CLOUD_KEY + CL.user.uid, JSON.stringify({db, synced:CL.synced, rev:CL.rev, meta:CL.meta, name:CL.name})); }
+function cloudSchedule(ms){
+  clearTimeout(CL.timer); if(!CL.on) return;
+  if(!cloudPending()){ if(!CL.busy) setAcct(CL.ready ? 'cloud' : 'error'); return; }
+  setAcct(navigator.onLine === false || !CL.ready ? 'error' : 'syncing');
+  CL.timer = setTimeout(cloudSync, ms || 700);
+}
+async function cloudSend(k, data){
+  const F = CL.fb, ref = F.doc(CL.fs, 'voci', k), base = CL.rev[k] || 0, name = CL.name;
+  const rev = await F.runTransaction(CL.fs, async tx => {
+    const cur = await tx.get(ref), now = cur.exists() ? cur.data().rev : 0;
+    if(now && now !== base) return -1;              // un altro l'ha cambiata: prima si riceve la sua versione
+    if(data == null){ if(now) tx.delete(ref); return base + 1; }
+    const next = now ? now + 1 : Date.now();
+    tx.set(ref, {data, rev:next, byUid:CL.user.uid, byName:name, at:F.serverTimestamp()});
+    return next;
+  });
+  if(rev < 0) return false;
+  if((CL.rev[k] || 0) < rev){
+    CL.rev[k] = rev;
+    if(data == null){ delete CL.synced[k]; delete CL.meta[k]; }
+    else { CL.synced[k] = data; CL.meta[k] = {by:name, at:Date.now()}; }
+  }
+  return true;
+}
+async function cloudSync(){
+  if(!CL.on || !CL.ready || navigator.onLine === false) return;
+  if(CL.busy){ CL.again = true; return; }
+  CL.busy = true; CL.again = false;
+  const user = CL.user;
+  let clash = false, fail = null, big = null;
+  try{
+    const depth = k => { let n = 0, c = k; while(c && CL.synced[c] && n < 99){ n++; c = 'f_' + JSON.parse(CL.synced[c]).parentId; } return n; };
+    const del = Object.keys(CL.synced).filter(k => !cloudGet(k));
+    const dels = del.filter(k => k[0] !== 'f').concat(del.filter(k => k[0] === 'f').sort((a,b) => depth(b) - depth(a)));
+    for(const k of [...cloudKeys(), ...dels]){
+      if(CL.user !== user || !CL.on) return;
+      if(CL.wait[k] || !cloudDirty(k)) continue;
+      const o = cloudGet(k), data = o ? cloudNorm(k, o) : null;
+      if(data && data.length > 900000){ big = o.name; continue; }
+      if(data) CL.sending[k] = data;
+      try{ if(!await cloudSend(k, data)) clash = true; } finally { delete CL.sending[k]; }
+    }
+  }catch(e){ fail = e; }
+  finally{ CL.busy = false; }
+  if(CL.user !== user || !CL.on) return;
+  cloudSave();
+  if(D) updateTitle(); else if(T) tableTitle(); else renderHome();
+  if(fail){ console.warn('Salvataggio online non riuscito', fail); cloudFail(fail); return; }
+  if(big){ setAcct('error'); cloudNote(`“${big}” è troppo grande per l'archivio in comune: resta solo su questo dispositivo.`); return; }
+  if(clash || CL.again || cloudPending()) cloudSchedule(clash ? 1500 : 700); else setAcct('cloud');
+}
+async function cloudFail(e){
+  setAcct('error');
+  if(e && e.code === 'permission-denied'){
+    // forse non sono più nel gruppo
+    try{
+      const m = await CL.fb.getDoc(CL.fb.doc(CL.fs, 'membri', CL.user.uid));
+      if(!m.exists()){ const u = CL.user; cloudStop(); CL.user = u; showLogin('join', 'Non fai più parte del gruppo: per rientrare serve il codice.'); return; }
+    }catch(x){}
+    cloudNote('Salvataggio online rifiutato.');
+    return;
+  }
+  clearTimeout(CL.timer); CL.timer = setTimeout(cloudSync, 10000);
+}
+window.addEventListener('online', () => cloudSchedule(300));
+window.addEventListener('offline', () => { if(CL.on) setAcct('error'); });
+
+/* ---- "Ultimo aggiornamento fatto da ..." ---- */
+function whenText(ms){
+  const d = new Date(ms), day = x => new Date(x).setHours(0,0,0,0), diff = Math.round((day(Date.now()) - day(ms)) / 864e5);
+  const h = d.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
+  if(diff === 0) return 'oggi alle ' + h;
+  if(diff === 1) return 'ieri alle ' + h;
+  return d.toLocaleDateString('it-IT', d.getFullYear() === new Date().getFullYear() ? {day:'numeric', month:'short'} : {day:'numeric', month:'short', year:'numeric'}) + ' alle ' + h;
+}
+function folderMeta(fid){   // la modifica più recente nella cartella e in tutto quello che contiene
+  const ids = descendants(fid);
+  return ids.map(i => 'f_' + i).concat(
+    db.folders.filter(f => ids.includes(f.id)).flatMap(f => (f.tables || []).map(t => 't_' + t.id)),
+    db.drawings.filter(d => ids.includes(d.folderId)).map(d => 'd_' + d.id)
+  ).map(k => CL.meta[k]).filter(Boolean).sort((a,b) => b.at - a.at)[0];
+}
+const updText = m => m ? `Ultimo aggiornamento fatto da <b>${esc(m.by)}</b>, ${whenText(m.at)}` : 'Non ancora salvato online';
+const updLine = m => CL.on ? `<div class="meta upd">${updText(m)}</div>` : '';
+function updBar(sel, k){ const b = $(sel); b.classList.toggle('hidden', !CL.on); b.innerHTML = CL.on ? updText(CL.meta[k]) : ''; }
+
+let noteT = null;
+function cloudNote(m){ const n = $('#note'); n.textContent = m; n.classList.remove('hidden'); clearTimeout(noteT); noteT = setTimeout(() => n.classList.add('hidden'), 5000); }
+
+/* ---- accesso ---- */
+const AUTH_ERR = {
+  'auth/invalid-credential':'Email o password sbagliata. Se è la prima volta che entri, premi “Prima volta? Crea un account”.', 'auth/wrong-password':'Email o password sbagliata. Se è la prima volta che entri, premi “Prima volta? Crea un account”.', 'auth/user-not-found':'Email o password sbagliata. Se è la prima volta che entri, premi “Prima volta? Crea un account”.',
+  'auth/invalid-email':'Controlla l’email: non è scritta bene.', 'auth/email-already-in-use':'Esiste già un account con questa email: premi “Ho già un account”.',
+  'auth/weak-password':'Scegli una password più lunga (almeno 6 caratteri).', 'auth/too-many-requests':'Troppi tentativi: aspetta qualche minuto e riprova.',
+  'auth/network-request-failed':'Connessione assente: controlla internet e riprova.', 'unavailable':'Connessione assente: controlla internet e riprova.',
+  'auth/user-disabled':'Questo account è stato disattivato.', 'permission-denied':'Codice del gruppo sbagliato.'};
+const authErr = e => { console.warn(e); return AUTH_ERR[e && e.code] || 'Qualcosa non ha funzionato: riprova tra poco.'; };
+function hideLogin(){ $('#login').classList.add('hidden'); $('#loginBox').innerHTML = ''; }
+function showLogin(kind, err, keep){
+  const v = keep || {};
+  const fld = (id, label, type, ac, val, extra) => `<div class="fld"><label for="${id}">${label}</label><input id="${id}" class="inp" type="${type}" autocomplete="${ac}" value="${esc(val||'')}" required ${extra||''}></div>`;
+  const name = fld('lgName', 'Il tuo nome (lo vedono gli altri)', 'text', 'name', v.name, 'maxlength="40"');
+  const code = fld('lgCode', 'Codice del gruppo', 'text', 'off', v.code, 'maxlength="100" autocapitalize="none" spellcheck="false"');
+  const mail = fld('lgMail', 'Email', 'email', 'username', v.mail);
+  const pass = ac => fld('lgPass', 'Password', 'password', ac, '', 'minlength="6"');
+  const link = (k, t) => `<button type="button" class="btn ghost" data-lg="${k}">${t}</button>`;
+  const noacc = link('skip', 'Continua senza account');
+  const P = {
+    wait: ['Misure Forme', 'Collegamento in corso…', '', '', ''],
+    net:  ['Nessuna connessione', 'Non riesco a collegarmi all’archivio in comune.', '', 'Riprova', noacc],
+    login:['Accedi', 'Se hai già un account, scrivi email e password.', mail + pass('current-password'), 'Accedi', `<button type="button" class="btn" data-lg="reg">Prima volta? Crea un account</button>` + link('reset', 'Password dimenticata') + noacc],
+    reg:  ['Crea il tuo account', 'Il codice del gruppo te lo dà chi ti ha invitato.', name + mail + pass('new-password') + code, 'Crea account', link('login', 'Ho già un account') + noacc],
+    join: ['Entra nel gruppo', 'Manca solo il codice del gruppo: te lo dà chi ti ha invitato.', name + code, 'Entra', link('out', 'Esci da questo account')],
+    reset:['Password dimenticata', 'Ti mandiamo un’email per sceglierne una nuova.', mail, 'Manda email', link('login', 'Torna indietro')]}[kind];
+  $('#login').classList.remove('hidden');
+  $('#loginBox').innerHTML = `<img src="icone/icona-192.png" alt="" width="84" height="84"><h1>${P[0]}</h1><p>${P[1]}</p>
+    <form id="lgForm">${P[2]}<div id="lgErr" class="err ${err ? '' : 'hidden'}" role="alert">${esc(err || '')}</div>${P[3] ? `<button class="btn primary" id="lgOk">${P[3]}</button>` : ''}</form><div class="sheet-actions">${P[4]}</div>`;
+  const val = id => $('#' + id) ? $('#' + id).value.trim() : '';
+  const all = () => ({name:val('lgName') || v.name, mail:val('lgMail') || v.mail, code:val('lgCode') || v.code});
+  $('#loginBox').querySelectorAll('[data-lg]').forEach(b => b.onclick = () => {
+    const k = b.dataset.lg;
+    if(k === 'skip'){ lsSet(NOACCT_KEY, '1'); hideLogin(); renderHome(); }
+    else if(k === 'out') CL.fb.signOut(CL.auth);
+    else showLogin(k, '', all());
+  });
+  $('#lgForm').onsubmit = async e => {
+    e.preventDefault();
+    if(kind === 'net') return initCloud();
+    const F = CL.fb, keep = all(), pw = $('#lgPass') ? $('#lgPass').value : '';
+    if($('#lgName') && !val('lgName')) return showLogin(kind, 'Scrivi il tuo nome.', keep);
+    $('#lgOk').disabled = true; $('#lgErr').classList.add('hidden');
+    try{
+      lsSet(NOACCT_KEY, '');
+      if(kind === 'login') await F.signInWithEmailAndPassword(CL.auth, keep.mail, pw);
+      else if(kind === 'reg'){ CL.joining = keep; await F.createUserWithEmailAndPassword(CL.auth, keep.mail, pw); }
+      else if(kind === 'join'){ CL.joining = keep; await cloudEnter(CL.user); }
+      else { await F.sendPasswordResetEmail(CL.auth, keep.mail); showLogin('login', '', keep); cloudNote('Se l’account esiste, ti è arrivata un’email: guarda anche nello spam.'); }
+    }catch(x){ CL.joining = null; showLogin(kind, authErr(x), keep); }
+  };
+}
+async function cloudEnter(user){
+  const F = CL.fb, ref = F.doc(CL.fs, 'membri', user.uid), j = CL.joining;
+  CL.user = user;
+  let cached = null; try{ cached = JSON.parse(lsGet(CLOUD_KEY + user.uid)); }catch(e){}
+  try{
+    let m = await F.getDoc(ref);
+    if(!m.exists()){
+      if(!j) return showLogin('join');
+      await F.setDoc(ref, {nome:j.name, codice:j.code, creato:F.serverTimestamp()});
+      m = await F.getDoc(ref);
+    }
+    CL.joining = null;
+    cloudStart(m.data().nome, cached);
+  }catch(e){
+    CL.joining = null;
+    if(e.code === 'permission-denied') return showLogin('join', authErr(e), j);
+    if(cached && cached.name) return cloudStart(cached.name, cached);   // senza rete: si lavora sull'ultima copia
+    console.warn(e); showLogin(j ? 'join' : 'net', j ? authErr(e) : '', j);
+  }
+}
+function cloudStart(name, cached){
+  if(CL.on) return;
+  const c = cached && cached.db ? cached : {db:{folders:[], drawings:[]}, synced:{}, rev:{}, meta:{}};
+  Object.assign(CL, {on:true, ready:false, name, synced:c.synced, rev:c.rev, meta:c.meta, wait:{}, sending:{}});
+  db = c.db; acct.name = name; curFolder = null;
+  hideLogin(); setAcct('syncing'); renderHome(); cloudListen();
+}
+function cloudStop(){
+  if(CL.unsub) CL.unsub();
+  [CL.timer, CL.drainT, CL.rescueT].forEach(clearTimeout);
+  closeModal(); clearTimeout(tbSaveT); T = null; D = null;
+  ['editor','sheet'].forEach(x => $('#' + x).classList.add('hidden')); $('#home').classList.remove('hidden');
+  Object.assign(CL, {on:false, ready:false, unsub:null, user:null, name:'', synced:{}, rev:{}, meta:{}, wait:{}});
+  db = loadDB(); acct.name = ''; curFolder = null; setAcct('local'); renderHome();
+}
+async function cloudLogout(){
+  if(cloudPending()) await cloudSync();
+  if(cloudPending() && !await askConfirm('Uscire lo stesso?', 'Ci sono modifiche non ancora salvate online: uscendo le perdi.', 'Esci')) return;
+  const key = CLOUD_KEY + CL.user.uid;
+  cloudStop(); try{ localStorage.removeItem(key); }catch(e){}
+  await CL.fb.signOut(CL.auth);
+}
+async function initCloud(){
+  const skip = lsGet(NOACCT_KEY) === '1';
+  if(!skip) showLogin('wait');
+  try{
+    if(!CL.fb){
+      const [a, b, c] = await Promise.all(['app','auth','firestore'].map(x => import(FIREBASE_SDK + 'firebase-' + x + '.js')));
+      const app = a.initializeApp(FIREBASE_CONFIG);
+      CL.fb = {...b, ...c}; CL.fs = c.getFirestore(app); CL.auth = b.getAuth(app); CL.auth.languageCode = 'it';
+      b.onAuthStateChanged(CL.auth, u => {
+        if(u) return cloudEnter(u);
+        if(CL.on) cloudStop();
+        CL.user = null;
+        if(lsGet(NOACCT_KEY) !== '1') showLogin('login');
+      });
+    } else if(CL.auth.currentUser) cloudEnter(CL.auth.currentUser); else showLogin('login');
+  }catch(e){ console.warn('Archivio in comune non raggiungibile', e); if(!skip) showLogin('net'); }
+}
+
+/* ---- disegni che erano solo su questo dispositivo ---- */
+function cloudBring(){
+  const l = loadDB(); let n = 0;
+  l.folders.forEach(f => { if(!db.folders.find(x => x.id === f.id)){ db.folders.push(f); n++; } });
+  l.drawings.forEach(d => { if(!db.drawings.find(x => x.id === d.id)){ db.drawings.push(d); n++; } });
+  lsSet(BROUGHT_KEY, '1'); persist(); renderHome();
+  cloudNote(n ? 'Fatto: ora cartelle e disegni sono nell’archivio in comune.' : 'Era già tutto nell’archivio in comune.');
+}
+function cloudOfferLocal(){
+  const l = loadDB();
+  if(lsGet(BROUGHT_KEY) || !(l.folders.length || l.drawings.length) || !$('#modal').classList.contains('hidden')) return;
+  lsSet(BROUGHT_KEY, '1');
+  actionSheet('Disegni su questo dispositivo', [{label:'Mettili nell’archivio in comune', fn:cloudBring}],
+    `Qui ci sono già ${plural(l.folders.length,'cartella','cartelle')} e ${plural(l.drawings.length,'disegno','disegni')}. Se li metti in comune, <b>tutto il gruppo li vede e li può modificare</b>. Puoi farlo anche dopo, dal pulsante col tuo nome.`);
+}
+function cloudMenu(){
+  const l = loadDB();
+  actionSheet(CL.name + ' · versione ' + APP_VERSION, [
+    {label:'👥 Persone nel gruppo', fn: async () => {
+      try{
+        const s = await CL.fb.getDocs(CL.fb.collection(CL.fs, 'membri'));
+        actionSheet('Persone nel gruppo', [], s.docs.map(d => esc(d.data().nome) + (d.id === CL.user.uid ? ' (tu)' : '')).sort((a,b) => a.localeCompare(b, 'it')).join('<br>'));
+      }catch(e){ console.warn(e); cloudNote('Elenco non disponibile: riprova quando sei online.'); }
+    }},
+    {label:'✏️ Cambia il tuo nome', fn: async () => {
+      const v = await askText('Il tuo nome', CL.name, 'Salva', 'Vale per le prossime modifiche.'); if(!v) return;
+      const n = v.slice(0, 40);
+      try{ await CL.fb.updateDoc(CL.fb.doc(CL.fs, 'membri', CL.user.uid), {nome:n}); CL.name = acct.name = n; cloudSave(); cloudSchedule(); }
+      catch(e){ console.warn(e); cloudNote('Nome non cambiato: riprova quando sei online.'); }
+    }},
+    ...(l.folders.length || l.drawings.length ? [{label:'📱 Metti in comune i disegni di questo dispositivo', fn:cloudBring}] : []),
+    {label:'⬇️ Esporta backup (file .json)', fn: exportBackup},
+    {label:'⬆️ Importa backup', fn: () => $('#fileIn').click()},
+    {label:'Esci dall’account', danger:true, fn: cloudLogout},
+  ], 'Sei nell’<b>archivio in comune</b>: tutte le persone del gruppo vedono e possono modificare le stesse cartelle, tabelle e disegni.');
+}
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -502,7 +959,7 @@ function plural(n, s, p){ return n + ' ' + (n===1 ? s : p); }
 function renderHome(){
   const path = folderPath(curFolder);
   let cr = '';
-  if(!curFolder) cr = `<span class="cur">Le mie cartelle</span>`;
+  if(!curFolder) cr = `<span class="cur">${CL.on ? 'Archivio in comune' : 'Le mie cartelle'}</span>`;
   else {
     cr = `<button data-go="">Cartelle</button>`;
     path.forEach((f,i) => {
@@ -525,7 +982,7 @@ function renderHome(){
     html += `<div class="sec-title">Tabelle misure (senza disegno)</div><div class="grid">` + (curF.tables || []).map(t => {
       const r = tableCalc(t);
       return `<div class="card tab" data-tab="${t.id}">${ICON_TABLE}<div class="name">${esc(t.name)}</div>
-        <div class="meta">${plural(t.rows.filter(rowFilled).length,'riga','righe')}${r.n ? ' · ' + fmtM2(r.net) : ''}</div>
+        <div class="meta">${plural(t.rows.filter(rowFilled).length,'riga','righe')}${r.n ? ' · ' + fmtM2(r.net) : ''}</div>${updLine(CL.meta['t_' + t.id])}
         <button class="more" data-tmenu="${t.id}" aria-label="Opzioni">⋯</button></div>`;
     }).join('') + `<button class="card add" id="tbNew">＋ Nuova tabella misure<span class="meta">es. muro 1: 5 × 2 m</span></button></div>`;
   }
@@ -538,14 +995,14 @@ function renderHome(){
     html += `<div class="sec-title">Cartelle</div><div class="grid">` + subs.map(f => {
       const c = countIn(f.id);
       return `<div class="card" data-folder="${f.id}">${ICON_FOLDER}<div class="name">${esc(f.name)}</div>
-        <div class="meta">${plural(c.f,'cartella','cartelle')} · ${plural(c.d,'disegno','disegni')}${(f.tables||[]).length ? ' · ' + plural(f.tables.length,'tabella','tabelle') : ''}</div>
+        <div class="meta">${plural(c.f,'cartella','cartelle')} · ${plural(c.d,'disegno','disegni')}${(f.tables||[]).length ? ' · ' + plural(f.tables.length,'tabella','tabelle') : ''}</div>${CL.on ? updLine(folderMeta(f.id)) : ''}
         <button class="more" data-fmenu="${f.id}" aria-label="Opzioni">⋯</button></div>`;
     }).join('') + `</div>`;
   }
   if(draws.length){
     html += `<div class="sec-title">Disegni</div><div class="grid">` + draws.map(d =>
       `<div class="card" data-draw="${d.id}"><div class="thumb">${thumbSVG(d)}</div><div class="name">${esc(d.name)}</div>
-        <div class="meta">${new Date(d.updated).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})}${(d.solids||[]).length ? ' · 3D: ' + plural(d.solids.length,'solido','solidi') : ''}</div>
+        <div class="meta">${CL.on ? plural(d.shapes.length,'forma','forme') : new Date(d.updated).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})}${(d.solids||[]).length ? ' · 3D: ' + plural(d.solids.length,'solido','solidi') : ''}</div>${updLine(CL.meta['d_' + d.id])}
         <button class="more" data-dmenu="${d.id}" aria-label="Opzioni">⋯</button></div>`).join('') + `</div>`;
   }
   $('#list').innerHTML = html;
@@ -687,9 +1144,10 @@ function closeTable(silent){
 }
 let tbSaveT = null;
 function tbSave(){ const t = curTable(); if(!t) return; t.updated = Date.now(); clearTimeout(tbSaveT); tbSaveT = setTimeout(persist, 400); }
+function tableTitle(){ const t = curTable(); if(t) $('#tbTitle').innerHTML = esc(t.name) + `<small>${esc(folderPath(T.fid).map(x => x.name).join(' › '))} · tocca per rinominare</small>`; if(t) updBar('#tbUpd', 't_' + t.id); }
 function renderTable(){
   const t = curTable(); if(!t) return;
-  $('#tbTitle').innerHTML = esc(t.name) + `<small>${esc(folderPath(T.fid).map(x => x.name).join(' › '))} · tocca per rinominare</small>`;
+  tableTitle();
   $('#tbUnit').value = t.unit;
   const rows = t.rows.map((r, i) => `<div class="tb-row ${r.minus?'minus':''}" data-r="${i}">
       <button class="tb-sign" data-sign title="${r.minus ? 'Da togliere: tocca per sommarla' : 'Da sommare: tocca per toglierla (es. porta, finestra)'}">${r.minus ? '−' : '+'}</button>
@@ -779,11 +1237,14 @@ $('#fab').onclick = async () => {
 
 /* ---- account, backup ---- */
 $('#acct').onclick = () => {
+  if(CL.on) return cloudMenu();
   const cloud = !!remote;
   const desc = cloud
     ? `Sei collegato${acct.name ? ' come <b>' + esc(acct.name) + '</b>' : ''}. I tuoi disegni sono salvati nel <b>tuo account</b>: li ritrovi uguali sul telefono, sul tablet e sul PC aprendo l'app con lo stesso account.<br><br>Ogni persona che apre l'app con il <b>proprio</b> account ha uno spazio di lavoro tutto suo: tu non vedi i suoi disegni e lui non vede i tuoi.`
+    : FIREBASE_CONFIG ? 'I disegni qui sono salvati <b>solo su questo dispositivo</b>. Per lavorare insieme ad altre persone accedi all’archivio in comune.'
     : `In questo momento i disegni sono salvati <b>solo su questo dispositivo</b>.<br><br>Per averli su tutti i dispositivi e con account separati apri l'app dal link di Claude (claude.ai) e accedi con il tuo account. Qui sotto puoi anche esportare un backup e importarlo su un altro dispositivo.`;
   actionSheet((cloud ? 'Il tuo account' : 'Salvataggio') + ' · versione ' + APP_VERSION, [
+    ...(FIREBASE_CONFIG && !cloud ? [{label:'👥 Accedi all’archivio in comune', fn: () => { lsSet(NOACCT_KEY, ''); initCloud(); }}] : []),
     {label:'⬇️ Esporta backup (file .json)', fn: exportBackup},
     {label:'⬆️ Importa backup', fn: () => $('#fileIn').click()},
   ], desc);
@@ -1085,7 +1546,7 @@ function closeEditor(){
   $('#editor').classList.add('hidden'); $('#home').classList.remove('hidden');
   D = null; renderHome();
 }
-function updateTitle(){ $('#title').innerHTML = esc(D.name) + `<small>${esc(folderPath(D.folderId).map(f=>f.name).join(' › '))} · tocca per rinominare</small>`; }
+function updateTitle(){ $('#title').innerHTML = esc(D.name) + `<small>${esc(folderPath(D.folderId).map(f=>f.name).join(' › '))} · tocca per rinominare</small>`; updBar('#edUpd', 'd_' + D.id); }
 function save(){ if(!D) return; D.updated = Date.now(); persist(); }
 function pushHistory(){ history.push(JSON.stringify({shapes:D.shapes, scale:D.scale, solids:D.solids, unit:D.unit})); if(history.length > 80) history.shift(); }
 function undo(){
@@ -2706,7 +3167,7 @@ document.addEventListener('keydown', e => {
 
 renderHome();
 $("#verTag").textContent = "Versione " + APP_VERSION;
-initRemote();
+if(FIREBASE_CONFIG && !window.claude) initCloud(); else initRemote();
 </script>
 </body>
 </html>
