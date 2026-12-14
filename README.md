@@ -7,7 +7,14 @@ App web per disegnare forme col dito (o col mouse), inserire le misure e calcola
 ## Cosa fa
 
 - **Cartelle e sottocartelle** per organizzare i disegni (rinomina, elimina, duplica).
-- **Tabella misure (senza disegno):** in ogni cartella puoi creare una o più tabelle tipo Excel: per ogni riga scrivi descrizione (es. “muro 1”), lunghezza e altezza, e con **Calcola area** ottieni il totale in m². Le righe col **−** si sottraggono (porte, finestre). Unità mm, cm o m; nelle caselle si possono scrivere anche conti (es. `2,5+1,2` o `3x2`).
+- **Tabelle (senza disegno):** in ogni cartella puoi creare più tabelle tipo Excel, una sotto l'altra nella stessa pagina. Con **Nuova tabella** scegli il tipo:
+  - **Pavimento:** area in m² e formato della mattonella (20x20, 30x30, 60x60, 30x60, 20x120, 60x120 o uno tuo).
+  - **Rivestimento:** lunghezza × altezza, in mm, cm o m.
+  - **Battiscopa** e **Scale:** metri lineari (ml) o pezzi (pz).
+  - **Impermeabilizzazione:** area in m².
+
+  Le righe col **−** si sottraggono (porte, finestre). Nelle caselle si possono scrivere anche conti (es. `2,5+1,2` o `3x2`). Il nome si scrive sopra la tabella: quelle con lo stesso numero nel nome (“Bagno 1”, “Cucina 1”) hanno lo stesso colore.
+- **Novità:** la prima volta che apri l'app dopo un aggiornamento compare il resoconto di quello che è cambiato (elenco `NEWS` in `index.html`, da completare a ogni versione).
 - **Strumenti 2D:** linee, mano libera e **Forme**: rettangolo, quadrato, cerchio, ellisse, ovale, semicerchio, quarto di cerchio, settore, segmento circolare, semiluna, corona circolare, mezza corona, triangoli (3 lati, equilatero, isoscele, rettangolo), trapezi, parallelogramma, rombo, pentagono, esagono, ottagono, poligono regolare, stella, forme a L, T e U.
 - **Misure:** tocca un lato (o una forma) e scrivi la misura in mm, cm, m o km. Cambiare unità cambia solo l'etichetta: i numeri restano quelli (4 cm → 4 m) e il disegno resta identico.
 - **Forme composte:** se due forme si toccano lungo un lato, tocca quel lato e scegli “Elimina questa linea e unisci” (oppure seleziona una forma → “Unisci con un’altra forma”): diventano un’unica forma con la sua area.

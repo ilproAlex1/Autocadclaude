@@ -71,6 +71,7 @@ input,select{-webkit-user-select:text;user-select:text}
 .seg button.on{background:var(--acc);color:#fff}
 #stage{flex:1;position:relative;touch-action:none;overflow:hidden;background:#fbfcfe}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hint:empty{display:none}
 .hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(27,35,48,.84);color:#fff;font-size:13px;padding:7px 13px;border-radius:20px;max-width:calc(100% - 80px);text-align:center;pointer-events:none;line-height:1.35}
 .rot-bar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:min(94%,440px);background:#fff;padding:10px 12px;border-radius:14px;display:flex;flex-direction:column;gap:8px;z-index:5}
 .rot-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
@@ -81,7 +82,6 @@ input,select{-webkit-user-select:text;user-select:text}
 .rot-row .btn.sm{padding:7px 9px;font-size:13px}
 .rot-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
 .rot-steps .btn.sm{padding:8px 0;font-size:12.5px;text-align:center}
-.rot-note{font-size:12px;color:var(--mut, #6b7686)}
 .draft-bar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:#fff;padding:6px;border-radius:14px;white-space:nowrap}
 .zoom-ctrls{position:absolute;right:10px;top:54px;display:flex;flex-direction:column;gap:6px}
 .zoom-ctrls button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer;color:var(--txt);display:flex;align-items:center;justify-content:center}
@@ -150,11 +150,24 @@ input,select{-webkit-user-select:text;user-select:text}
 .cm-h{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:700;margin:12px 0 2px}
 /* tabella misure (tipo Excel) */
 .card.tab .ico{color:#16a34a}
+.card.tab{background:var(--tbg,#fff);border-color:var(--tln,var(--line))}
 .card.add{border-style:dashed;align-items:center;justify-content:center;color:var(--acc);font-weight:650;font-size:15px;font-family:inherit;min-height:96px;text-align:center}
 .tb-wrap{flex:1;overflow:auto;padding:12px;padding-bottom:120px}
-.tb{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:760px;margin:0 auto}
+/* --tbg e --tln: colore della tabella, dal numero nel nome */
+.tbx{max-width:760px;margin:0 auto 28px;scroll-margin-top:12px}
+.tbx-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.tbx-name{flex:1;min-width:0;font:inherit;font-size:17px;font-weight:700;padding:8px 10px;border:1px solid var(--tln,var(--line));border-radius:10px;background:var(--tbg,#fff);color:var(--txt);outline:none}
+.tbx-name:focus{border-color:var(--acc)}
+.tbx-tag{font-size:13px;font-weight:650;color:var(--mut);white-space:nowrap}
+.tbx-head .tb-x{font-size:20px;width:36px;height:36px;flex-shrink:0}
+.tb{background:#fff;border:1px solid var(--tln,var(--line));border-radius:14px;overflow:hidden}
 .tb-row{display:grid;grid-template-columns:34px minmax(70px,1fr) 62px 62px 74px 30px;gap:4px;align-items:center;padding:4px 6px;border-top:1px solid var(--line)}
-.tb-row.head{border-top:0;background:#f8fafc;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;padding:8px 6px}
+.tb.k-pav .tb-row{grid-template-columns:34px minmax(70px,1fr) 84px 74px 30px}
+.tb.k-imp .tb-row{grid-template-columns:34px minmax(70px,1fr) 84px 30px}
+.tb.k-ml .tb-row{grid-template-columns:34px minmax(70px,1fr) 74px 58px 30px}
+.tb-row select{width:100%;min-width:0;font:inherit;font-size:15px;padding:8px 2px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--txt)}
+.tb-foot{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--tln,var(--line));background:var(--tbg,#f8fafc);font-size:15px}
+.tb .tb-row.head{border-top:0;background:var(--tbg,#f8fafc);font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;padding:8px 6px}
 .tb-row.head span:nth-child(n+3){text-align:right;padding-right:6px}
 .tb-row.head small{display:block;text-transform:none;font-weight:600;font-size:11px;color:var(--acc)}
 .tb-row input{width:100%;min-width:0;font:inherit;font-size:15px;padding:8px 6px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--txt);outline:none}
@@ -167,17 +180,22 @@ input,select{-webkit-user-select:text;user-select:text}
 .tb-row.minus .tb-sign{color:var(--danger);border-color:#f3c2c2;background:#fdecec}
 .tb-x{border:0;background:none;color:var(--mut);font-size:16px;cursor:pointer;width:30px;height:30px;border-radius:8px;padding:0}
 .tb-x:active{background:var(--bg)}
-.tb-actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;max-width:760px;margin:12px auto 0}
-.tb-help{max-width:760px;margin:10px auto 0;font-size:13px;color:var(--mut);line-height:1.45}
-.tb-res{max-width:760px;margin:14px auto 0;background:#fff;border:2px solid var(--acc);border-radius:14px;padding:12px 16px}
+.tb-actions{display:flex;gap:6px;margin-top:8px}
+.tb-actions .btn{font-size:13.5px;padding:10px 9px;white-space:nowrap}
+.tb-actions .btn:last-child{margin-left:auto}
+.tb-upd{font-size:12px;color:var(--mut);margin-top:6px}
+.tb-res{margin-top:10px;background:var(--tbg,#fff);border:1px solid var(--tln,var(--line));border-radius:14px;padding:6px 14px}
 .tb-res .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
 .tb-res .row:first-child{border-top:0}
 .tb-res .row b{text-align:right;white-space:nowrap}
-.tb-res .tot{font-size:20px;color:var(--acc)}
+.tb-res .tot{font-size:18px}
 .calc-bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:center;z-index:5}
 .calc-bar .btn{font-size:17px;padding:13px 22px}
-.calc-bar .live{font-size:14px;color:var(--mut)}
-.calc-bar .live b{color:var(--txt)}
+@media(max-width:430px){.tb.k-riv .tb-row{grid-template-columns:30px minmax(60px,1fr) 54px 54px 56px 26px}.tb.k-riv .tb-x{width:26px}}
+/* novità della versione */
+.news h4{margin:14px 0 4px;font-size:14px;color:var(--acc)}
+.news ul{margin:0;padding-left:20px;font-size:15px;line-height:1.5}
+.news li{margin-bottom:5px}
 </style>
 </head>
 <body>
@@ -233,8 +251,8 @@ input,select{-webkit-user-select:text;user-select:text}
         <button class="btn sm" data-rd="-90">↺ 90°</button><button class="btn sm" data-rd="-15">↺ 15°</button><button class="btn sm" data-rd="-1">↺ 1°</button>
         <button class="btn sm" data-rd="1">↻ 1°</button><button class="btn sm" data-rd="15">↻ 15°</button><button class="btn sm" data-rd="90">↻ 90°</button>
       </div>
-      <div class="rot-row"><span class="rot-note">Positivo = senso orario. Le misure restano uguali.</span>
-        <span style="display:flex;gap:6px"><button class="btn sm ghost" id="rCancel">Annulla</button><button class="btn sm primary" id="rOk">Fatto</button></span></div>
+      <div class="rot-row">
+        <span style="display:flex;gap:6px;margin-left:auto"><button class="btn sm ghost" id="rCancel">Annulla</button><button class="btn sm primary" id="rOk">Fatto</button></span></div>
     </div>
     <div id="result" class="result shadow hidden"></div>
   </div>
@@ -263,18 +281,14 @@ input,select{-webkit-user-select:text;user-select:text}
   </nav>
 </div>
 
-<!-- ===== TABELLA MISURE ===== -->
+<!-- ===== TABELLE ===== -->
 <div id="sheet" class="screen hidden">
   <header class="bar">
     <button id="tbBack" class="icon-btn" aria-label="Indietro">‹</button>
-    <button id="tbTitle" class="title-btn"></button>
-    <select id="tbUnit" class="unit-sel" aria-label="Unità delle misure">
-      <option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option>
-    </select>
+    <div id="tbTitle" class="title-btn" style="cursor:default"></div>
   </header>
-  <div id="tbUpd" class="upd-bar hidden"></div>
   <main class="tb-wrap" id="tbWrap"></main>
-  <div class="calc-bar"><span class="live" id="tbLive"></span><button class="btn primary shadow" id="tbCalc">🧮 Calcola area</button></div>
+  <div class="calc-bar"><button class="btn primary shadow" id="tbCalc">🧮 Calcola totali</button></div>
 </div>
 
 <div id="login" class="screen login hidden"><div class="login-box" id="loginBox"></div></div>
@@ -285,7 +299,24 @@ input,select{-webkit-user-select:text;user-select:text}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '11';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '12';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+/* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
+   compare il resoconto di tutte le versioni uscite dall'ultima volta. */
+const NEWS = [
+  ['12', ['<b>Nuova tabella</b> accanto ad Aggiungi riga: scegli Pavimento, Rivestimento, Battiscopa, Scale o Impermeabilizzazione.',
+    '<b>Pavimento:</b> scrivi direttamente l’area e scegli il formato della mattonella, anche uno tuo.',
+    '<b>Impermeabilizzazione:</b> scrivi direttamente l’area.',
+    '<b>Battiscopa e scale:</b> misura in metri lineari (ml) o in pezzi (pz).',
+    '<b>Rivestimento:</b> lunghezza × altezza, come prima.',
+    '<b>Tutte le tabelle della cartella</b> sono nella stessa pagina, una sotto l’altra, ognuna col suo totale.',
+    '<b>Nome e colore:</b> il nome si scrive sopra la tabella. Quelle con lo stesso numero nel nome hanno lo stesso colore.',
+    '<b>Meno scritte:</b> tolte le spiegazioni in tutta l’app.',
+    '<b>Novità:</b> dopo ogni aggiornamento compare questo resoconto.']],
+  ['11', ['Archivio in comune: ognuno col suo account, con “Ultimo aggiornamento fatto da …”.']],
+  ['10', ['Nuova icona dell’app.']],
+  ['9', ['Tabelle delle misure nelle cartelle.']]
+];
+const SEEN_KEY = 'misure_forme_novita';
 const LS_KEY = 'misure_forme_v1';
 const OPT_KEY = 'misure_forme_opts';
 const OWNER_KEY = 'misure_forme_owner';
@@ -518,13 +549,13 @@ function cloudTake(k){
 }
 function cloudDrain(){
   clearTimeout(CL.drainT); if(!CL.on) return;
-  const openK = D ? 'd_' + D.id : T ? 't_' + T.tid : null;
-  const seen = () => { const o = openK && cloudGet(openK); return o ? cloudNorm(openK, o) : null; };
+  const openK = D && 'd_' + D.id;
+  const seen = () => (D ? [openK] : openTables().map(t => 't_' + t.id)).filter(cloudGet).map(k => k + cloudNorm(k, cloudGet(k))).join('\n') || null;
   const before = seen(), by = openK && CL.wait[openK] && CL.wait[openK].by;
   let foc = null;
   if(T){
-    const e = document.activeElement, row = e && e.closest && e.closest('#tbWrap .tb-row[data-r]'), t = curTable();
-    if(row && e.dataset.k && t && t.rows[+row.dataset.r]) foc = {id:t.rows[+row.dataset.r].id, k:e.dataset.k, a:e.selectionStart, b:e.selectionEnd};
+    const e = document.activeElement, {t, r} = e && e.dataset.k ? tbAt(e) : {};
+    if(t) foc = {t:t.id, r:r && r.id, k:e.dataset.k, a:e.selectionStart, b:e.selectionEnd};
   }
   const rank = k => k[0] !== 'f' ? 1 : CL.wait[k].gone ? 2 : 0;
   Object.keys(CL.wait).sort((a,b) => rank(a) - rank(b)).forEach(k => {
@@ -546,11 +577,9 @@ function cloudDrain(){
     updateTitle();
   } else if(T){
     if(after !== before){
-      const top = $('#tbWrap').scrollTop;
-      if(!curTable().rows.length) curTable().rows.push(emptyRow());
-      renderTable(); $('#tbWrap').scrollTop = top;
-      const i = foc ? curTable().rows.findIndex(r => r.id === foc.id) : -1;
-      if(i >= 0){ const e = $(`#tbWrap .tb-row[data-r="${i}"] [data-k="${foc.k}"]`); e.focus({preventScroll:true}); try{ e.setSelectionRange(foc.a, foc.b); }catch(x){} }
+      renderTable();
+      const e = foc && tbEl(foc.t, foc.r, foc.k);
+      if(e){ e.focus({preventScroll:true}); try{ e.setSelectionRange(foc.a, foc.b); }catch(x){} }
     } else tableTitle();
   } else renderHome();
   if(Object.keys(CL.wait).length) CL.drainT = setTimeout(cloudDrain, 600);
@@ -812,6 +841,7 @@ function cloudOfferLocal(){
 function cloudMenu(){
   const l = loadDB();
   actionSheet(CL.name + ' · versione ' + APP_VERSION, [
+    {label:'🆕 Novità', fn: () => showNews(NEWS)},
     {label:'👥 Persone nel gruppo', fn: async () => {
       try{
         const s = await CL.fb.getDocs(CL.fb.collection(CL.fs, 'membri'));
@@ -979,16 +1009,16 @@ function renderHome(){
   const curF = curFolder ? db.folders.find(f => f.id === curFolder) : null;
   let html = '';
   if(curF){
-    html += `<div class="sec-title">Tabelle misure (senza disegno)</div><div class="grid">` + (curF.tables || []).map(t => {
-      const r = tableCalc(t);
-      return `<div class="card tab" data-tab="${t.id}">${ICON_TABLE}<div class="name">${esc(t.name)}</div>
-        <div class="meta">${plural(t.rows.filter(rowFilled).length,'riga','righe')}${r.n ? ' · ' + fmtM2(r.net) : ''}</div>${updLine(CL.meta['t_' + t.id])}
+    html += `<div class="sec-title">Tabelle</div><div class="grid">` + (curF.tables || []).map(t => {
+      const c = tableCalc(t);
+      return `<div class="card tab" data-tab="${t.id}" style="${tableColor(t.name)}">${ICON_TABLE}<div class="name">${esc(t.name)}</div>
+        <div class="meta">${t.tipo ? TB_TYPES[tbKind(t)].ab + ' · ' : ''}${c.n ? tableTotal(c) : plural(t.rows.filter(rowFilled).length,'riga','righe')}</div>${updLine(CL.meta['t_' + t.id])}
         <button class="more" data-tmenu="${t.id}" aria-label="Opzioni">⋯</button></div>`;
-    }).join('') + `<button class="card add" id="tbNew">＋ Nuova tabella misure<span class="meta">es. muro 1: 5 × 2 m</span></button></div>`;
+    }).join('') + `<button class="card add" id="tbNew">＋ Nuova tabella</button></div>`;
   }
   if(!subs.length && !draws.length){
     html += curFolder
-      ? `<div class="empty" style="margin-top:3vh"><div class="big">✏️</div>Nessun disegno.<br>Premi <b>+</b> per disegnare, usa una <b>tabella misure</b><br>oppure crea una <b>sottocartella</b>.</div>`
+      ? `<div class="empty" style="margin-top:3vh"><div class="big">✏️</div>Nessun disegno.</div>`
       : `<div class="empty"><div class="big">📐</div><b>Benvenuto!</b><br>Prima di disegnare crea una cartella<br>(es. “Casa”, “Cliente Rossi”, “Giardino”).<br><br>Premi <b>Nuova cartella</b> oppure <b>+</b>.</div>`;
   }
   if(subs.length){
@@ -1064,15 +1094,28 @@ function drawingMenu(id){
     }},
   ]);
 }
-/* =================== TABELLA MISURE (tipo Excel) ===================
-   Ogni cartella può avere delle tabelle: righe con descrizione, lunghezza e altezza.
-   Si salvano dentro la cartella (f.tables): seguono account, backup ed eliminazione della cartella. */
+/* =================== TABELLE (tipo Excel) ===================
+   Le tabelle di una cartella stanno una sotto l'altra nella stessa pagina e si salvano dentro la cartella
+   (f.tables): seguono account, backup ed eliminazione della cartella.
+   t.tipo = tipo di lavoro; le tabelle fatte prima della versione 12 non ce l'hanno e sono lunghezza × altezza.
+   L'area, i metri lineari e i pezzi stanno in r.l: chi ha ancora aperta una versione vecchia dell'app
+   cancellerebbe dall'archivio in comune le righe senza n, l o h. */
 const ICON_TABLE = `<svg class="ico" viewBox="0 0 44 36"><rect x="3" y="3" width="38" height="30" rx="4" fill="#e7f7ee" stroke="currentColor" stroke-width="2.5"/><path d="M3 12h38M3 21h38M17 3v30M29 3v30" stroke="currentColor" stroke-width="2"/></svg>`;
-let T = null;            // {fid, tid} della tabella aperta
-let tbResult = false;    // riquadro del risultato visibile
+const TB_TYPES = {
+  pav:{nm:'Pavimento', ab:'Pav.', mis:'mq', ph:'Stanza', no:'es. colonna'},
+  riv:{nm:'Rivestimento', ab:'Riv.', mis:'mq', ph:'Muro', no:'es. porta'},
+  bat:{nm:'Battiscopa', ab:'Batt.', mis:'ml', ph:'Stanza', no:'es. porta'},
+  sca:{nm:'Scale', ab:'Scale', mis:'ml', ph:'Scala', no:'da togliere'},
+  imp:{nm:'Impermeabilizzazione', ab:'Imp.', mis:'mq', ph:'Zona', no:'es. colonna'}
+};
+const TB_ORDER = ['pav','riv','bat','sca','imp'];
+const TB_FORMATS = [['Quadrate', ['20x20','30x30','60x60']], ['Rettangolari', ['30x60','20x120','60x120']]];
 const TB_F = {mm:1000, cm:100, m:1};   // quante unità in un metro
+let T = null;            // {fid} cartella di cui sono aperte le tabelle
+const tbKind = t => TB_ORDER.includes(t.tipo) ? t.tipo : 'riv';
+const tbLin = t => TB_TYPES[tbKind(t)].mis === 'ml';
 const rowFilled = r => !!(String(r.n||'').trim() || String(r.l||'').trim() || String(r.h||'').trim());
-const fmtM2 = v => nf(v, 2, 2) + ' m²';
+const fmtQty = (v, u) => nf(v, 2, u === 'pz' ? 0 : 2) + ' ' + u;
 /* accetta 3,5 · 3.5 · 2+1,5 · 2x3 · (4-0,8)*2 */
 function evalNum(s){
   s = String(s == null ? '' : s).replace(/\s/g,'').replace(/,/g,'.').replace(/[x×X]/g,'*').replace(/:/g,'/');
@@ -1080,152 +1123,201 @@ function evalNum(s){
   if(!/^[0-9+\-*/().]+$/.test(s)) return NaN;
   try{ const v = Function('"use strict";return (' + s + ')')(); return typeof v === 'number' && isFinite(v) ? v : NaN; }catch(e){ return NaN; }
 }
-function rowArea(r, unit){
-  const l = evalNum(r.l), h = evalNum(r.h);
-  if(l == null || h == null || isNaN(l) || isNaN(h) || l < 0 || h < 0) return null;
-  const f = TB_F[unit] || 1;
-  return (l / f) * (h / f);
+/* quantità di una riga: {v, u} con u = m², ml o pz; null se manca o è sbagliata */
+function rowQty(r, t){
+  const ok = v => v != null && !isNaN(v) && v >= 0, l = evalNum(r.l);
+  if(!ok(l)) return null;
+  if(tbKind(t) !== 'riv') return {v:l, u: tbLin(t) ? (r.u === 'pz' ? 'pz' : 'ml') : 'm²'};
+  const h = evalNum(r.h), f = TB_F[t.unit] || 1;
+  return ok(h) ? {v:(l / f) * (h / f), u:'m²'} : null;
 }
 function tableCalc(t){
-  let pos = 0, neg = 0, n = 0, miss = 0;
+  const c = {n:0, miss:0, sums:[]};
   t.rows.forEach(r => {
     if(!rowFilled(r)) return;
-    const a = rowArea(r, t.unit);
-    if(a == null){ miss++; return; }
-    n++; if(r.minus) neg += a; else pos += a;
+    const q = rowQty(r, t);
+    if(!q){ c.miss++; return; }
+    c.n++;
+    let s = c.sums.find(x => x.u === q.u); if(!s) c.sums.push(s = {u:q.u, pos:0, neg:0});
+    s[r.minus ? 'neg' : 'pos'] += q.v;
   });
-  return {pos, neg, net: pos - neg, n, miss};
+  return c;
 }
-function curTable(){
-  if(!T) return null;
-  const f = db.folders.find(x => x.id === T.fid); if(!f) return null;
-  return (f.tables || []).find(x => x.id === T.tid) || null;
+const tableTotal = c => c.sums.map(s => fmtQty(s.pos - s.neg, s.u)).join(' · ');
+/* colore dal primo numero del nome: "Bagno 1" e "Cucina 1" uguali. I formati (60x60) non contano. */
+const TB_HUES = [205, 48, 135, 340, 265, 25, 175, 75];
+function tableColor(name){
+  const m = String(name || '').replace(/\d+([.,]\d+)?\s*[x×]\s*\d+([.,]\d+)?/gi, ' ').match(/\d+/);
+  if(!m) return '';
+  const n = +m[0].slice(-6), h = TB_HUES[n - 1] != null ? TB_HUES[n - 1] : n * 137.5 % 360;
+  return `--tbg:hsl(${h} 75% 93%);--tln:hsl(${h} 48% 76%)`;
 }
-const emptyRow = () => ({id:uid(), n:'', l:'', h:'', minus:false});
-async function newTable(fid){
+const openTables = () => { const f = T && db.folders.find(x => x.id === T.fid); return f && f.tables || []; };
+function emptyRow(t){   // formato e ml/pz si ripetono dalla riga sopra
+  const r = {id:uid(), n:'', l:'', minus:false}, k = tbKind(t), last = x => ([...t.rows].reverse().find(y => y[x]) || {})[x];
+  if(k === 'riv') r.h = ''; else if(k === 'pav') r.f = last('f') || ''; else if(tbLin(t)) r.u = last('u') || 'ml';
+  return r;
+}
+function newTable(fid){
+  actionSheet('Nuova tabella', TB_ORDER.map(k => ({label:`${TB_TYPES[k].nm} (${TB_TYPES[k].mis})`, fn: () => createTable(fid, k)})));
+}
+function createTable(fid, tipo){
   const f = db.folders.find(x => x.id === fid); if(!f) return;
-  f.tables = f.tables || [];
-  const name = await askText('Nuova tabella misure', 'Misure ' + (f.tables.length + 1), 'Crea', 'Es. “Rivestimento bagno”, “Pareti cucina”.');
-  if(!name) return;
-  const t = {id:uid(), name, unit:'m', rows:[emptyRow(), emptyRow(), emptyRow()], created:Date.now(), updated:Date.now()};
-  f.tables.push(t); persist();
-  openTable(fid, t.id, true);
+  const t = {id:uid(), name:TB_TYPES[tipo].nm, tipo, unit:'m', rows:[], created:Date.now(), updated:Date.now()};
+  while(t.rows.length < 3) t.rows.push(emptyRow(t));
+  f.tables = f.tables || []; f.tables.push(t); persist();
+  if(T) renderTable(); else openTable(fid);
+  const s = tbEl(t.id), n = s.querySelector('.tbx-name');
+  s.scrollIntoView({block:'start'}); n.focus({preventScroll:true}); n.select();
 }
 function tableMenu(tid){
-  const f = db.folders.find(x => x.id === curFolder); if(!f) return;
+  const f = db.folders.find(x => x.id === (T ? T.fid : curFolder)); if(!f) return;
   const t = (f.tables || []).find(x => x.id === tid); if(!t) return;
+  const show = () => { persist(); if(!T) renderHome(); else if(f.tables.length) renderTable(); else closeTable(); };
   actionSheet(t.name, [
-    {label:'✏️ Rinomina', fn: async () => { const v = await askText('Rinomina tabella', t.name, 'Salva'); if(v){ t.name = v; t.updated = Date.now(); persist(); renderHome(); } }},
-    {label:'📄 Duplica', fn: () => { const c = JSON.parse(JSON.stringify(t)); c.id = uid(); c.name = t.name + ' (copia)'; c.rows.forEach(r => r.id = uid()); c.updated = Date.now(); f.tables.push(c); persist(); renderHome(); }},
+    ...(T ? [] : [{label:'✏️ Rinomina', fn: async () => { const v = await askText('Rinomina tabella', t.name, 'Salva'); if(v){ t.name = v; t.updated = Date.now(); show(); } }}]),
+    {label:'📄 Duplica', fn: () => { const c = JSON.parse(JSON.stringify(t)); c.id = uid(); c.name = t.name + ' (copia)'; c.rows.forEach(r => r.id = uid()); c.created = c.updated = Date.now(); f.tables.push(c); show(); }},
     {label:'🗑 Elimina tabella', danger:true, fn: async () => {
-      if(await askConfirm('Eliminare “' + t.name + '”?', "L'operazione non si può annullare.")){ f.tables = f.tables.filter(x => x.id !== tid); persist(); renderHome(); }
+      if(await askConfirm('Eliminare “' + t.name + '”?', "L'operazione non si può annullare.")){ f.tables = f.tables.filter(x => x.id !== tid); show(); }
     }},
   ]);
 }
-function openTable(fid, tid, focusFirst){
-  T = {fid, tid}; tbResult = false;
-  const t = curTable(); if(!t){ T = null; return; }
-  if(!t.rows.length) t.rows.push(emptyRow());
+function openTable(fid, tid){
+  T = {fid}; if(!openTables().length){ T = null; return; }
   $('#home').classList.add('hidden'); $('#sheet').classList.remove('hidden');
-  $('#tbWrap').scrollTop = 0;
   renderTable();
-  if(focusFirst) setTimeout(() => { const i = $('#tbWrap .tb-row[data-r] input'); if(i) i.focus(); }, 80);
+  $('#tbWrap').scrollTop = 0;
+  const s = tid && tbEl(tid); if(s && s.previousElementSibling) s.scrollIntoView({block:'start'});
 }
 function closeTable(silent){
-  const t = curTable();
-  if(t){
-    // le righe vuote in fondo non servono
-    while(t.rows.length > 1 && !rowFilled(t.rows[t.rows.length-1])) t.rows.pop();
-    clearTimeout(tbSaveT); persist();
-  }
+  // le righe vuote in fondo non servono
+  openTables().forEach(t => { while(t.rows.length > 1 && !rowFilled(t.rows[t.rows.length-1])) t.rows.pop(); });
+  clearTimeout(tbSaveT); persist();
   T = null;
   $('#sheet').classList.add('hidden'); $('#home').classList.remove('hidden');
   if(!silent) renderHome();
 }
 let tbSaveT = null;
-function tbSave(){ const t = curTable(); if(!t) return; t.updated = Date.now(); clearTimeout(tbSaveT); tbSaveT = setTimeout(persist, 400); }
-function tableTitle(){ const t = curTable(); if(t) $('#tbTitle').innerHTML = esc(t.name) + `<small>${esc(folderPath(T.fid).map(x => x.name).join(' › '))} · tocca per rinominare</small>`; if(t) updBar('#tbUpd', 't_' + t.id); }
-function renderTable(){
-  const t = curTable(); if(!t) return;
-  tableTitle();
-  $('#tbUnit').value = t.unit;
-  const rows = t.rows.map((r, i) => `<div class="tb-row ${r.minus?'minus':''}" data-r="${i}">
-      <button class="tb-sign" data-sign title="${r.minus ? 'Da togliere: tocca per sommarla' : 'Da sommare: tocca per toglierla (es. porta, finestra)'}">${r.minus ? '−' : '+'}</button>
-      <input data-k="n" value="${esc(r.n||'')}" placeholder="${r.minus ? 'es. porta' : 'Muro ' + (i+1)}" maxlength="80" autocomplete="off" aria-label="Descrizione riga ${i+1}">
-      <input data-k="l" class="num" value="${esc(r.l||'')}" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Lunghezza riga ${i+1}">
-      <input data-k="h" class="num" value="${esc(r.h||'')}" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Altezza riga ${i+1}">
-      <span class="ar" data-ar></span>
-      <button class="tb-x" data-del aria-label="Elimina riga ${i+1}">✕</button>
-    </div>`).join('');
-  $('#tbWrap').innerHTML = `<div class="tb">
-      <div class="tb-row head"><span>±</span><span>Descrizione</span><span>Lungh.<small>${t.unit}</small></span><span>Altezza<small>${t.unit}</small></span><span>Area<small>m²</small></span><span></span></div>
-      ${rows}
-    </div>
-    <div class="tb-actions"><button class="btn" id="tbAdd">＋ Aggiungi riga</button><button class="btn" id="tbAddMinus" style="color:var(--danger)">− Togli (porta, finestra…)</button></div>
-    <div class="tb-help">Per ogni muro (o lato) scrivi la <b>lunghezza</b> e l’<b>altezza</b>. Le righe col <b style="color:var(--danger)">−</b> vengono sottratte (porte, finestre…): tocca <b>+</b>/<b>−</b> per cambiarle. Nelle caselle puoi scrivere anche dei conti, es. <b>2,5+1,2</b> o <b>3x2</b>. Si salva da solo.</div>
-    <div id="tbRes"></div>`;
-  const wrap = $('#tbWrap');
-  wrap.querySelectorAll('.tb-row[data-r]').forEach(el => {
-    const i = +el.dataset.r, r = t.rows[i];
-    el.querySelectorAll('input').forEach(inp => {
-      inp.oninput = () => { r[inp.dataset.k] = inp.value; tbSave(); updateTableCalc(); };
-      inp.onkeydown = e => {
-        if(e.key !== 'Enter') return;
-        e.preventDefault();
-        const ins = [...wrap.querySelectorAll('.tb-row[data-r] input')];
-        const k = ins.indexOf(inp);
-        if(k < ins.length - 1) return ins[k+1].focus();
-        t.rows.push(emptyRow()); tbSave(); renderTable();
-        const all = $('#tbWrap').querySelectorAll('.tb-row[data-r] input'); all[all.length-3].focus();
-      };
-    });
-    el.querySelector('[data-sign]').onclick = () => { r.minus = !r.minus; tbSave(); renderTable(); };
-    el.querySelector('[data-del]').onclick = () => {
-      t.rows.splice(i, 1); if(!t.rows.length) t.rows.push(emptyRow());
-      tbSave(); renderTable();
-    };
-  });
-  const add = minus => {
-    const r = emptyRow(); r.minus = minus; t.rows.push(r); tbSave(); renderTable();
-    const rs = $('#tbWrap').querySelectorAll('.tb-row[data-r]'); rs[rs.length-1].querySelector('input').focus();
+function tbSave(t){ t.updated = Date.now(); clearTimeout(tbSaveT); tbSaveT = setTimeout(persist, 400); }
+function tableTitle(){
+  const p = folderPath(T.fid).map(x => x.name);
+  $('#tbTitle').innerHTML = esc(p.pop() || '') + (p.length ? `<small>${esc(p.join(' › '))}</small>` : '');
+  $('#tbWrap').querySelectorAll('.tbx').forEach(s => { s.querySelector('.tb-upd').innerHTML = CL.on ? updText(CL.meta['t_' + s.dataset.t]) : ''; });
+}
+/* elemento di una tabella, di una sua riga o di una sua casella */
+function tbEl(tid, rid, k){
+  let e = [...$('#tbWrap').querySelectorAll('.tbx')].find(x => x.dataset.t === tid);
+  if(e && rid) e = [...e.querySelectorAll('.tb-row[data-r]')].find(x => x.dataset.r === rid);
+  return e && k ? e.querySelector(`[data-k="${k}"]`) : e;
+}
+/* tabella e riga (sempre quelle attuali: l'archivio in comune può averle sostituite) in cui si trova un elemento */
+function tbAt(el){
+  const s = el.closest('.tbx'), t = s && openTables().find(x => x.id === s.dataset.t), w = el.closest('.tb-row[data-r]');
+  return {s, t, r: t && w && t.rows.find(x => x.id === w.dataset.r)};
+}
+function tableHTML(t){
+  const k = tbKind(t), K = TB_TYPES[k], opt = (v, cur, txt) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(txt || v)}</option>`;
+  const num = (f, r, lab) => `<input data-k="${f}" class="num" value="${esc(r[f]||'')}" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="${lab}">`;
+  const cells = r => {
+    if(k === 'riv') return num('l', r, 'Lunghezza') + num('h', r, 'Altezza') + '<span class="ar" data-ar></span>';
+    if(k === 'imp') return num('l', r, 'Area in metri quadri');
+    if(tbLin(t)) return num('l', r, 'Misura') + `<select data-k="u" aria-label="Metri lineari o pezzi">${opt('ml', r.u)}${opt('pz', r.u)}</select>`;
+    const own = r.f && !TB_FORMATS.some(g => g[1].includes(r.f));
+    return `<select data-k="f" aria-label="Formato">${opt('', r.f || '', '–')}${own ? opt(r.f, r.f) : ''}${TB_FORMATS.map(g => `<optgroup label="${g[0]}">${g[1].map(v => opt(v, r.f)).join('')}</optgroup>`).join('')}${opt('+', '', 'Altro…')}</select>` + num('l', r, 'Area in metri quadri');
   };
-  $('#tbAdd').onclick = () => add(false);
-  $('#tbAddMinus').onclick = () => add(true);
-  updateTableCalc();
+  const head = k === 'riv' ? `<span>Lungh.<small>${t.unit}</small></span><span>Altezza<small>${t.unit}</small></span><span>Area<small>m²</small></span>`
+    : k === 'imp' ? '<span>Area<small>m²</small></span>'
+    : tbLin(t) ? '<span>Misura</span><span></span>' : '<span>Formato<small>cm</small></span><span>Area<small>m²</small></span>';
+  return `<section class="tbx" data-t="${esc(t.id)}" style="${tableColor(t.name)}">
+    <div class="tbx-head"><input class="tbx-name" data-k="name" value="${esc(t.name)}" maxlength="60" autocomplete="off" aria-label="Nome della tabella">
+      ${t.tipo ? `<span class="tbx-tag">${K.ab}</span>` : ''}
+      ${k === 'riv' ? `<select class="unit-sel" data-k="unit" aria-label="Unità delle misure">${['mm','cm','m'].map(u => opt(u, t.unit)).join('')}</select>` : ''}
+      <button class="tb-x" data-tmenu aria-label="Opzioni tabella">⋯</button></div>
+    <div class="tb k-${tbLin(t) ? 'ml' : k}">
+      <div class="tb-row head"><span>±</span><span>Descrizione</span>${head}<span></span></div>
+      ${t.rows.map((r, i) => `<div class="tb-row ${r.minus?'minus':''}" data-r="${esc(r.id)}">
+        <button class="tb-sign" data-sign aria-label="${r.minus ? 'Da togliere: tocca per sommarla' : 'Da sommare: tocca per toglierla'}">${r.minus ? '−' : '+'}</button>
+        <input data-k="n" value="${esc(r.n||'')}" placeholder="${r.minus ? K.no : K.ph + ' ' + (i+1)}" maxlength="80" autocomplete="off" aria-label="Descrizione riga ${i+1}">
+        ${cells(r)}
+        <button class="tb-x" data-del aria-label="Elimina riga ${i+1}">✕</button>
+      </div>`).join('')}
+      <div class="tb-foot"><span>Totale</span><b data-tot></b></div>
+    </div>
+    <div class="tb-actions"><button class="btn" data-add>＋ Aggiungi riga</button><button class="btn" data-minus style="color:var(--danger)">− Togli</button><button class="btn" data-new>＋ Nuova tabella</button></div>
+    <div class="tb-upd"></div>
+  </section>`;
 }
-function updateTableCalc(){
-  const t = curTable(); if(!t) return;
-  $('#tbWrap').querySelectorAll('.tb-row[data-r]').forEach(el => {
-    const r = t.rows[+el.dataset.r];
-    ['l','h'].forEach(k => { const v = evalNum(r[k]); el.querySelector(`[data-k="${k}"]`).classList.toggle('bad', v != null && (isNaN(v) || v < 0)); });
-    const a = rowArea(r, t.unit);
-    el.querySelector('[data-ar]').textContent = a == null ? '' : (r.minus ? '−' : '') + nf(a, 2, 2);
+function renderTable(){
+  if(!T) return;
+  const w = $('#tbWrap'), top = w.scrollTop, ts = openTables();
+  ts.forEach(t => { if(!t.rows.length) t.rows.push(emptyRow(t)); });
+  w.innerHTML = ts.map(tableHTML).join('');
+  w.scrollTop = top;
+  tableTitle(); ts.forEach(updateTableCalc);
+}
+function updateTableCalc(t){
+  const s = tbEl(t.id); if(!s) return;
+  s.querySelectorAll('.tb-row[data-r]').forEach((el, i) => {
+    const r = t.rows[i], q = rowQty(r, t), ar = el.querySelector('[data-ar]');
+    el.querySelectorAll('.num').forEach(inp => { const v = evalNum(inp.value); inp.classList.toggle('bad', v != null && (isNaN(v) || v < 0)); });
+    if(ar) ar.textContent = q ? (r.minus ? '−' : '') + nf(q.v, 2, 2) : '';
   });
-  const c = tableCalc(t);
-  $('#tbLive').innerHTML = c.n ? `Totale: <b>${fmtM2(c.net)}</b>` : '';
-  if(tbResult) showTableResult();
+  s.querySelector('[data-tot]').textContent = tableTotal(tableCalc(t)) || '–';
 }
-function showTableResult(){
-  const t = curTable(); if(!t) return;
-  const c = tableCalc(t);
-  tbResult = true;
-  let h = '';
-  if(!c.n) h = `<div class="row"><span>Scrivi almeno una riga con lunghezza e altezza.</span></div>`;
-  else {
-    h += `<div class="row"><span>Righe calcolate</span><b>${c.n}</b></div>`;
-    if(c.neg){
-      h += `<div class="row"><span>Superficie da sommare</span><b>${fmtM2(c.pos)}</b></div>`;
-      h += `<div class="row"><span>Da togliere (porte, finestre…)</span><b style="color:var(--danger)">− ${fmtM2(c.neg)}</b></div>`;
-    }
-    h += `<div class="row tot"><span>Area totale</span><b>${fmtM2(c.net)}</b></div>`;
+function addRow(t, minus){
+  const r = emptyRow(t); r.minus = minus; t.rows.push(r); tbSave(t); renderTable();
+  tbEl(t.id, r.id, 'n').focus();
+}
+$('#tbWrap').addEventListener('input', e => {
+  const el = e.target, {s, t, r} = tbAt(el); if(!t || el.tagName !== 'INPUT') return;
+  if(el.dataset.k === 'name'){ t.name = el.value.trim() || TB_TYPES[tbKind(t)].nm; s.style.cssText = tableColor(t.name); }
+  else if(r) r[el.dataset.k] = el.value; else return;
+  tbSave(t); updateTableCalc(t);
+});
+$('#tbWrap').addEventListener('change', async e => {
+  const el = e.target, k = el.dataset.k, {t, r} = tbAt(el); if(!t) return;
+  if(k === 'name'){ el.value = t.name; return; }
+  if(el.tagName !== 'SELECT') return;
+  if(k === 'unit') t.unit = el.value;
+  else if(!r) return;
+  else if(el.value === '+'){
+    const v = await askText('Formato (cm)', r.f || '', 'OK'), rr = T && (openTables().find(x => x.id === t.id) || {rows:[]}).rows.find(x => x.id === r.id);
+    if(v && rr) rr.f = v.replace(/\s*[x×*]\s*/gi, 'x').slice(0, 20);
+  } else r[k] = el.value;
+  tbSave(t); renderTable();
+});
+$('#tbWrap').addEventListener('keydown', e => {
+  if(e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+  const {s, t} = tbAt(e.target); if(!t) return;
+  e.preventDefault();
+  const ins = [...s.querySelectorAll('input')], next = ins[ins.indexOf(e.target) + 1];
+  if(next) next.focus(); else addRow(t, false);
+});
+$('#tbWrap').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const {t, r} = tbAt(b), d = b.dataset; if(!t) return;
+  if('add' in d) addRow(t, false);
+  else if('minus' in d) addRow(t, true);
+  else if('new' in d) newTable(T.fid);
+  else if('tmenu' in d) tableMenu(t.id);
+  else if(r){
+    if('sign' in d) r.minus = !r.minus; else t.rows = t.rows.filter(x => x !== r);
+    tbSave(t); renderTable();
   }
-  if(c.miss) h += `<div class="row" style="color:var(--danger)"><span>${plural(c.miss,'riga incompleta','righe incomplete')} (manca una misura o c’è un errore): non ${c.miss === 1 ? 'conteggiata' : 'conteggiate'}.</span></div>`;
-  $('#tbRes').innerHTML = `<div class="tb-res">${h}</div>`;
+});
+function showTotals(){
+  const h = openTables().map(t => {
+    const c = tableCalc(t); if(!c.n && !c.miss) return '';
+    return `<div class="tb-res" style="${tableColor(t.name)}"><div class="row"><b>${esc(t.name)}</b></div>` + c.sums.map(s =>
+      (s.neg ? `<div class="row"><span>Da sommare</span><span>${fmtQty(s.pos, s.u)}</span></div><div class="row"><span>Da togliere</span><span style="color:var(--danger)">− ${fmtQty(s.neg, s.u)}</span></div>` : '')
+      + `<div class="row tot"><span>Totale</span><b>${fmtQty(s.pos - s.neg, s.u)}</b></div>`).join('')
+      + (c.miss ? `<div class="row" style="color:var(--danger)"><span>${plural(c.miss,'riga incompleta','righe incomplete')}: non ${c.miss === 1 ? 'conteggiata' : 'conteggiate'}</span></div>` : '') + '</div>';
+  }).join('');
+  openModal(`<h3>Totali</h3>${h || '<p>Scrivi almeno una misura.</p>'}<div class="mrow"><button class="btn primary" id="mOk">Chiudi</button></div>`);
+  $('#mOk').onclick = closeModal;
 }
-$('#tbCalc').onclick = () => { showTableResult(); const r = $('#tbRes'); if(r) r.scrollIntoView({behavior:'smooth', block:'center'}); };
+$('#tbCalc').onclick = showTotals;
 $('#tbBack').onclick = () => closeTable();
-$('#tbUnit').onchange = e => { const t = curTable(); if(!t) return; t.unit = e.target.value; tbSave(); renderTable(); };
-$('#tbTitle').onclick = async () => { const t = curTable(); if(!t) return; const v = await askText('Rinomina tabella', t.name, 'Salva'); if(v){ t.name = v; tbSave(); renderTable(); } };
 
 $('#btnUp').onclick = () => { const f = db.folders.find(x => x.id === curFolder); curFolder = f ? f.parentId : null; renderHome(); };
 $('#btnNewFolder').onclick = async () => { const f = await newFolder(curFolder); if(f) renderHome(); };
@@ -1247,6 +1339,7 @@ $('#acct').onclick = () => {
     ...(FIREBASE_CONFIG && !cloud ? [{label:'👥 Accedi all’archivio in comune', fn: () => { lsSet(NOACCT_KEY, ''); initCloud(); }}] : []),
     {label:'⬇️ Esporta backup (file .json)', fn: exportBackup},
     {label:'⬆️ Importa backup', fn: () => $('#fileIn').click()},
+    {label:'🆕 Novità', fn: () => showNews(NEWS)},
   ], desc);
 };
 async function exportBackup(){
@@ -1497,7 +1590,7 @@ function shapeIcon(t){
   return `<svg viewBox="${x0-pad} ${y0-pad} ${w+2*pad} ${h+2*pad}" preserveAspectRatio="xMidYMid meet"><path d="${ringsPath(rings, true)}" fill="rgba(31,111,235,.14)" fill-rule="evenodd" stroke="#243042" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
 }
 function openShapePicker(){
-  openModal(`<h3>Forme</h3><p>Scegli una forma, poi trascina sul foglio per disegnarla (o tocca per inserirla). Toccala per scrivere le misure.</p>
+  openModal(`<h3>Forme</h3>
     <div class="pick-grid">${SH_ORDER.map(t => `<button class="pick ${t===opts.shape && tool==='shape'?'on':''}" data-t="${t}">${shapeIcon(t)}${esc(SH[t].nm)}</button>`).join('')}</div>
     <div class="mrow"><button class="btn ghost" id="pkClose">Chiudi</button></div>`, null, true);
   $('#pkClose').onclick = closeModal;
@@ -1546,7 +1639,7 @@ function closeEditor(){
   $('#editor').classList.add('hidden'); $('#home').classList.remove('hidden');
   D = null; renderHome();
 }
-function updateTitle(){ $('#title').innerHTML = esc(D.name) + `<small>${esc(folderPath(D.folderId).map(f=>f.name).join(' › '))} · tocca per rinominare</small>`; updBar('#edUpd', 'd_' + D.id); }
+function updateTitle(){ $('#title').innerHTML = esc(D.name) + `<small>${esc(folderPath(D.folderId).map(f=>f.name).join(' › '))}</small>`; updBar('#edUpd', 'd_' + D.id); }
 function save(){ if(!D) return; D.updated = Date.now(); persist(); }
 function pushHistory(){ history.push(JSON.stringify({shapes:D.shapes, scale:D.scale, solids:D.solids, unit:D.unit})); if(history.length > 80) history.shift(); }
 function undo(){
@@ -1942,10 +2035,7 @@ function openMeasure(shape, i){
   const m = shape.geo ? null : shape.measures[i];
   let u = D.unit;
   const valStr = m != null ? numStr(fromCm(m, u)) : '';
-  const desc = D.scale
-    ? `Scrivi la misura reale di questo lato: il disegno si adatterà.`
-    : `Prima misura del disegno: serve a fissare la scala del disegno.`;
-  openModal(`<h3>Misura del lato</h3><p>${desc}</p>
+  openModal(`<h3>Misura del lato</h3>
     <div class="in-row"><input id="mVal" class="inp" inputmode="decimal" autocomplete="off" placeholder="es. 3,50" value="${valStr}">
     <select id="mUnit">${UNITS.map(x => `<option ${x===u?'selected':''}>${x}</option>`).join('')}</select></div>
     <div class="mrow left">${m != null ? `<button class="btn danger" id="mDel">Rimuovi misura</button>` : '<span></span>'}
@@ -2005,7 +2095,6 @@ function openShapeDims(s){
   const T = SH[s.geo.t], p = s.geo.p;
   paramForm({
     title: 'Misure: ' + T.nm,
-    desc: D.scale ? 'Scrivi le misure reali: la forma si adatta.' : 'Prima misura del disegno: fissa la scala del disegno.',
     fields: T.ps.map(q => ({k:q.k, n:q.n, t:q.t, v: q.t === 'len' ? (D.scale && geoMeasured(s, q.k) ? p[q.k]*D.scale : null) : p[q.k]})),
     rot: s.geo.rot || 0,
     name: {v:s.name, ph:T.nm},
@@ -2087,12 +2176,7 @@ function updateHint(){
   if(!h){
     if(mergePick && mode === '2d') h = 'Tocca la forma da unire: il lato in comune verrà eliminato';
     else if(mergePick3 && mode === '3d') h = 'Tocca il solido da attaccare (premi di nuovo Unisci per annullare)';
-    else if(mode === '3d') h = D && D.solids.length ? 'Trascina per ruotare · 2 dita o rotella: zoom · tocca un solido, ritoccalo per le misure' : 'Aggiungi un solido o estrudi una forma del disegno 2D';
-    else if(tool === 'line') h = draft.length ? (draft.length >= 3 ? 'Tocca il 1° punto per chiudere · tocca l’ultimo per terminare' : 'Tocca o trascina per aggiungere il prossimo punto')
-                                        : 'Tocca per mettere i punti o trascina per tracciare una linea · tocca un lato per la misura';
-    else if(tool === 'shape') h = SH[opts.shape].nm + ': trascina per disegnarla · tocca “Forme” per cambiarla';
-    else if(tool === 'free') h = 'Disegna col dito: diventa una forma con lati misurabili';
-    else h = 'Tocca un lato per selezionarlo e misurarlo · tocca dentro per selezionare tutta la forma';
+    else if(mode === '2d' && tool === 'line' && draft.length >= 3) h = 'Tocca il 1° punto per chiudere';
   }
   $('#hint').textContent = h;
 }
@@ -2856,7 +2940,7 @@ function solidIcon(t){
   return solidIconCache[t] = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${body}</svg>`;
 }
 $('#s3Add').onclick = () => {
-  openModal(`<h3>Aggiungi un solido</h3><p>Scegli la forma, poi scrivi le sue misure: il volume viene calcolato subito.</p>
+  openModal(`<h3>Aggiungi un solido</h3>
     <div class="pick-grid">${SOL_ORDER.map(t => `<button class="pick" data-t="${t}">${solidIcon(t)}${esc(SOL[t].nm)}</button>`).join('')}</div>
     <div class="mrow"><button class="btn ghost" id="pkClose">Chiudi</button></div>`, null, true);
   $('#pkClose').onclick = closeModal;
@@ -2908,7 +2992,6 @@ function openSolidForm(so, isNew){
     opts:D.shapes.map((s,k) => [s, k]).filter(([s]) => s.closed).map(([s,k]) => [s.id, shapeLabel(s,k) + (shapeAreaCm2(s) ? ' — ' + fmtArea(shapeAreaCm2(s), 'm') : '')])});
   paramForm({
     title: (isNew ? 'Nuovo: ' : 'Misure: ') + (so.t === 'extrude' ? 'Estrusione' : T.nm),
-    desc: so.t === 'extrude' ? 'La forma del disegno 2D viene “alzata” dell’altezza che scrivi (es. spessore del massetto, altezza della stanza). Volume = area × altezza.' : '',
     fields, name:{v:so.name, ph:so.t === 'extrude' ? 'es. Massetto soggiorno' : T.nm}, okLabel: isNew ? 'Crea' : 'Salva',
     onDel: isNew ? null : () => { selSolid = so.id; deleteSolid(); }, delLabel:'Elimina solido',
     onSave: (vals, ex) => {
@@ -2946,7 +3029,7 @@ function renderVolumes(el){
 /* =================== COMPUTO METRICO + PDF =================== */
 function openComputo(){
   if(!D.shapes.length && !D.solids.length) return toast('Disegna prima qualcosa');
-  let h = `<h3>Computo metrico</h3><p>Dai un nome a ogni voce (es. “Pavimento cucina”): comparirà nel PDF insieme a misure, superfici e volumi.</p>`;
+  let h = `<h3>Computo metrico</h3>`;
   if(D.shapes.length){
     let tot = 0;
     h += `<div class="cm-h">Superfici</div><div class="cm-list">` + D.shapes.map((s,k) => {
@@ -3165,7 +3248,20 @@ document.addEventListener('keydown', e => {
   }
 });
 
+/* ---- novità della versione ---- */
+function showNews(list, onClose){
+  openModal(`<h3>Novità</h3><div class="news">${list.map(([v, items]) => `<h4>Versione ${v}</h4><ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}</div>
+    <div class="mrow"><button class="btn primary" id="mOk">Ho capito</button></div>`, onClose);
+  $('#mOk').onclick = () => { closeModal(); if(onClose) onClose(); };
+}
+function newsAtStart(){
+  const seen = lsGet(SEEN_KEY); if(seen === APP_VERSION) return;
+  const list = NEWS.filter(n => seen ? +n[0] > +seen : n[0] === APP_VERSION);
+  if(list.length) showNews(list, () => lsSet(SEEN_KEY, APP_VERSION));
+}
+
 renderHome();
+newsAtStart();
 $("#verTag").textContent = "Versione " + APP_VERSION;
 if(FIREBASE_CONFIG && !window.claude) initCloud(); else initRemote();
 </script>
