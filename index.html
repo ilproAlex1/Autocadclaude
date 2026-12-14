@@ -8,9 +8,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="apple-mobile-web-app-title" content="Misure Forme">
-<link rel="icon" type="image/png" sizes="48x48" href="icone/icona-48.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icone/icona-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="icone/icona-180.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icone/metro-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icone/metro-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icone/metro-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Misure Forme</title>
 <style>
@@ -306,10 +306,11 @@ input,select{-webkit-user-select:text;user-select:text}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '14';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '15';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['15', ['<b>Nuova icona</b> dell’app, con il metro.']],
   ['14', ['<b>Tabella più semplice:</b> scritte in mezzo alle caselle e niente frecce su tipologia e misure.',
     '<b>Rivestimento:</b> tutto in una riga e sempre in metri. Le misure che erano in cm o mm vengono convertite da sole.']],
   ['13', ['<b>Pavimass e CEB:</b> in alto a sinistra scegli la ditta. Ognuna ha i suoi clienti. Quelli che c’erano già sono in Pavimass: per spostarne uno premi ⋯ e poi Sposta in.',
@@ -756,7 +757,7 @@ function showLogin(kind, err, keep){
     join: ['Entra nel gruppo', 'Manca solo il codice del gruppo: te lo dà chi ti ha invitato.', name + code, 'Entra', link('out', 'Esci da questo account')],
     reset:['Password dimenticata', 'Ti mandiamo un’email per sceglierne una nuova.', mail, 'Manda email', link('login', 'Torna indietro')]}[kind];
   $('#login').classList.remove('hidden');
-  $('#loginBox').innerHTML = `<img src="icone/icona-192.png" alt="" width="84" height="84"><h1>${P[0]}</h1><p>${P[1]}</p>
+  $('#loginBox').innerHTML = `<img src="icone/metro-192.png" alt="" width="84" height="84"><h1>${P[0]}</h1><p>${P[1]}</p>
     <form id="lgForm">${P[2]}<div id="lgErr" class="err ${err ? '' : 'hidden'}" role="alert">${esc(err || '')}</div>${P[3] ? `<button class="btn primary" id="lgOk">${P[3]}</button>` : ''}</form><div class="sheet-actions">${P[4]}</div>`;
   const val = id => $('#' + id) ? $('#' + id).value.trim() : '';
   const all = () => ({name:val('lgName') || v.name, mail:val('lgMail') || v.mail, code:val('lgCode') || v.code});

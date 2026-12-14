@@ -34,5 +34,5 @@ App web per disegnare forme col dito (o col mouse), inserire le misure e calcola
 
 ## Note
 
-- L'app è tutta in `index.html`. Senza archivio in comune non ha dipendenze e funziona anche aprendola con doppio clic. La cartella `icone` e `manifest.webmanifest` servono solo per l'icona.
+- L'app è tutta in `index.html`. Senza archivio in comune non ha dipendenze e funziona anche aprendola con doppio clic. La cartella `icone` e `manifest.webmanifest` servono solo per l'icona. Se cambi icona dai ai file nomi nuovi: Chrome aggiorna l’icona delle app già installate solo se cambia l’indirizzo.
 - Senza account i disegni restano nel browser del dispositivo (usa il backup per spostarli).
