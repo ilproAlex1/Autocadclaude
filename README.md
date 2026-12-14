@@ -6,14 +6,14 @@ App web per disegnare forme col dito (o col mouse), inserire le misure e calcola
 
 ## Cosa fa
 
-- **Cartelle e sottocartelle** per organizzare i disegni (rinomina, elimina, duplica).
-- **Tabelle (senza disegno):** in ogni cartella puoi creare più tabelle tipo Excel, una sotto l'altra nella stessa pagina. Con **Nuova tabella** scegli il tipo:
-  - **Pavimento:** area in m² e formato della mattonella (20x20, 30x30, 60x60, 30x60, 20x120, 60x120 o uno tuo).
-  - **Rivestimento:** lunghezza × altezza, in mm, cm o m.
-  - **Battiscopa** e **Scale:** metri lineari (ml) o pezzi (pz).
-  - **Impermeabilizzazione:** area in m².
+- **Ditte, clienti e lavori:** in alto a sinistra si sceglie la ditta (**Pavimass** o **CEB**): ognuna ha i suoi clienti. Dentro un cliente si creano i lavori, dentro un lavoro gli appartamenti e i disegni. Con ⋯ e **Sposta in…** si sposta un appartamento, un disegno, un lavoro o un cliente in qualsiasi altra cartella o ditta; le cartelle create prima della versione 13 sono di Pavimass.
+- **Appartamenti (tabelle senza disegno):** quanti ne vuoi, uno sotto l'altro nella stessa pagina, ognuno di un solo colore (dal numero nel nome) e con il suo piano: terra, 1°, 2°, 3° o scritto da te. In ogni riga si scrive il luogo e si sceglie la tipologia:
+  - **Pav.** (pavimento): area in m² e formato della mattonella (20x20, 30x30, 60x60, 30x60, 20x120, 60x120 o uno tuo).
+  - **Riv.** (rivestimento): lunghezza × altezza, in mm, cm o m.
+  - **Batt.** (battiscopa) e **Scale**: metri lineari (ml) o pezzi (pz).
+  - **Imp.** (impermeabilizzazione) e **Mass.** (massetto): area in m².
 
-  Le righe col **−** si sottraggono (porte, finestre). Nelle caselle si possono scrivere anche conti (es. `2,5+1,2` o `3x2`). Il nome si scrive sopra la tabella: quelle con lo stesso numero nel nome (“Bagno 1”, “Cucina 1”) hanno lo stesso colore.
+  Il **+** sotto la tabella aggiunge una riga, **− Togli** ne aggiunge una che si sottrae (porte, finestre). Nelle caselle si possono scrivere anche conti (es. `2,5+1,2` o `3x2`). **Calcola totali** mostra le somme per tipologia, di ogni appartamento e di tutto il lavoro.
 - **Novità:** la prima volta che apri l'app dopo un aggiornamento compare il resoconto di quello che è cambiato (elenco `NEWS` in `index.html`, da completare a ogni versione).
 - **Strumenti 2D:** linee, mano libera e **Forme**: rettangolo, quadrato, cerchio, ellisse, ovale, semicerchio, quarto di cerchio, settore, segmento circolare, semiluna, corona circolare, mezza corona, triangoli (3 lati, equilatero, isoscele, rettangolo), trapezi, parallelogramma, rombo, pentagono, esagono, ottagono, poligono regolare, stella, forme a L, T e U.
 - **Misure:** tocca un lato (o una forma) e scrivi la misura in mm, cm, m o km. Cambiare unità cambia solo l'etichetta: i numeri restano quelli (4 cm → 4 m) e il disegno resta identico.
