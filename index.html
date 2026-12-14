@@ -163,7 +163,7 @@ input,select{-webkit-user-select:text;user-select:text}
 .tbx-head .tb-x{font-size:20px;width:30px;height:36px;flex-shrink:0}
 .tb{background:var(--tbg,#fff);border:1px solid var(--tln,var(--line));border-radius:14px;overflow:hidden}
 .tb-row{display:grid;grid-template-columns:minmax(0,1fr) 50px minmax(min(186px,52vw),1.8fr) 22px;gap:3px;align-items:center;padding:4px 4px 4px 3px;border-top:1px solid var(--tln,var(--line))}
-.tb-row select{width:100%;min-width:0;font:inherit;font-size:14px;padding:8px 1px;border:1px solid var(--tln,var(--line));border-radius:8px;background:rgba(255,255,255,.75);color:var(--txt);-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center;cursor:pointer}
+.tb-row select{width:100%;min-width:0;font:inherit;font-size:14px;padding:8px 1px;border:1px solid var(--tln,var(--line));border-radius:8px;background:#fff;color:var(--txt);-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center;cursor:pointer}
 .tb .tb-row.head{border-top:0;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.02em;padding:8px 4px 8px 8px}
 .tb-row.head span:nth-child(n+2){text-align:center}
 .tb-row .lg{display:flex;align-items:center;min-width:0}
@@ -173,16 +173,27 @@ input,select{-webkit-user-select:text;user-select:text}
 .tb-row .ms select{text-overflow:ellipsis}
 .tb-row .ms select.um{flex:1 0 46px;font-size:16px;font-weight:700}
 .tb-row .ms .num.q{flex:0 1 88px}
-.tb-row .dr{flex:1 1 0;min-width:0;font:inherit;font-size:14px;font-weight:700;padding:8px 4px;border:1px solid var(--tln,var(--line));border-radius:8px;background:rgba(255,255,255,.75);color:var(--txt);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tb-row .ms select.fmt{flex:0 0 62px}
+.tb-row .dr{flex:1 1 0;min-width:0;font:inherit;font-size:14px;font-weight:700;padding:8px 4px;border:1px solid var(--tln,var(--line));border-radius:8px;background:#fff;color:var(--txt);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-row .ms select.fmt,.tb-row.head .hf{flex:0 0 64px}
+.tb-row.head .ms span{flex:1;text-align:center}
+/* le tendine le apre openDrop: quella del telefono occupa tutto lo schermo */
+select{pointer-events:none}
+.drop-bg{position:fixed;inset:0;z-index:70}
+.drop{position:fixed;width:max-content;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;background:#fff;border:1px solid #b9c3d1;border-radius:10px;box-shadow:0 8px 24px rgba(20,30,50,.25);-webkit-touch-callout:none}
+.drop button{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:15px;line-height:1.2;color:var(--txt);padding:11px 5px;text-align:center;cursor:pointer;overflow-wrap:anywhere}
+.drop button:first-child{border-top:0}
+.drop button.on{background:var(--acc-soft);color:var(--acc);font-weight:700}
+.drop button.del{background:var(--danger);color:#fff}
+.drop div{font-size:10px;font-weight:700;color:var(--mut);text-align:center;padding:6px 2px 3px;border-top:1px solid var(--line);background:var(--bg)}
+.calc-bar #tbAdd{background:#00b341;border-color:#00b341;color:#fff}
 .tb-row .ms i{font-style:normal;font-size:13px;color:var(--mut)}
-.tb-row input{width:100%;min-width:0;font:inherit;font-size:15px;padding:8px 5px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--txt);outline:none}
+.tb-row input{width:100%;min-width:0;font:inherit;font-size:15px;padding:8px 5px;border:1px solid var(--tln,var(--line));border-radius:8px;background:#fff;color:var(--txt);outline:none}
 .tb-row .lg input{font-size:14.5px;padding-right:1px}
-.tb-row input:focus{border-color:var(--acc);background:#fff}
-.tb-row input.num{text-align:center;padding:8px 2px;background:rgba(255,255,255,.75)}
+.tb-row input:focus{border-color:var(--acc)}
+.tb-row input.num{text-align:center;padding:8px 2px}
 .tb-row input.num::placeholder{font-size:12.5px}
 .tb-row input.bad{border-color:var(--danger);background:#fdecec}
-.tb-row .ar{flex:0 0 auto;min-width:64px;min-height:37px;padding:0 3px;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:700;font-size:13px;border:1px solid var(--tln,var(--line));border-radius:8px}
+.tb-row .ar{flex:0 0 auto;min-width:64px;min-height:37px;padding:0 3px;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:700;font-size:13px;border:1px solid var(--tln,var(--line));border-radius:8px;background:#fff}
 .tb-row.minus .ar,.tb-row.minus input{color:var(--danger)}
 .tb-x{border:0;background:none;color:var(--mut);font-size:16px;cursor:pointer;width:30px;height:30px;border-radius:8px;padding:0}
 .tb-row .tb-x{width:22px}
@@ -310,10 +321,15 @@ input,select{-webkit-user-select:text;user-select:text}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '17';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '18';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['18', ['<b>Tendine:</b> si aprono strette, larghe come il loro riquadro.',
+    '<b>Altro…</b> in fondo a ogni tendina della tabella: quello che scrivi resta salvato nell’elenco, anche per il piano.',
+    '<b>Togliere una voce:</b> tieni premuto su una voce della tendina (es. 1° piano) per eliminarla dall’elenco. Per rimetterla riscrivila con Altro…',
+    '<b>Formato</b> ha il suo titolo accanto a Tipo. Tutti i riquadri hanno il contorno e l’area del rivestimento è in bianco.',
+    '<b>Aggiungi appartamento</b> è verde.']],
   ['17', ['<b>Nuovo Sal</b> apre subito la tabella, con Appartamento 1 già pronto. Anche toccando un Sal si va diretti alla tabella.',
     '<b>Nome e data del Sal:</b> tocca il nome in alto nella tabella, oppure ⋯ sul Sal, per cambiarli.',
     '<b>Tabella:</b> casella del piano più larga, tipo più a sinistra e più posto per le misure.',
@@ -906,6 +922,64 @@ function openModal(html, onCancel, wide){ $('#modalBox').innerHTML = html; $('#m
 function closeModal(){ $('#modal').classList.add('hidden'); $('#modalBox').innerHTML=''; modalCancel = null; }
 $('#modal').addEventListener('pointerdown', e => { if(e.target.id === 'modal'){ const c = modalCancel; closeModal(); if(c) c(); } });
 
+/* ---- tendine ----
+   I <select> restano, ma si toccano attraverso (pointer-events:none): il tocco arriva all'elemento che li contiene e qui si
+   apre un elenco largo come il riquadro. La scelta torna al <select> con un normale evento change. */
+let dropClose = null;
+document.addEventListener('click', e => {
+  if(!e.target.children) return;
+  const s = [...e.target.children].find(x => { if(x.tagName !== 'SELECT' || x.disabled) return false;
+    const r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+  if(s) openDrop(s);
+});
+function openDrop(sel){
+  if(dropClose) dropClose();
+  const k = sel.closest('#tbWrap') && sel.dataset.k, at = k && tbAt(sel), tid = at && at.t && at.t.id, rid = at && at.r && at.r.id;
+  // l'archivio in comune può aver ridisegnato la tabella mentre l'elenco era aperto
+  const cur = () => sel.isConnected ? sel : tid ? tbEl(tid, rid, k) : null;
+  const bg = document.createElement('div'), box = document.createElement('div'), items = [];
+  bg.className = 'drop-bg'; box.className = 'drop';
+  const add = o => {
+    if(o.hidden) return;
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = o.dataset.lab || o.textContent; if(o.value === sel.value) b.className = 'on';
+    items.push(b); box.append(b);
+    let timer = 0, held = false, x = 0, y = 0;
+    const stop = () => { clearTimeout(timer); held = false; b.classList.remove('del'); };
+    if(k && o.value && o.value !== '+'){   // tenendo premuto si toglie dall'elenco; si chiede al rilascio del dito
+      b.onpointerdown = e => { if(e.button) return; stop(); x = e.clientX; y = e.clientY; timer = setTimeout(() => { held = true; b.classList.add('del'); if(navigator.vibrate) navigator.vibrate(30); }, 500); };
+      b.onpointermove = e => { if(Math.hypot(e.clientX - x, e.clientY - y) > 10) stop(); };
+      b.onpointercancel = b.onpointerleave = stop;
+      b.onpointerup = () => { clearTimeout(timer); if(held) setTimeout(() => { close(); forgetChoice(k, o.value, b.textContent); }, 60); };
+    }
+    b.onclick = () => {
+      if(held) return;
+      close(); const s = cur(); if(!s || s.value === o.value) return;
+      if(![...s.options].some(q => q.value === o.value)) s.append(new Option(b.textContent, o.value));
+      s.value = o.value; s.dispatchEvent(new Event('change', {bubbles:true}));
+    };
+  };
+  [...sel.children].forEach(c => {
+    if(c.tagName !== 'OPTGROUP') return add(c);
+    const h = document.createElement('div'); h.textContent = c.label; box.append(h); [...c.children].forEach(add);
+  });
+  const place = () => {
+    const s = cur(); if(!s) return close();
+    const r = s.getBoundingClientRect(), H = innerHeight, below = H - r.bottom - 10, above = r.top - 10;
+    box.style.minWidth = r.width + 'px'; box.style.maxHeight = '';
+    const up = box.scrollHeight > below && above > below;
+    box.style.maxHeight = Math.max(80, up ? above : below) + 'px';
+    box.style.left = Math.max(8, Math.min(r.left + (r.width - box.offsetWidth) / 2, innerWidth - box.offsetWidth - 8)) + 'px';
+    box.style.top = up ? 'auto' : r.bottom + 3 + 'px'; box.style.bottom = up ? H - r.top + 3 + 'px' : 'auto';
+  };
+  const key = e => { if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); } };
+  function close(){ bg.remove(); removeEventListener('resize', place); document.removeEventListener('keydown', key, true); dropClose = null; }
+  bg.append(box); document.body.append(bg); dropClose = close;
+  bg.onclick = e => { if(e.target === bg) close(); };
+  bg.oncontextmenu = e => e.preventDefault();
+  addEventListener('resize', place); document.addEventListener('keydown', key, true);
+  place(); const on = items.find(b => b.className === 'on'); if(on) box.scrollTop = on.offsetTop - box.clientHeight / 2;
+}
+
 function askText(title, value, okLabel='OK', desc=''){
   return new Promise(res => {
     openModal(`<h3>${esc(title)}</h3>${desc?`<p>${esc(desc)}</p>`:''}<input id="mIn" class="inp" maxlength="60" value="${esc(value||'')}">
@@ -1217,18 +1291,39 @@ const kindInfo = k => TB_TYPES[k] || {nm:k.slice(2), ab:k.slice(2)};
 const rowKind = (r, t) => isKind(r.tipo) ? r.tipo : isKind(t.tipo) ? t.tipo : 'alt';
 const rowUnit = (r, K) => r.um || (K.lin ? (r.u === 'pz' ? 'pz' : 'ml') : 'm²');
 const TB_UNITS = ['m²','ml','pz'];
-/* tipi, unità e formati aggiunti dall'utente: quelli usati in una riga qualsiasi dell'archivio */
-let tbOwn = {tipo:[], um:[], f:[]};
+/* tipi, unità, formati e piani aggiunti dall'utente */
+let tbOwn = {tipo:[], um:[], f:[], piano:[]};
+/* voci delle tendine: quelle di partenza, quelle scritte dall'utente (opts.tbAdd, su questo dispositivo) e quelle usate nelle tabelle,
+   meno quelle tolte tenendo premuto (opts.tbDel). Chi usa già una voce tolta se la tiene. */
+const tbStd = k => ({tipo:TB_ORDER, um:TB_UNITS, f:TB_FORMATS.flatMap(g => g[1]), piano:TB_FLOORS})[k];
+const tbSaved = (w, k) => opts[w] && Array.isArray(opts[w][k]) ? opts[w][k] : [];
+const tbGone = (k, v) => tbSaved('tbDel', k).includes(v);
+const tbChoices = (k, cur) => [...new Set([...tbStd(k), ...tbOwn[k], ...(cur ? [cur] : [])])];
+function tbStore(w, k, list){ opts[w] = {...opts[w], [k]:list}; saveOpts(); }
+function keepChoice(k, v){
+  if(tbGone(k, v)) tbStore('tbDel', k, tbSaved('tbDel', k).filter(x => x !== v));
+  if(!tbStd(k).includes(v) && !tbSaved('tbAdd', k).includes(v)) tbStore('tbAdd', k, [...tbSaved('tbAdd', k), v]);
+}
+async function forgetChoice(k, v, label){
+  if(!await askConfirm('Eliminare “' + label + '” dall’elenco?', 'Dove è già scritto nelle tabelle resta. Per rimetterlo nell’elenco riscrivilo con Altro…')) return;
+  tbStore('tbAdd', k, tbSaved('tbAdd', k).filter(x => x !== v));
+  if(!tbGone(k, v)) tbStore('tbDel', k, [...tbSaved('tbDel', k), v]);
+  if(T) renderTable();
+}
 function readOwn(){
-  const rows = db.folders.flatMap(f => (f.tables || []).flatMap(t => t.rows));
-  const of = (k, ok) => [...new Set(rows.map(r => r[k]).filter(v => v && typeof v === 'string' && ok(v)))].sort((a,b) => a.localeCompare(b, 'it', {numeric:true}));
-  tbOwn = {tipo:of('tipo', v => /^x:./.test(v)), um:of('um', v => !TB_UNITS.includes(v)), f:of('f', v => !TB_FORMATS.some(g => g[1].includes(v)))};
+  const tabs = db.folders.flatMap(f => f.tables || []), rows = tabs.flatMap(t => t.rows);
+  const of = (k, ok) => {   // quelle trovate nelle tabelle si salvano: restano in elenco anche quando nessuna riga le usa più
+    const all = [...new Set([...tbSaved('tbAdd', k), ...(k === 'piano' ? tabs : rows).map(r => r[k])].filter(v => v && typeof v === 'string' && ok(v)))], keep = all.filter(v => !tbGone(k, v));
+    if(keep.some(v => !tbSaved('tbAdd', k).includes(v))) tbStore('tbAdd', k, keep);
+    return all.sort((a,b) => a.localeCompare(b, 'it', {numeric:true}));
+  };
+  tbOwn = {piano:of('piano', v => !TB_FLOORS.includes(v)), tipo:of('tipo', v => /^x:./.test(v)), um:of('um', v => !TB_UNITS.includes(v)), f:of('f', v => !TB_FORMATS.some(g => g[1].includes(v)))};
 }
 const sameText = (a, b) => a.localeCompare(b, 'it', {sensitivity:'base'}) === 0;
 function askedKind(v){
   v = v.slice(0, 20);
   const k = TB_ORDER.find(x => sameText(v.replace(/\.$/, ''), TB_TYPES[x].ab.replace(/\.$/, '')) || sameText(v, TB_TYPES[x].nm));
-  return k || tbOwn.tipo.find(x => sameText(x.slice(2), v)) || 'x:' + v;
+  return k || tbChoices('tipo').slice(TB_ORDER.length).find(x => sameText(x.slice(2), v)) || 'x:' + v;
 }
 function askedUnit(v){
   v = v.slice(0, 12); const s = v.toLowerCase().replace(/[.\s]/g, '');
@@ -1237,7 +1332,7 @@ function askedUnit(v){
 const askedFormat = v => v.replace(/\s*cm\s*$/i, '').replace(/\s*[x×*]\s*/gi, 'x').trim().slice(0, 20);
 /* i formati scritti dall'utente vanno tra i quadrati o i rettangolari secondo le misure */
 function formatGroups(){
-  const g = [...TB_FORMATS.map(x => [x[0], [...x[1]]]), ['Altri', []]];
+  const g = [...TB_FORMATS.map(x => [x[0] === 'Rettangolari' ? 'Rettang.' : x[0], [...x[1]]]), ['Altri', []]];
   tbOwn.f.forEach(v => { const m = /^(\d+(?:[.,]\d+)?)x(\d+(?:[.,]\d+)?)(?:x.*)?$/.exec(v); g[!m ? 2 : evalNum(m[1]) === evalNum(m[2]) ? 0 : 1][1].push(v); });
   g.forEach(x => x[1].sort((a,b) => a.localeCompare(b, 'it', {numeric:true})));
   return g.filter(x => x[1].length);
@@ -1428,11 +1523,11 @@ function tbAt(el){
   return {s, t, r: t && w && t.rows.find(x => x.id === w.dataset.r)};
 }
 function tableHTML(t){
-  const opt = (v, cur, txt) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(txt || v)}</option>`;
+  const opt = (v, cur, txt, k) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''} ${k && tbGone(k, v) ? 'hidden' : ''} ${v ? '' : 'data-lab="—"'}>${esc(txt || v)}</option>`;
   const num = (f, r, lab, ph) => `<input data-k="${f}" class="num" value="${esc(r[f]||'')}" inputmode="decimal" placeholder="${ph || '0'}" autocomplete="off" aria-label="${lab}">`;
-  const kindSel = k => `<select data-k="tipo" class="${kindInfo(k).ab.length > 6 ? 'long' : ''}" aria-label="Tipo">${[...new Set([...TB_ORDER, ...tbOwn.tipo, k])].map(x => opt(x, k, kindInfo(x).ab)).join('')}${opt('+', '', 'Scrivi tu…')}</select>`;
-  const unitSel = u => `<select class="um" data-k="um" aria-label="Unità di misura">${[...new Set([...TB_UNITS, ...tbOwn.um, u])].map(x => opt(x, u)).join('')}${opt('+', '', 'Altro…')}</select>`;
-  const fmtSel = r => `<select class="fmt" data-k="f" aria-label="Formato in cm">${opt('', r.f || '', 'Form.')}${formatGroups().map(g => `<optgroup label="${g[0]}">${g[1].map(v => opt(v, r.f)).join('')}</optgroup>`).join('')}${opt('+', '', 'Altro…')}</select>`;
+  const kindSel = k => `<select data-k="tipo" class="${kindInfo(k).ab.length > 6 ? 'long' : ''}" aria-label="Tipo">${tbChoices('tipo', k).map(x => opt(x, k, kindInfo(x).ab, 'tipo')).join('')}${opt('+', '', 'Altro…')}</select>`;
+  const unitSel = u => `<select class="um" data-k="um" aria-label="Unità di misura">${tbChoices('um', u).map(x => opt(x, u, x, 'um')).join('')}${opt('+', '', 'Altro…')}</select>`;
+  const fmtSel = r => `<select class="fmt" data-k="f" aria-label="Formato in cm">${opt('', r.f || '', 'Form.')}${formatGroups().map(g => { const o = g[1].map(v => opt(v, r.f, v, 'f')).join(''); return g[1].every(v => tbGone('f', v)) ? o : `<optgroup label="${g[0]}">${o}</optgroup>`; }).join('')}${opt('+', '', 'Altro…')}</select>`;
   const cells = r => {
     const k = rowKind(r, t), K = kindInfo(k), pre = k === 'pav' ? fmtSel(r) : '';
     if(r.d){ const q = rowQty(r, t); return pre + `<button class="dr" data-open aria-label="Apri il disegno">✏️ ${q ? fmtQty(q.v, q.u) : 'apri'}</button>`; }
@@ -1442,10 +1537,10 @@ function tableHTML(t){
   const fl = t.piano || '';
   return `<section class="tbx" data-t="${esc(t.id)}" style="${tableColor(t)}">
     <div class="tbx-head"><input class="tbx-name" data-k="name" value="${esc(t.name)}" maxlength="60" autocomplete="off" aria-label="Nome dell’appartamento">
-      <select class="unit-sel" data-k="piano" aria-label="Piano">${opt('', fl, 'Piano…')}${TB_FLOORS.map(x => opt(x, fl)).join('')}${fl && !TB_FLOORS.includes(fl) ? opt(fl, fl) : ''}${opt('+', '', 'Scrivi tu…')}</select>
+      <select class="unit-sel" data-k="piano" aria-label="Piano">${opt('', fl, 'Piano…')}${tbChoices('piano', fl).map(x => opt(x, fl, x, 'piano')).join('')}${opt('+', '', 'Altro…')}</select>
       <button class="tb-x" data-tmenu aria-label="Opzioni appartamento">⋯</button></div>
     <div class="tb">
-      <div class="tb-row head"><span>Luogo</span><span>Tipo</span><span>Misure</span><span></span></div>
+      <div class="tb-row head"><span>Luogo</span><span>Tipo</span><span class="ms">${t.rows.some(r => rowKind(r, t) === 'pav') ? '<span class="hf">Formato</span>' : ''}<span>Misure</span></span><span></span></div>
       ${t.rows.map((r, i) => `<div class="tb-row ${r.minus?'minus':''}" data-r="${esc(r.id)}">
         <span class="lg">${r.minus ? '<b aria-label="Da togliere">−</b>' : ''}<input data-k="n" value="${esc(r.n||'')}" placeholder="${r.minus ? 'es. porta' : 'Stanza ' + (i+1)}" maxlength="80" autocomplete="off" aria-label="Luogo, riga ${i+1}"></span>
         ${kindSel(rowKind(r, t))}
@@ -1495,7 +1590,8 @@ $('#tbWrap').addEventListener('change', async e => {
     t = openTables().find(x => x.id === t.id); r = t && r && t.rows.find(x => x.id === r.id);
     if(!t) return;
     if(!v) return renderTable();
-    v = k === 'f' ? askedFormat(v) : k === 'tipo' ? askedKind(v) : k === 'um' ? askedUnit(v) : v.slice(0, 30);
+    v = k === 'f' ? askedFormat(v) : k === 'tipo' ? askedKind(v) : k === 'um' ? askedUnit(v) : tbChoices('piano').find(x => sameText(x, v)) || v.slice(0, 30);
+    keepChoice(k, v);
   }
   if(k === 'piano') t.piano = v;
   else if(!r) return;
