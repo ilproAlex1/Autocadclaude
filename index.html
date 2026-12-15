@@ -18,9 +18,9 @@
 if((/iPad/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('ipad-app');</script>
 <style>
 /* --acc e --danger per scritte e linee, --accb e --dangerb per gli sfondi con la scritta bianca */
-:root{color-scheme:light;--acc:#1f6feb;--accb:#1f6feb;--acc-soft:#e8f0fe;--bg:#f4f6fa;--card:#fff;--cell:#fff;--stage:#fbfcfe;--ink:#243042;--txt:#1b2330;--mut:#6b7686;--line:#e3e7ee;--danger:#d93a3a;--dangerb:#d93a3a;--err:#fdecec;--ok:#16a34a;--ok-soft:#e7f7ee;--ok-line:#bfe8cf;--note:#1b2330}
+:root{color-scheme:light;--acc:#1f6feb;--accb:#1f6feb;--acc-soft:#e8f0fe;--bg:#f4f6fa;--card:#fff;--cell:#fff;--stage:#fbfcfe;--ink:#243042;--txt:#1b2330;--mut:#6b7686;--line:#e3e7ee;--danger:#d93a3a;--dangerb:#d93a3a;--err:#fdecec;--ok:#16a34a;--ok-soft:#e7f7ee;--ok-line:#bfe8cf;--note:#1b2330;--tq:#c7f1ee;--tql:#5ccdc4}
 /* modalità scura: grigio scuro, non nero. I colori del disegno sono in INK_DARK */
-html.dark{color-scheme:dark;--acc:#7db0ff;--accb:#2f74e8;--acc-soft:#3a4d6b;--bg:#2b2f36;--card:#383d46;--cell:#2d3138;--stage:#31363e;--ink:#dfe5ee;--txt:#eceff4;--mut:#adb6c3;--line:#4c535f;--danger:#ff8a8a;--err:#553439;--ok:#62d58c;--ok-soft:#2f4a3b;--ok-line:#47705a;--note:#545d6b}
+html.dark{color-scheme:dark;--acc:#7db0ff;--accb:#2f74e8;--acc-soft:#3a4d6b;--bg:#2b2f36;--card:#383d46;--cell:#2d3138;--stage:#31363e;--ink:#dfe5ee;--txt:#eceff4;--mut:#adb6c3;--line:#4c535f;--danger:#ff8a8a;--err:#553439;--ok:#62d58c;--ok-soft:#2f4a3b;--ok-line:#47705a;--note:#545d6b;--tq:#1f5b58;--tql:#3f9a93}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 input,select{-webkit-user-select:text;user-select:text}
@@ -157,7 +157,11 @@ input,select{-webkit-user-select:text;user-select:text}
 .cm-h{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:700;margin:12px 0 2px}
 /* tabella misure (tipo Excel) */
 .card.tab .ico{color:#16a34a}
-.tb-wrap{flex:1;overflow:auto;padding:12px 10px;padding-bottom:120px}
+.tb-wrap{flex:1;overflow:auto;padding:10px 10px;padding-bottom:84px}
+/* barre del Sal basse: più spazio per la tabella */
+#sheet .bar{min-height:46px;padding-top:max(3px,env(safe-area-inset-top));padding-bottom:3px}
+#sheet .title-btn{padding:2px 4px;line-height:1.2}
+#sheet .icon-btn{height:36px}
 /* --tbg e --tln: colore della tabella, da --h (tableColor) */
 .tbx{max-width:760px;margin:0 auto 14px;scroll-margin-top:12px}
 .tbx-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
@@ -177,15 +181,18 @@ html.dark .tbx,html.dark .tb-res{--tbg:hsl(var(--h) 20% 28%);--tln:hsl(var(--h) 
 .tb-row.head span{text-align:center}
 .tb-row .lg{display:flex;align-items:center;min-width:0}
 .tb-row .lg b{padding-left:5px;font-size:17px;color:var(--danger)}
-.tb-row .ms{display:flex;align-items:center;gap:3px;min-width:0}
-.tb-row .ms .num{flex:1 1 0}
+/* QT/UM: griglia fissa uguale in ogni riga (con Formato davanti se nella tabella c'è un pavimento), così le caselle stanno in colonna */
+.tb-row .ms{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:3px;align-items:center;min-width:0}
+.tb.f .tb-row .ms{grid-template-columns:60px minmax(0,1fr) 64px}
+.tb-row .ms>*{width:100%;min-width:0}
+.tb-row .lh{display:flex;align-items:center;gap:3px;min-width:0}
+.tb-row .lh .num{flex:1 1 0}
+/* telefono: misure e disegno usano anche lo spazio del Formato, che in quelle righe è vuoto */
+@media(max-width:699px){.tb-row .ms>.sp{display:none}.tb.f .tb-row .ms>.sp~.lh,.tb.f .tb-row .ms>.sp~.dr{grid-column:span 2}}
 .tb-row .ms select{text-overflow:ellipsis}
 /* colonne dentro "ms": formato (solo se nella tabella c'è un pavimento), quantità, unità */
-.tb-row .ms select.um,.tb-row .ar,.tb-row.head .ms .hu{flex:0 0 64px;width:64px}
 .tb-row .ms select.um{font-size:16px;font-weight:700}
-.tb-row .dr{flex:1 1 0;min-width:0;font:inherit;font-size:14px;font-weight:700;padding:8px 4px;border:1px solid var(--tln,var(--line));border-radius:8px;background:var(--cell);color:var(--txt);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tb-row.head .ms span{flex:1 1 0}
-.tb-row .ms select.fmt,.tb-row.head .ms span.hf{flex:0 0 60px;width:60px}
+.tb-row .dr{min-width:0;font:inherit;font-size:14px;font-weight:700;padding:8px 4px;border:1px solid var(--tln,var(--line));border-radius:8px;background:var(--cell);color:var(--txt);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* le tendine le apre openDrop: quella del telefono occupa tutto lo schermo */
 select{pointer-events:none}
 .drop-bg{position:fixed;inset:0;z-index:70}
@@ -205,15 +212,20 @@ select{pointer-events:none}
 .tb-row input.bad{border-color:var(--danger);background:var(--err)}
 .tb-row .ar.long{font-size:11px;letter-spacing:-.02em}
 .tb-row .ar{min-height:37px;overflow:hidden;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:700;font-size:13px;border:1px solid var(--tln,var(--line));border-radius:8px;background:var(--cell)}
+.tb-row .tot{background:var(--tq);border-color:var(--tql);font-weight:700}
 .tb-row.minus .ar,.tb-row.minus input{color:var(--danger)}
 .tb-x{border:0;background:none;color:var(--mut);font-size:16px;cursor:pointer;width:30px;height:30px;border-radius:8px;padding:0}
 .tb-row .tb-x{width:22px}
 .tb-x:active{background:var(--bg)}
-.tb-plus{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--tln,var(--line))}
+.tb-plus{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;border-top:1px solid var(--tln,var(--line))}
 .tb-plus button{border:0;border-left:1px solid var(--tln,var(--line));background:none;font:inherit;font-size:24px;font-weight:700;line-height:1;height:44px;padding:0;color:var(--acc);cursor:pointer}
 .tb-plus button:first-child{border-left:0}
 .tb-plus [data-minus]{color:var(--danger)}
-.tb-plus [data-draw]{font-size:15px}
+.tb-plus [data-draw],.tb-plus [data-note]{font-size:15px}
+.tb-note{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--tln,var(--line));background:var(--cell);font:inherit;font-size:14.5px;line-height:1.45;color:var(--txt);padding:9px 12px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
+.tb-note b{color:var(--mut);font-size:12px;text-transform:uppercase;margin-right:6px}
+.note-in{display:block;width:100%;min-height:150px;resize:vertical;font:inherit;font-size:16px;line-height:1.45;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--cell);color:var(--txt);outline:none;-webkit-user-select:text;user-select:text}
+.note-in:focus{border-color:var(--acc)}
 .tb-plus button:active{background:var(--cell)}
 .tb-res{margin-top:10px;background:var(--tbg,var(--card));border:1px solid var(--tln,var(--line));border-radius:14px;padding:6px 14px}
 .tb-res .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--tln,var(--line));font-size:15px}
@@ -225,6 +237,8 @@ select{pointer-events:none}
 .calc-bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:center;z-index:5}
 .calc-bar{gap:8px}
 .calc-bar .btn{font-size:14px;padding:13px 10px;white-space:nowrap}
+#sheet .calc-bar{padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+#sheet .calc-bar .btn{padding:9px 12px}
 .tb-row select.long{font-size:11px;padding:10px 0}
 /* novità della versione */
 .news h4{margin:14px 0 4px;font-size:14px;color:var(--acc)}
@@ -255,7 +269,8 @@ select{pointer-events:none}
   .modal-box{max-width:520px;padding:24px}
   .modal-box.wide{max-width:760px}
   /* tabella: caselle e scritte più grandi */
-  .tb-wrap{padding:20px 24px 130px}
+  .tb-wrap{padding:14px 24px 92px}
+  #sheet .bar{min-height:50px}
   .tbx{max-width:980px;margin-bottom:24px}
   .tbx-head{gap:10px;margin-bottom:8px}
   .tbx-name{font-size:18px;padding:11px 12px}
@@ -267,17 +282,20 @@ select{pointer-events:none}
   .tb-row input,.tb-row .lg input{font-size:17px;padding:10px 8px}
   .tb-row input.num{padding:10px 4px}
   .tb-row input.num::placeholder{font-size:15px}
-  .tb-row .ms select.um,.tb-row .ar,.tb-row.head .ms .hu{flex-basis:92px;width:92px}
-  .tb-row .ms select.fmt,.tb-row.head .ms span.hf{flex-basis:92px;width:92px}
+  .tb-row .ms{grid-template-columns:minmax(0,1fr) 112px}
+  .tb.f .tb-row .ms{grid-template-columns:112px minmax(0,1fr) 112px}
+  .tb-row .lh{gap:8px}
+  .tb-note{font-size:17px;padding:12px 16px}
   .tb-row .ar{font-size:16px;min-height:43px}
   .tb-row .ar.long,.tb-row select.long{font-size:13px}
   .tb-row .tb-x{width:34px;height:36px;font-size:18px}
-  .tb-plus [data-draw]{font-size:17px}
+  .tb-plus [data-draw],.tb-plus [data-note]{font-size:17px}
   .tb-res .row{font-size:17px}
   .tb-res .row.fm{font-size:15.5px}
   .drop button{font-size:17px;padding:12px 10px}
   .calc-bar{padding-left:max(24px,calc((100% - 980px)/2));padding-right:max(24px,calc((100% - 980px)/2))}
   .calc-bar .btn{font-size:17px;padding:14px 20px}
+  #sheet .calc-bar .btn{padding:10px 20px}
   /* disegno: strumenti su una riga sola */
   .tools{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,110px);justify-content:center}
   .tool{font-size:12.5px}
@@ -295,6 +313,7 @@ select{pointer-events:none}
 }
 /* app installata su iPad: la testata sta sotto l'ora e i pulsanti della finestra, fuori dalla sfumatura di iPadOS */
 html.ipad-app .bar{padding-top:max(24px,calc(env(safe-area-inset-top) + 12px))}
+html.ipad-app #sheet .bar{padding-top:max(16px,calc(env(safe-area-inset-top) + 2px))}
 html.ipad-app .login{padding-top:max(40px,calc(env(safe-area-inset-top) + 28px))}
 /* col mouse */
 @media(hover:hover) and (pointer:fine){
@@ -408,10 +427,15 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '20';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '21';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['21', ['<b>Tabella in colonna:</b> le caselle di ogni riga stanno una sotto l’altra, con la stessa larghezza.',
+    '<b>Totali in turchese:</b> in ogni riga le caselle con i m², ml o pezzi sono colorate di turchese.',
+    '<b>Note:</b> accanto a Disegno c’è il pulsante Note per scrivere una nota sull’appartamento. Compare sotto la tabella: toccala per cambiarla.',
+    '<b>Luogo vuoto:</b> la casella Luogo non mostra più “Stanza 1”.',
+    '<b>Più spazio:</b> le barre in alto e in basso del Sal sono più basse.']],
   ['20', ['<b>iPad e computer:</b> l’app usa tutto lo schermo, con scritte, cartelle e tabelle più grandi.',
     '<b>Disegno:</b> sugli schermi larghi gli strumenti stanno a sinistra e il disegno ha più spazio.',
     '<b>Scritta in alto su iPad:</b> sistemata, per non farla più apparire offuscata.']],
@@ -1629,29 +1653,31 @@ function tableHTML(t){
   const opt = (v, cur, txt, k) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''} ${k && tbGone(k, v) ? 'hidden' : ''} ${v ? '' : 'data-lab="—"'}>${esc(txt || v)}</option>`;
   const num = (f, r, lab, ph) => `<input data-k="${f}" class="num" value="${esc(r[f]||'')}" inputmode="decimal" placeholder="${ph || '0'}" autocomplete="off" aria-label="${lab}">`;
   const kindSel = k => `<select data-k="tipo" class="${kindInfo(k).ab.length > 6 ? 'long' : ''}" aria-label="Tipo">${tbChoices('tipo', k).map(x => opt(x, k, kindInfo(x).ab, 'tipo')).join('')}${opt('+', '', 'Altro…')}</select>`;
-  const unitSel = u => `<select class="um" data-k="um" aria-label="Unità di misura">${tbChoices('um', u).map(x => opt(x, u, x, 'um')).join('')}${opt('+', '', 'Altro…')}</select>`;
+  const unitSel = u => `<select class="um tot" data-k="um" aria-label="Unità di misura">${tbChoices('um', u).map(x => opt(x, u, x, 'um')).join('')}${opt('+', '', 'Altro…')}</select>`;
   const fmtSel = r => `<select class="fmt" data-k="f" aria-label="Formato in cm">${opt('', r.f || '', 'Form.')}${formatGroups().map(g => { const o = g[1].map(v => opt(v, r.f, v, 'f')).join(''); return g[1].every(v => tbGone('f', v)) ? o : `<optgroup label="${g[0]}">${o}</optgroup>`; }).join('')}${opt('+', '', 'Altro…')}</select>`;
   const hasF = t.rows.some(r => rowKind(r, t) === 'pav');
   const cells = r => {
     const k = rowKind(r, t), K = kindInfo(k), pre = k === 'pav' ? fmtSel(r) : hasF ? '<span class="hf"></span>' : '';
-    if(r.d){ const q = rowQty(r, t); return pre + `<button class="dr" data-open aria-label="Apri il disegno">✏️ ${q ? fmtQty(q.v, q.u) : 'apri'}</button>`; }
-    if(K.rect) return num('l', r, 'Lunghezza', 'lungh.') + '<i>×</i>' + num('h', r, 'Altezza', 'alt.') + '<span class="ar" data-ar></span>';
-    return pre + num('l', r, 'Misura').replace('class="num"', 'class="num q"') + unitSel(rowUnit(r, K));
+    const sp = hasF ? '<span class="hf sp"></span>' : '';
+    if(r.d) return sp + '<button class="dr" data-open aria-label="Apri il disegno">✏️ Disegno</button><span class="ar tot" data-ar></span>';
+    if(K.rect) return sp + '<span class="lh">' + num('l', r, 'Lunghezza', 'lungh.') + '<i>×</i>' + num('h', r, 'Altezza', 'alt.') + '</span><span class="ar tot" data-ar></span>';
+    return pre + num('l', r, 'Misura').replace('class="num"', 'class="num q tot"') + unitSel(rowUnit(r, K));
   };
   const fl = t.piano || '';
   return `<section class="tbx" data-t="${esc(t.id)}" style="${tableColor(t)}">
     <div class="tbx-head"><input class="tbx-name" data-k="name" value="${esc(t.name)}" maxlength="60" autocomplete="off" aria-label="Nome dell’appartamento">
       <select class="unit-sel" data-k="piano" aria-label="Piano">${opt('', fl, 'Piano…')}${tbChoices('piano', fl).map(x => opt(x, fl, x, 'piano')).join('')}${opt('+', '', 'Altro…')}</select>
       <button class="tb-x" data-tmenu aria-label="Opzioni appartamento">⋯</button></div>
-    <div class="tb">
+    <div class="tb ${hasF ? 'f' : ''}">
       <div class="tb-row head"><span>Luogo</span><span>Tipo</span><span class="ms">${hasF ? '<span class="hf">Formato</span>' : ''}<span>QT</span><span class="hu">UM</span></span><span></span></div>
       ${t.rows.map((r, i) => `<div class="tb-row ${r.minus?'minus':''}" data-r="${esc(r.id)}">
-        <span class="lg">${r.minus ? '<b aria-label="Da togliere">−</b>' : ''}<input data-k="n" value="${esc(r.n||'')}" placeholder="${r.minus ? 'es. porta' : 'Stanza ' + (i+1)}" maxlength="80" autocomplete="off" aria-label="Luogo, riga ${i+1}"></span>
+        <span class="lg">${r.minus ? '<b aria-label="Da togliere">−</b>' : ''}<input data-k="n" value="${esc(r.n||'')}" placeholder="" maxlength="80" autocomplete="off" aria-label="Luogo, riga ${i+1}"></span>
         ${kindSel(rowKind(r, t))}
         <span class="ms">${cells(r)}</span>
         <button class="tb-x" data-del aria-label="Elimina riga ${i+1}">✕</button>
       </div>`).join('')}
-      <div class="tb-plus"><button data-add aria-label="Aggiungi riga">＋</button><button data-minus aria-label="Aggiungi riga da togliere">−</button><button data-draw>✏️ Disegno</button></div>
+      <div class="tb-plus"><button data-add aria-label="Aggiungi riga">＋</button><button data-minus aria-label="Aggiungi riga da togliere">−</button><button data-draw>✏️ Disegno</button><button data-note>📝 Note</button></div>
+      ${t.note ? `<button class="tb-note" data-note><b>Note</b>${esc(t.note)}</button>` : ''}
     </div>
   </section>`;
 }
@@ -1718,10 +1744,26 @@ $('#tbWrap').addEventListener('click', e => {
   if('add' in d) addRow(t, false);
   else if('minus' in d) addRow(t, true);
   else if('draw' in d) drawRow(t);
+  else if('note' in d) editNote(t);
   else if('open' in d && r) drawRow(t, r);
   else if('tmenu' in d) tableMenu(t.id);
   else if(r) delRow(t, r);
 });
+/* nota dell'appartamento: si scrive con il pulsante Note e compare sotto la tabella (toccandola si cambia) */
+function editNote(t){
+  openModal(`<h3>Note · ${esc(t.name)}</h3><textarea id="mNote" class="note-in" maxlength="2000" placeholder="Scrivi una nota…">${esc(t.note || '')}</textarea>
+    <div class="mrow">${t.note ? '<button class="btn danger" id="mDel">Elimina</button>' : ''}<button class="btn ghost" id="mCancel">Annulla</button><button class="btn primary" id="mOk">Salva</button></div>`);
+  const inp = $('#mNote'); setTimeout(() => inp.focus(), 60);
+  const done = v => {
+    closeModal(); if(v == null) return;
+    const c = openTables().find(x => x.id === t.id); if(!c) return;   // l'archivio in comune può averla sostituita
+    if(v) c.note = v; else delete c.note;
+    tbSave(c); renderTable();
+  };
+  $('#mCancel').onclick = () => done(null);
+  $('#mOk').onclick = () => done(inp.value.trim());
+  if($('#mDel')) $('#mDel').onclick = () => done('');
+}
 async function delRow(t, r){
   if(r.d){
     if(!await askConfirm('Eliminare “' + (r.n || 'Disegno') + '”?', 'Si elimina anche il disegno.')) return;
