@@ -435,10 +435,12 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '22';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '23';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['23', ['<b>Si incolla da sola:</b> mentre ruoti con il cursore o con i tasti da 15° e 90°, quando un lato arriva vicino al lato di un’altra forma la forma si gira e si attacca da sola. Per staccarla usa i tasti da 1° o scrivi i gradi.',
+    '<b>Anni:</b> nella tendina ci sono il 2026 e gli anni dopo (2027, 2028…).']],
   ['22', ['<b>Ruota da un angolo:</b> premendo Ruota scegli se girare la forma attorno al centro o a un suo angolo (toccalo). Se un angolo è attaccato a un’altra forma, viene scelto da solo e resta fermo mentre ruoti.',
     '<b>Tabella:</b> in turchese solo la casella QT; UM resta bianca. Nel rivestimento è colorato il risultato della moltiplicazione.',
     '<b>Anno dei lavori:</b> dentro un cliente, in basso a destra, scegli l’anno (o Tutti, divisi per anno). Dal menu ⋯ di un lavoro puoi cambiarne l’anno.',
@@ -1273,10 +1275,12 @@ let curYear = lsGet('misure_forme_anno') || String(thisYear());
 const jobYear = f => f.anno || new Date(f.created || Date.now()).getFullYear();
 const isJob = f => !f.sal && !!f.parentId && !(db.folders.find(p => p.id === f.parentId) || {}).parentId;
 function fillYears(){
-  const ys = new Set([thisYear(), thisYear() - 1, ...db.folders.filter(isJob).map(jobYear)]);
+  // dal 2026 in avanti (almeno fino al 2035); un lavoro di un anno diverso porta il suo anno nell'elenco
+  const jy = db.folders.filter(isJob).map(jobYear), last = Math.max(2035, thisYear() + 5, ...jy), ys = new Set(jy);
+  for(let y = 2026; y <= last; y++) ys.add(y);
   if(curYear !== 'tutti') ys.add(+curYear);
   const sel = $('#yearSel');
-  sel.innerHTML = `<option value="tutti">Tutti</option>` + [...ys].sort((a, b) => b - a).map(y => `<option value="${y}">${y}</option>`).join('');
+  sel.innerHTML = `<option value="tutti">Tutti</option>` + [...ys].sort((a, b) => a - b).map(y => `<option value="${y}">${y}</option>`).join('');
   sel.value = curYear;
   $('#yearLab').textContent = '📅 ' + (curYear === 'tutti' ? 'Tutti' : curYear);
 }
@@ -1340,7 +1344,7 @@ function renderHome(){
   };
   folderCards('Sal', subs.filter(f => f.sal));
   const plain = subs.filter(f => !f.sal);
-  if(level === 1) [...new Set(plain.map(jobYear))].sort((a, b) => b - a).forEach(y => folderCards('Lavori ' + y, plain.filter(f => jobYear(f) === y)));
+  if(level === 1) [...new Set(plain.map(jobYear))].sort((a, b) => a - b).forEach(y => folderCards('Lavori ' + y, plain.filter(f => jobYear(f) === y)));
   else folderCards(['Clienti','Lavori'][level] || 'Cartelle', plain);
   if(draws.length){
     html += `<div class="sec-title">Disegni</div><div class="grid">` + draws.map(d =>
@@ -2747,18 +2751,59 @@ function setPivot(pv){
 function updatePivotUI(){
   if(!rotEdit) return;
   $('#rCenter').classList.toggle('primary', !rotEdit.pivot);
-  $('#rPivTxt').textContent = rotEdit.pivot ? 'Ruota attorno all’angolo arancione. Tocca un altro angolo per cambiarlo' : 'Ruota attorno al centro, oppure tocca un angolo della forma';
+  $('#rPivTxt').textContent = (rotEdit.snapped ? '📌 Incollata al lato. ' : '') + (rotEdit.pivot ? 'Ruota attorno all’angolo arancione. Tocca un altro angolo per cambiarlo' : 'Ruota attorno al centro, oppure tocca un angolo della forma');
 }
 function setRot(ang, from){
   if(!rotEdit || !isFinite(ang)) return;
   ang = ((ang % 360) + 540) % 360 - 180; if(ang === -180) ang = 180;   // sempre tra -180 e 180
   ang = Math.round(ang * 100) / 100;
-  rotEdit.ang = ang;
   const i = D.shapes.findIndex(x => x.id === rotEdit.id); if(i < 0) return;
-  D.shapes[i] = rotatedCopy(rotEdit.base, ang - rotEdit.off, rotEdit.pivot);
-  if(from !== 'deg') $('#rDeg').value = numStr(ang);
+  let s = rotatedCopy(rotEdit.base, ang - rotEdit.off, rotEdit.pivot);
+  // col cursore e coi tasti da 15° e 90° la forma si incolla da sola al lato vicino (coi tasti da 1° e scrivendo i gradi no, per poterla staccare)
+  const m = (from === 'range' || from === 'big') && rotSnap(s);
+  if(m){
+    ang += m.d;
+    s = rotatedCopy(rotEdit.base, ang - rotEdit.off, rotEdit.pivot);
+    const p = s.pts[m.e], q = s.pts[(m.e + 1) % s.pts.length], L = Math.hypot(m.B.x - m.A.x, m.B.y - m.A.y);
+    const nx = -(m.B.y - m.A.y) / L, ny = (m.B.x - m.A.x) / L, off = ((p.x + q.x)/2 - m.A.x)*nx + ((p.y + q.y)/2 - m.A.y)*ny;
+    if(Math.abs(off) > 1e-9) moveShape(s, -nx*off, -ny*off);
+  }
+  rotEdit.ang = ang; rotEdit.snapped = !!m;
+  D.shapes[i] = s;
+  if(from !== 'deg') $('#rDeg').value = numStr(Math.round(ang * 100) / 100);
   if(from !== 'range') $('#rRange').value = ang;
   updatePivotUI(); draw();
+}
+/* lato della forma che ruota quasi parallelo (entro 4°) e vicino a un lato dritto di un'altra forma:
+   d = gradi da aggiungere perché combacino, e = lato della forma, A-B = lato dell'altra */
+function rotSnap(s){
+  if(isCurved(s)) return null;
+  const P = rotEdit.pivot || shapeCenter(JSON.parse(rotEdit.base)), tol = tolPx() / view.z, MAXD = 4;
+  let best = null;
+  for(const o of D.shapes){
+    if(o.id === s.id || isCurved(o)) continue;
+    for(let j=0;j<segCount(o);j++){
+      const A = o.pts[j], B = o.pts[(j+1) % o.pts.length], L = Math.hypot(B.x - A.x, B.y - A.y); if(L < 1e-9) continue;
+      const ux = (B.x - A.x)/L, uy = (B.y - A.y)/L;
+      for(let e=0;e<segCount(s);e++){
+        const p = s.pts[e], q = s.pts[(e+1) % s.pts.length];
+        if(Math.hypot(q.x - p.x, q.y - p.y) < 1e-9) continue;
+        let d = (Math.atan2(uy, ux) - Math.atan2(q.y - p.y, q.x - p.x)) * 180 / Math.PI;
+        d = ((d % 180) + 270) % 180 - 90;   // lati paralleli anche se girati al contrario
+        if(Math.abs(d) > MAXD || (best && Math.abs(d) >= Math.abs(best.d))) continue;
+        // dove finirebbe il lato dopo la correzione: deve stare sul lato dell'altra forma, anche solo in parte
+        const a = d*Math.PI/180, c = Math.cos(a), sn = Math.sin(a);
+        const r = z => ({x:P.x + (z.x - P.x)*c - (z.y - P.y)*sn, y:P.y + (z.x - P.x)*sn + (z.y - P.y)*c});
+        const p2 = r(p), q2 = r(q);
+        const dn = z => Math.abs((z.x - A.x)*uy - (z.y - A.y)*ux), t = z => (z.x - A.x)*ux + (z.y - A.y)*uy;
+        if(dn(p2) > tol || dn(q2) > tol) continue;
+        const t0 = Math.min(t(p2), t(q2)), t1 = Math.max(t(p2), t(q2));
+        if(t1 <= tol || t0 >= L - tol) continue;
+        best = {d, e, A, B};
+      }
+    }
+  }
+  return best;
 }
 function endRotate(ok, noRefresh){
   if(!rotEdit) return;
@@ -2794,7 +2839,7 @@ $('#rRange').oninput = e => setRot(+e.target.value, 'range');
 $('#rDeg').oninput = e => { const v = parseNum(e.target.value); if(isFinite(v)) setRot(v, 'deg'); };
 $('#rDeg').onkeydown = e => { if(e.key === 'Enter') endRotate(true); if(e.key === 'Escape') endRotate(false); };
 $('#rDeg').onfocus = e => e.target.select();
-document.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => rotEdit && setRot(rotEdit.ang + (+b.dataset.rd)));
+document.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => rotEdit && setRot(rotEdit.ang + (+b.dataset.rd), Math.abs(+b.dataset.rd) >= 15 ? 'big' : 'step'));
 $('#rOk').onclick = () => endRotate(true);
 $('#rCancel').onclick = () => endRotate(false);
 
