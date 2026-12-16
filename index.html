@@ -18,7 +18,7 @@
 if((/iPad/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('ipad-app');</script>
 <style>
 /* --acc e --danger per scritte e linee, --accb e --dangerb per gli sfondi con la scritta bianca */
-:root{color-scheme:light;--acc:#1f6feb;--accb:#1f6feb;--acc-soft:#dde7f8;--bg:#d4d8de;--card:#eaecef;--crema:#fbf1dc;--crema-l:#e6d6b4;--cell:#f6f7f9;--stage:#eceff3;--ink:#243042;--txt:#1b2330;--mut:#6b7686;--line:#d5dae2;--danger:#d93a3a;--dangerb:#d93a3a;--err:#fdecec;--ok:#16a34a;--ok-soft:#e7f7ee;--ok-line:#bfe8cf;--note:#1b2330;--tq:#c7f1ee;--tql:#5ccdc4}
+:root{color-scheme:light;--acc:#1f6feb;--accb:#1f6feb;--acc-soft:#dde7f8;--bg:#d4d8de;--card:#eaecef;--crema:#e8d8c9;--crema-l:#d3bea9;--cell:#f6f7f9;--stage:#eceff3;--ink:#243042;--txt:#1b2330;--mut:#6b7686;--line:#d5dae2;--danger:#d93a3a;--dangerb:#d93a3a;--err:#fdecec;--ok:#16a34a;--ok-soft:#e7f7ee;--ok-line:#bfe8cf;--note:#1b2330;--tq:#c7f1ee;--tql:#5ccdc4}
 /* modalità scura: grigio scuro, non nero. I colori del disegno sono in INK_DARK */
 html.dark{color-scheme:dark;--acc:#7db0ff;--accb:#2f74e8;--acc-soft:#3a4d6b;--bg:#2b2f36;--card:#383d46;--cell:#2d3138;--stage:#31363e;--ink:#dfe5ee;--txt:#eceff4;--mut:#adb6c3;--line:#4c535f;--danger:#ff8a8a;--err:#553439;--ok:#62d58c;--ok-soft:#2f4a3b;--ok-line:#47705a;--note:#545d6b;--tq:#1f5b58;--tql:#3f9a93}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -28,20 +28,23 @@ input,select{-webkit-user-select:text;user-select:text}
 .hidden{display:none!important}
 .screen{background:var(--bg)}
 /* sticky + sfondo pieno: iPadOS/iOS 26 sfuma quello che sta sotto la barra di stato, a meno che in cima non ci sia un elemento fissato di un solo colore */
-.bar{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--line);min-height:56px;flex-shrink:0}
+.bar{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:8px;padding:4px 10px;padding-top:max(4px,env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--line);min-height:48px;flex-shrink:0}
 .icon-btn{width:40px;height:40px;flex-shrink:0;border:0;background:transparent;font-size:30px;line-height:1;border-radius:10px;cursor:pointer;color:var(--txt);display:flex;align-items:center;justify-content:center}
 .icon-btn svg{width:24px;height:24px}
 .icon-btn:active{background:var(--bg)}
+.icon-btn.undo{color:var(--acc)}
+@media(max-width:699px){#home .bar{gap:5px;padding-left:6px;padding-right:8px}#home .bar .icon-btn{width:33px}}
+.icon-btn.undo:disabled{color:var(--mut);opacity:.35}
 .crumbs{flex:1;min-width:0;display:flex;gap:2px;align-items:center;overflow-x:auto;white-space:nowrap;font-weight:700;font-size:17px;scrollbar-width:none}
 .crumbs button{border:0;background:none;font:inherit;color:var(--acc);padding:6px 4px;cursor:pointer}
-.crumbs .seg button{font-size:15px;padding:9px 13px;color:var(--mut)}
+.crumbs .seg button{font-size:15px;padding:7px 13px;color:var(--mut)}
 .crumbs .seg button.on{color:#fff}
 .crumbs .sep{color:var(--mut);font-weight:400}
 .crumbs .cur{color:var(--txt);padding:6px 4px}
-.acct{flex-shrink:0;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 11px;font:inherit;font-size:13px;font-weight:650;color:var(--mut);cursor:pointer;max-width:min(46vw,calc(100vw - 265px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct{flex-shrink:0;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 11px;font:inherit;font-size:13px;font-weight:650;color:var(--mut);cursor:pointer;max-width:min(46vw,calc(100vw - 292px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acct.cloud{color:var(--ok);border-color:var(--ok-line);background:var(--ok-soft)}
 .list{flex:1;overflow-y:auto;padding:16px;padding-bottom:130px}
-.sec-title{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:4px 2px 10px;font-weight:700}
+.sec-title{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:4px 2px 10px;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;position:relative;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:transform .1s}
 .card:active{transform:scale(.98)}
@@ -50,20 +53,23 @@ html:not(.dark) .card{background:var(--crema);border-color:var(--crema-l)}
 .card .more{position:absolute;top:4px;right:4px;width:36px;height:36px;border:0;background:transparent;border-radius:10px;font-size:20px;color:var(--mut);cursor:pointer}
 .card .more:active{background:var(--bg)}
 .card .ico{width:44px;height:36px;color:#f2b632}
-.card .name{font-weight:650;word-break:break-word;padding-right:26px;font-size:15px}
+.card .name{font-weight:650;word-break:break-word;padding-right:26px;font-size:17px}
 .card .name.sal{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;padding-right:0}
-.name.sal small,.title-btn .sal small{display:inline;font-size:12.5px;font-weight:500;color:var(--mut)}
-.card .meta{font-size:12px;color:var(--mut)}
+.name.sal small,.title-btn .sal small{display:inline;font-size:13.5px;font-weight:500;color:var(--mut)}
+.card .meta{font-size:14px;color:var(--mut)}
 .thumb{height:96px;background:var(--stage);border:1px solid var(--line);border-radius:10px;margin-bottom:4px;overflow:hidden}
 .thumb svg{width:100%;height:100%;display:block}
 .empty{text-align:center;color:var(--mut);margin-top:12vh;padding:0 24px;line-height:1.5}
 .empty .big{font-size:52px;margin-bottom:6px}
 .empty b{color:var(--txt)}
-.fab{position:fixed;right:20px;bottom:calc(22px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;border:0;background:var(--accb);color:#fff;font-size:38px;line-height:1;box-shadow:0 6px 18px rgba(31,111,235,.42);cursor:pointer;z-index:5}
+.fab{position:fixed;right:16px;bottom:var(--low);width:64px;height:64px;border-radius:50%;border:0;background:var(--accb);color:#fff;font-size:38px;line-height:1;box-shadow:0 6px 18px rgba(31,111,235,.42);cursor:pointer;z-index:5}
 .fab:active{transform:scale(.95)}
-.home-actions{position:fixed;left:16px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:5}
+/* tasti in basso: il più giù possibile, appena sopra la barretta del telefono */
+:root{--low:max(10px,calc(env(safe-area-inset-bottom) - 12px))}
+.home-actions{position:fixed;left:16px;bottom:var(--low);z-index:5}
+.ver{text-align:center;font-size:11px;color:var(--mut);margin-top:8px}
 /* tasto dell'anno: il <select> sta sopra, trasparente; il tocco apre la tendina (openDrop) */
-.home-year{position:fixed;right:16px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:5;cursor:pointer}
+.home-year{position:fixed;right:16px;bottom:var(--low);z-index:5;cursor:pointer}
 .home-year select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 .home-year span{pointer-events:none}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:12px;padding:11px 16px;font-size:15px;font-weight:650;cursor:pointer;font-family:inherit}
@@ -168,9 +174,9 @@ html:not(.dark) .card{background:var(--crema);border-color:var(--crema-l)}
 .card.tab .ico{color:#16a34a}
 .tb-wrap{flex:1;overflow:auto;padding:10px 10px;padding-bottom:84px}
 /* barre del Sal basse: più spazio per la tabella */
-#sheet .bar{min-height:46px;padding-top:max(3px,env(safe-area-inset-top));padding-bottom:3px}
+#sheet .bar{min-height:42px;padding-top:max(2px,env(safe-area-inset-top));padding-bottom:2px}
 #sheet .title-btn{padding:2px 4px;line-height:1.2}
-#sheet .icon-btn{height:36px}
+#sheet .icon-btn{height:34px}
 /* --tbg e --tln: colore della tabella, da --h (tableColor) */
 .tbx{max-width:760px;margin:0 auto 14px;scroll-margin-top:12px}
 .tbx-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
@@ -184,7 +190,7 @@ html:not(.dark) .card{background:var(--crema);border-color:var(--crema-l)}
 .tbx,.tb-res{--tbg:hsl(var(--h) 70% 90%);--tln:hsl(var(--h) 45% 72%)}
 html.dark .tbx,html.dark .tb-res{--tbg:hsl(var(--h) 20% 28%);--tln:hsl(var(--h) 20% 44%)}
 .tb{position:relative;background:var(--tbg,var(--card));border:1px solid var(--tln,var(--line));border-radius:14px;overflow:hidden}
-.tb-row{display:grid;grid-template-columns:minmax(0,1fr) 50px minmax(min(222px,59vw),1.8fr);gap:3px;align-items:center;padding:4px 4px 4px 3px;border-top:1px solid var(--tln,var(--line))}
+.tb-row{display:grid;grid-template-columns:minmax(0,1fr) 50px minmax(min(230px,61vw),1.9fr);gap:3px;align-items:center;padding:4px 4px 4px 3px;border-top:1px solid var(--tln,var(--line))}
 /* riga trascinata verso destra per eliminarla: sotto compare il rosso con la scritta Elimina */
 .tb-row[data-r]{position:relative;touch-action:pan-y}
 .tb-row.swipe{transition:none;z-index:1}
@@ -193,6 +199,8 @@ html.dark .tbx,html.dark .tb-res{--tbg:hsl(var(--h) 20% 28%);--tln:hsl(var(--h) 
 .swipe-bg{position:absolute;left:0;top:0;bottom:0;width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--dangerb);color:#000;z-index:0;pointer-events:none}
 /* cestino in mezzo al rosso: il coperchio si alza man mano che si trascina (--k da 0 a 1) */
 .swipe-bg svg{flex-shrink:0;width:22px;height:26px;margin-top:6px;overflow:visible}
+.swipe-bg.open{pointer-events:auto;cursor:pointer}
+.swipe-bg.open:active{filter:brightness(.85)}
 .swipe-bg .lid{transform-box:fill-box;transform-origin:100% 100%;transform:translateY(calc(var(--k,0) * -2px)) rotate(calc(var(--k,0) * 30deg))}
 .tb-row select{width:100%;min-width:0;font:inherit;font-size:14px;padding:8px 1px;border:1px solid var(--tln,var(--line));border-radius:8px;background:var(--cell);color:var(--txt);-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center;cursor:pointer}
 .tb .tb-row.head{border-top:0;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:0;padding:8px 4px 8px 3px}
@@ -201,7 +209,7 @@ html.dark .tbx,html.dark .tb-res{--tbg:hsl(var(--h) 20% 28%);--tln:hsl(var(--h) 
 .tb-row .lg b{padding-left:5px;font-size:17px;color:var(--danger)}
 /* QT/UM: griglia fissa uguale in ogni riga (con Formato davanti se nella tabella c'è un pavimento), così le caselle stanno in colonna */
 .tb-row .ms{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:3px;align-items:center;min-width:0}
-.tb.f .tb-row .ms{grid-template-columns:54px minmax(0,1fr) 58px}
+.tb.f .tb-row .ms{grid-template-columns:66px minmax(0,1fr) 58px}
 .tb-row .ms>*{width:100%;min-width:0}
 .tb-row .lh{display:flex;align-items:center;gap:2px;min-width:0}
 .tb-row .lh .num{flex:1 1 0}
@@ -257,10 +265,10 @@ select{pointer-events:none}
 .tb-res .row:first-child b{white-space:normal}
 .tb-res .row.fm{border-top:0;padding:0 0 7px 14px;font-size:14px;color:var(--mut)}
 .tb-res small{display:block;color:var(--mut);font-size:12px}
-.calc-bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:center;z-index:5}
+.calc-bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px;padding-bottom:var(--low);background:var(--card);border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:center;z-index:5}
 .calc-bar{gap:8px}
 .calc-bar .btn{font-size:14px;padding:13px 10px;white-space:nowrap}
-#sheet .calc-bar{padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+#sheet .calc-bar{padding-top:6px;padding-bottom:max(5px,calc(env(safe-area-inset-bottom) - 14px))}
 #sheet .calc-bar .btn{padding:9px 12px}
 .tb-row select.long{font-size:11px;padding:10px 0}
 /* novità della versione */
@@ -270,20 +278,20 @@ select{pointer-events:none}
 
 /* ===== iPad e computer (il telefono resta com'è sopra) ===== */
 @media(min-width:700px){
-  .bar{min-height:64px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));gap:12px}
+  .bar{min-height:54px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));gap:12px}
   .crumbs,.title-btn{font-size:20px}
-  .crumbs .seg button{font-size:17px;padding:10px 20px}
+  .crumbs .seg button{font-size:17px;padding:8px 20px}
   .title-btn small,.title-btn .sal small{font-size:14px}
   .acct{font-size:15px;padding:9px 15px;max-width:320px}
   .unit-sel{font-size:16px;padding:8px 12px}
   .bar .seg button{padding:9px 16px;font-size:16px}
   .list{padding:24px max(24px,calc((100% - 1200px)/2)) 130px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-bottom:28px}
-  .sec-title{font-size:13px}
+  .sec-title{font-size:14.5px}
   .card{padding:16px}
-  .card .name{font-size:17px}
-  .card .meta{font-size:14px}
-  .name.sal small{font-size:14px}
+  .card .name{font-size:19px}
+  .card .meta{font-size:16px}
+  .name.sal small{font-size:15.5px}
   .thumb{height:140px}
   .empty{font-size:18px}
   .home-actions{left:24px}
@@ -295,12 +303,12 @@ select{pointer-events:none}
   .modal-box.wide{max-width:760px}
   /* tabella: caselle e scritte più grandi */
   .tb-wrap{padding:14px 24px 92px}
-  #sheet .bar{min-height:50px}
+  #sheet .bar{min-height:46px}
   .tbx{max-width:980px;margin-bottom:24px}
   .tbx-head{gap:10px;margin-bottom:8px}
   .tbx-name{font-size:18px;padding:11px 12px}
   .tbx-head .unit-sel{flex-basis:30%;padding:11px 8px}
-  .tb-row{grid-template-columns:minmax(0,.9fr) 84px minmax(0,2fr);gap:8px;padding:6px 8px}
+  .tb-row{grid-template-columns:minmax(0,.8fr) 84px minmax(0,2fr);gap:8px;padding:6px 8px}
   .tb .tb-row.head{font-size:13px;padding:10px 8px}
   .tb-row .ms{gap:8px}
   .tb-row select,.tb-row .dr{font-size:16px;padding:10px 4px}
@@ -308,7 +316,7 @@ select{pointer-events:none}
   .tb-row input.num{padding:10px 4px}
   .tb-row input.num::placeholder{font-size:15px}
   .tb-row .ms{grid-template-columns:minmax(0,1fr) 108px}
-  .tb.f .tb-row .ms{grid-template-columns:100px minmax(0,1fr) 108px}
+  .tb.f .tb-row .ms{grid-template-columns:126px minmax(0,1fr) 108px}
   .tb-row .lh{gap:8px}
   .tb-note{font-size:17px;padding:12px 16px}
   .tb-row .ar{font-size:16px;min-height:43px}
@@ -336,8 +344,8 @@ select{pointer-events:none}
   .tool{justify-content:center}
 }
 /* app installata su iPad: la testata sta sotto l'ora e i pulsanti della finestra, fuori dalla sfumatura di iPadOS */
-html.ipad-app .bar{padding-top:max(24px,calc(env(safe-area-inset-top) + 12px))}
-html.ipad-app #sheet .bar{padding-top:max(16px,calc(env(safe-area-inset-top) + 2px))}
+html.ipad-app .bar{padding-top:max(18px,calc(env(safe-area-inset-top) + 6px))}
+html.ipad-app #sheet .bar{padding-top:max(14px,calc(env(safe-area-inset-top) + 1px))}
 html.ipad-app .login{padding-top:max(40px,calc(env(safe-area-inset-top) + 28px))}
 /* col mouse */
 @media(hover:hover) and (pointer:fine){
@@ -356,12 +364,12 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
   <header class="bar">
     <button id="btnUp" class="icon-btn" aria-label="Indietro">‹</button>
     <div class="crumbs" id="crumbs"></div>
+    <button id="btnUndo" class="icon-btn undo" title="Annulla l’ultima azione" aria-label="Annulla l’ultima azione" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
     <button id="btnBackup" class="icon-btn" style="font-size:21px" title="Backup: salva o importa" aria-label="Backup: salva o importa">💾</button>
     <button id="btnTheme" class="icon-btn" style="font-size:21px"></button>
     <button id="acct" class="acct" title="Account e salvataggio">📱 Su questo dispositivo</button>
   </header>
   <main id="list" class="list"></main>
-  <div id="verTag" style="position:fixed;bottom:calc(6px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:11px;color:var(--mut);pointer-events:none"></div>
   <div class="home-actions"><button id="btnNewFolder" class="btn shadow">🏢 Nuovo cliente</button></div>
   <div id="yearWrap" class="home-year btn shadow hidden"><span id="yearLab"></span> ▾<select id="yearSel" aria-label="Anno dei lavori"></select></div>
   <button id="fab" class="fab" aria-label="Nuovo disegno" title="Nuovo disegno">+</button>
@@ -441,6 +449,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
   <header class="bar">
     <button id="tbBack" class="icon-btn" aria-label="Indietro">‹</button>
     <button id="tbTitle" class="title-btn"></button>
+    <button id="tbUndo" class="icon-btn undo" title="Annulla l’ultima azione" aria-label="Annulla l’ultima azione" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
   </header>
   <main class="tb-wrap" id="tbWrap"></main>
   <div class="calc-bar" style="justify-content:space-between"><button class="btn primary" id="tbCalc">🧮 Calcola totali</button><button class="btn" id="tbAdd">＋ Aggiungi appartamento</button></div>
@@ -454,10 +463,14 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '30';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '31';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['31', ['<b>Annulla:</b> in alto c’è la freccia ↶: toccala e torna indietro l’ultima cosa che hai fatto (una riga eliminata, un numero scritto, un cliente creato…). Toccandola di nuovo torni ancora più indietro.',
+    '<b>Eliminare una riga:</b> trascinandola a destra la riga si ferma a un terzo e compare il cestino. Si elimina solo se tocchi il cestino; toccando altrove torna al suo posto.',
+    '<b>Tabella:</b> la casella del formato è più larga, luogo e QT un po’ più strette. Quando una scritta non entra nella casella diventa più piccola, così si legge.',
+    '<b>Cartelle:</b> nuovo colore e scritte più grandi. Su clienti e lavori non c’è più il numero degli appartamenti: resta solo sui Sal. La barra in alto è più bassa e i tasti in basso stanno più giù.']],
   ['30', ['<b>Backup:</b> in alto c’è il tasto 💾. Da lì salvi il backup quando vuoi, importi un altro backup e, sul computer con Chrome o Edge, scegli una cartella dove l’app salva da sola il backup <b>ogni giorno</b> (un file per giorno).',
     'In più l’app tiene da sola, su ogni dispositivo, una copia al giorno degli ultimi 14 giorni: le trovi in 💾 → Copie automatiche, da importare o scaricare.',
     'Importando un backup scegli se <b>aggiungere solo quello che manca</b> o <b>rimettere com’era</b> nel giorno del backup. In tutti e due i casi non si cancella niente.']],
@@ -542,7 +555,49 @@ function loadDB(){
   try{ const d = JSON.parse(lsGet(LS_KEY)); if(d && d.folders && d.drawings) return d; }catch(e){}
   return {folders:[], drawings:[]};
 }
-function persist(){ if(CL.on){ cloudSave(); cloudSchedule(); return; } lsSet(LS_KEY, JSON.stringify(db)); scheduleSync(); }
+function persist(){ undoRecord(); if(CL.on){ cloudSave(); cloudSchedule(); return; } lsSet(LS_KEY, JSON.stringify(db)); scheduleSync(); }
+/* ---- Annulla (tasto ↶ in alto): torna indietro di un'azione ----
+   A ogni salvataggio si confronta ogni cartella, appartamento e disegno (voci f_, t_, d_ come nell'archivio in comune)
+   con com'era prima: l'azione ricorda solo le voci cambiate, così annullando non si tocca il resto.
+   undoGroup unisce in un'azione sola i salvataggi di una stessa casella mentre si scrive, o di un disegno finché è aperto. */
+const UNDO_MAX = 60;
+let undoStack = [], undoBase = null, undoGroup = null, editSess = 0;
+function undoItem(k){
+  const o = cloudGet(k); if(!o) return undefined;
+  if(k[0] === 'f'){ const {tables, ...r} = o; return JSON.stringify(r); }   // gli appartamenti sono voci a parte
+  return JSON.stringify(o);
+}
+function undoSnap(){ const m = new Map(); cloudKeys().forEach(k => m.set(k, undoItem(k))); return m; }
+function undoBtns(){ ['#btnUndo', '#tbUndo'].forEach(s => { const b = $(s); if(b) b.disabled = !undoStack.length; }); }
+function undoReset(){ undoStack = []; undoBase = undoSnap(); undoGroup = null; undoBtns(); }
+/* voci cambiate da un'altra persona: non sono azioni mie da annullare */
+function undoRebase(keys){ if(undoBase) keys.forEach(k => { const v = undoItem(k); if(v === undefined) undoBase.delete(k); else undoBase.set(k, v); }); }
+function undoRecord(){
+  if(!undoBase) return;
+  const now = undoSnap(), ch = [];
+  now.forEach((v, k) => { if(undoBase.get(k) !== v) ch.push([k, undoBase.get(k)]); });
+  undoBase.forEach((v, k) => { if(!now.has(k)) ch.push([k, v]); });
+  undoBase = now;
+  if(!ch.length) return;
+  const g = D ? 'd' + editSess : undoGroup, top = undoStack[undoStack.length - 1];
+  if(g && top && top.g === g) ch.forEach(c => { if(!top.ch.some(x => x[0] === c[0])) top.ch.push(c); });   // resta com'era all'inizio
+  else { undoStack.push({g, ch}); if(undoStack.length > UNDO_MAX) undoStack.shift(); }
+  undoBtns();
+}
+function undoLast(){
+  const a0 = document.activeElement; if(a0 && a0 !== document.body && a0.blur) a0.blur();
+  clearTimeout(tbSaveT); undoGroup = null; persist();   // prima si salva quello che si stava scrivendo
+  const a = undoStack.pop(); undoBtns();
+  if(!a) return;
+  const ord = k => 'ftd'.indexOf(k[0]);   // prima le cartelle, poi quello che contengono
+  a.ch.sort((x, y) => ord(x[0]) - ord(y[0])).forEach(([k, v]) => {
+    try{ if(v === undefined) cloudDrop(k); else cloudPut(k, v, Date.now()); }catch(e){ console.warn('Annulla: voce ignorata', k, e); }
+  });
+  undoBase = undoSnap(); persist();
+  if(curFolder && !db.folders.find(f => f.id === curFolder)) curFolder = null;
+  if(T){ if(openTables().length) renderTable(); else closeTable(); } else renderHome();
+  cloudNote('Annullata l’ultima azione');
+}
 /* modalità chiara o scura, scelta su questo dispositivo */
 function setTheme(){
   const d = !!opts.dark, b = $('#btnTheme'), t = d ? 'Passa alla modalità chiara' : 'Passa alla modalità scura';
@@ -615,14 +670,14 @@ async function initRemote(){
     lsSet(OWNER_KEY, id);
     if(r.empty){
       // primo avvio online: porta su quello che c'è su questo dispositivo (solo se è tuo)
-      if(owner && owner !== id){ db = {folders:[], drawings:[]}; lsSet(LS_KEY, JSON.stringify(db)); if(T) closeTable(true); if(!D){ curFolder = null; renderHome(); } }
+      if(owner && owner !== id){ db = {folders:[], drawings:[]}; lsSet(LS_KEY, JSON.stringify(db)); undoReset(); if(T) closeTable(true); if(!D){ curFolder = null; renderHome(); } }
       setAcct('cloud');
       if(db.folders.length || db.drawings.length) runSync();
       return;
     }
     synced = r.s2; setAcct('cloud');
     if(D || T) return;            // non interrompere un disegno o una tabella già aperti
-    db = r.next; lsSet(LS_KEY, JSON.stringify(db));
+    db = r.next; lsSet(LS_KEY, JSON.stringify(db)); undoReset();
     if(curFolder && !db.folders.find(f => f.id === curFolder)) curFolder = null;
     renderHome();
   }catch(e){ console.warn('Archivio online non disponibile', e); remote = null; setAcct('local'); }
@@ -632,7 +687,7 @@ document.addEventListener('visibilitychange', async () => {
   if(document.visibilityState !== 'visible' || !remote || D || T || syncing || syncTimer && acct.state === 'syncing') return;
   try{
     const r = await pullRemote(); if(D || T || r.empty) return;
-    synced = r.s2; db = r.next; lsSet(LS_KEY, JSON.stringify(db));
+    synced = r.s2; db = r.next; lsSet(LS_KEY, JSON.stringify(db)); undoReset();
     if(curFolder && !db.folders.find(f => f.id === curFolder)) curFolder = null;
     renderHome();
   }catch(e){}
@@ -776,11 +831,11 @@ function cloudDrain(){
     const e = document.activeElement, {t, r} = e && e.dataset.k ? tbAt(e) : {};
     if(t) foc = {t:t.id, r:r && r.id, k:e.dataset.k, a:e.selectionStart, b:e.selectionEnd};
   }
-  const rank = k => k[0] !== 'f' ? 1 : CL.wait[k].gone ? 2 : 0;
-  Object.keys(CL.wait).sort((a,b) => rank(a) - rank(b)).forEach(k => {
+  const rank = k => k[0] !== 'f' ? 1 : CL.wait[k].gone ? 2 : 0, got = Object.keys(CL.wait);
+  got.sort((a,b) => rank(a) - rank(b)).forEach(k => {
     try{ cloudTake(k); }catch(e){ console.warn('Voce ignorata', k, e); delete CL.wait[k]; }
   });
-  cloudSave();
+  cloudSave(); undoRebase(got);
   if(curFolder && !db.folders.find(f => f.id === curFolder)) curFolder = null;
   const after = seen();
   if(before != null && after == null){
@@ -991,7 +1046,7 @@ function cloudStart(name, cached){
   if(CL.on) return;
   const c = cached && cached.db ? cached : {db:{folders:[], drawings:[]}, synced:{}, rev:{}, meta:{}};
   Object.assign(CL, {on:true, ready:false, name, synced:c.synced, rev:c.rev, meta:c.meta, wait:{}, sending:{}});
-  db = c.db; acct.name = name; curFolder = null;
+  db = c.db; acct.name = name; curFolder = null; undoReset();
   hideLogin(); setAcct('syncing'); renderHome(); cloudListen();
 }
 function cloudStop(){
@@ -1000,7 +1055,7 @@ function cloudStop(){
   closeModal(); clearTimeout(tbSaveT); T = null; D = null; drawFor = null;
   ['editor','sheet'].forEach(x => $('#' + x).classList.add('hidden')); $('#home').classList.remove('hidden');
   Object.assign(CL, {on:false, ready:false, unsub:null, user:null, name:'', synced:{}, rev:{}, meta:{}, wait:{}});
-  db = loadDB(); acct.name = ''; curFolder = null; setAcct('local'); renderHome();
+  db = loadDB(); acct.name = ''; curFolder = null; undoReset(); setAcct('local'); renderHome();
 }
 async function cloudLogout(){
   if(cloudPending()) await cloudSync();
@@ -1398,7 +1453,7 @@ function renderHome(){
       const c = countIn(f.id);
       return `<div class="card" data-folder="${f.id}">${folderIcon(f)}<div class="name ${f.sal ? 'sal' : ''}"><span>${esc(f.name)}</span>${salDate(f)}</div>
         <div class="meta">${[level ? '' : plural(c.f,'lavoro','lavori'), level && c.s ? c.s + ' Sal' : '', level && c.f > c.s ? plural(c.f - c.s,'cartella','cartelle') : '',
-          level || c.t ? plural(c.t,'appartamento','appartamenti') : '', c.d ? plural(c.d,'disegno','disegni') : ''].filter(Boolean).join(' · ')}</div>
+          f.sal || level > 1 && c.t ? plural(c.t,'appartamento','appartamenti') : '', c.d ? plural(c.d,'disegno','disegni') : ''].filter(Boolean).join(' · ')}</div>
         <button class="more" data-fmenu="${f.id}" aria-label="Opzioni">⋯</button></div>`;
     }).join('') + `</div>`;
   };
@@ -1412,7 +1467,7 @@ function renderHome(){
         <div class="meta">${CL.on ? plural(d.shapes.length,'forma','forme') : new Date(d.updated).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})}${(d.solids||[]).length ? ' · 3D: ' + plural(d.solids.length,'solido','solidi') : ''}</div>
         <button class="more" data-dmenu="${d.id}" aria-label="Opzioni">⋯</button></div>`).join('') + `</div>`;
   }
-  $('#list').innerHTML = html;
+  $('#list').innerHTML = html + `<div class="ver">Versione ${APP_VERSION}</div>`;   // in fondo all'elenco: in basso ci sono i tasti
   $('#list').querySelectorAll('[data-folder]').forEach(el => el.onclick = () => openFolder(el.dataset.folder));
   $('#list').querySelectorAll('[data-draw]').forEach(el => el.onclick = () => openEditor(el.dataset.draw));
   $('#list').querySelectorAll('[data-fmenu]').forEach(el => el.onclick = e => { e.stopPropagation(); folderMenu(el.dataset.fmenu); });
@@ -1698,7 +1753,8 @@ function drawnArea(){   // area in m² delle forme chiuse, '' se mancano le misu
 }
 function leaveDraw(to){   // torna alla tabella
   drawFor = null; D = null; $('#editor').classList.add('hidden'); $('#home').classList.remove('hidden');
-  persist(); openTable(to.fid);
+  undoGroup = 'd' + editSess; persist(); undoGroup = null;   // la riga della tabella va con il disegno: si annullano insieme
+  openTable(to.fid);
   if(!T){ renderHome(); return; }
   const s = tbEl(to.tid, to.rid); if(s) s.scrollIntoView({block:to.rid ? 'center' : 'start'});
 }
@@ -1741,7 +1797,7 @@ function openTable(fid){
 function closeTable(silent){
   // le righe vuote in fondo non servono
   openTables().forEach(t => { while(t.rows.length > 1 && !rowFilled(t.rows[t.rows.length-1])) t.rows.pop(); });
-  clearTimeout(tbSaveT); persist();
+  clearTimeout(tbSaveT); persist(); undoGroup = null;
   T = null;
   $('#sheet').classList.add('hidden'); $('#home').classList.remove('hidden');
   if(!silent) renderHome();
@@ -1769,7 +1825,7 @@ function tableHTML(t){
   const opt = (v, cur, txt, k) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''} ${k && tbGone(k, v) ? 'hidden' : ''} ${v ? '' : 'data-lab="—"'}>${esc(txt || v)}</option>`;
   // le misure si vedono col punto delle migliaia; scrivendo si torna al numero com'è salvato (focusin qui sotto)
   const num = (f, r, lab, ph) => `<input data-k="${f}" class="num" value="${esc(groupDigits(r[f]||''))}" inputmode="decimal" placeholder="${ph || '0'}" autocomplete="off" aria-label="${lab}">`;
-  const kindSel = k => `<select data-k="tipo" class="${kindInfo(k).ab.length > 6 ? 'long' : ''}" aria-label="Tipo">${tbChoices('tipo', k).map(x => opt(x, k, kindInfo(x).ab, 'tipo')).join('')}${opt('+', '', 'Altro…')}</select>`;
+  const kindSel = k => `<select data-k="tipo" aria-label="Tipo">${tbChoices('tipo', k).map(x => opt(x, k, kindInfo(x).ab, 'tipo')).join('')}${opt('+', '', 'Altro…')}</select>`;
   const unitSel = u => `<select class="um" data-k="um" aria-label="Unità di misura">${tbChoices('um', u).map(x => opt(x, u, x, 'um')).join('')}${opt('+', '', 'Altro…')}</select>`;
   const fmtSel = r => `<select class="fmt" data-k="f" aria-label="Formato in cm">${opt('', r.f || '', 'Form.')}${formatGroups().map(g => { const o = g[1].map(v => opt(v, r.f, v, 'f')).join(''); return g[1].every(v => tbGone('f', v)) ? o : `<optgroup label="${g[0]}">${o}</optgroup>`; }).join('')}${opt('+', '', 'Altro…')}</select>`;
   const hasF = t.rows.some(r => hasFmt(rowKind(r, t)));
@@ -1804,7 +1860,7 @@ function renderTable(){
   readOwn();
   w.innerHTML = ts.map(tableHTML).join('');
   w.scrollTop = top;
-  tableTitle(); ts.forEach(updateTableCalc);
+  tableTitle(); ts.forEach(updateTableCalc); fitAll();
 }
 function updateTableCalc(t){
   const s = tbEl(t.id); if(!s) return;
@@ -1813,9 +1869,25 @@ function updateTableCalc(t){
     el.querySelectorAll('.num').forEach(inp => { const v = evalNum(r[inp.dataset.k]); inp.classList.toggle('bad', v != null && (isNaN(v) || v < 0)); });
     // nel rivestimento si vede solo il numero (m² resta nel PDF e nei totali)
     const bare = !r.d && rowKind(r, t) === 'riv';
-    if(ar){ ar.textContent = q ? (r.minus ? '−' : '') + (bare ? nf(q.v, 2, 2) : fmtQty(q.v, q.u)) : bare ? '' : 'm²'; ar.classList.toggle('long', ar.textContent.length > 8); }
+    if(ar){ ar.textContent = q ? (r.minus ? '−' : '') + (bare ? nf(q.v, 2, 2) : fmtQty(q.v, q.u)) : bare ? '' : 'm²'; fitText(ar); }
   });
 }
+/* scritta che non entra nella sua casella: si rimpicciolisce finché si legge tutta (si misura col font della casella) */
+const fitCtx = document.createElement('canvas').getContext('2d');
+function fitText(el){
+  if(!el) return;
+  el.style.fontSize = '';
+  const txt = el.tagName === 'SELECT' ? (el.selectedOptions[0] || {}).text : el.tagName === 'INPUT' ? el.value : el.textContent;
+  if(!txt || !el.clientWidth) return;
+  const cs = getComputedStyle(el), room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 3, size = parseFloat(cs.fontSize);
+  fitCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+  const w = fitCtx.measureText(txt).width;
+  if(room > 0 && w > room) el.style.fontSize = Math.max(7, Math.floor(size * room / w * 10) / 10) + 'px';
+}
+const FIT = '.tb-row input, .tb-row select, .tb-row .ar, .tbx-name, .tbx-head select';
+const fitAll = () => $('#tbWrap').querySelectorAll(FIT).forEach(fitText);
+['input', 'focusin', 'focusout', 'change'].forEach(ev => $('#tbWrap').addEventListener(ev, e => { if(e.target.matches(FIT)) setTimeout(() => fitText(e.target)); }));
+window.addEventListener('resize', () => { if(T) fitAll(); });
 function addRow(t, minus){
   const r = emptyRow(t); r.minus = minus; t.rows.push(r); tbSave(t); renderTable();
   tbEl(t.id, r.id, 'n').focus();
@@ -1826,9 +1898,14 @@ $('#tbWrap').addEventListener('focusin', e => {
   const {r} = tbAt(el), raw = r ? String(r[el.dataset.k] || '') : el.value;
   if(el.value !== raw){ el.value = raw; try{ el.setSelectionRange(raw.length, raw.length); }catch(x){} }
 });
-$('#tbWrap').addEventListener('focusout', e => { const el = e.target; if(el.classList.contains('num')) el.value = groupDigits(el.value); });
+$('#tbWrap').addEventListener('focusout', e => {
+  const el = e.target; if(el.classList.contains('num')) el.value = groupDigits(el.value);
+  if(undoGroup){ clearTimeout(tbSaveT); persist(); undoGroup = null; }   // uscendo dalla casella finisce l'azione per Annulla
+});
 $('#tbWrap').addEventListener('input', e => {
   const el = e.target, {s, t, r} = tbAt(el); if(!t || el.tagName !== 'INPUT') return;
+  const g = 'in:' + (r ? r.id : t.id) + ':' + el.dataset.k;
+  if(undoGroup !== g){ clearTimeout(tbSaveT); persist(); undoGroup = g; }   // quello scritto prima altrove è un'altra azione
   if(el.dataset.k === 'name'){ t.name = el.value.trim() || (t.num ? 'Appartamento ' + t.num : 'Appartamento'); s.style.cssText = tableColor(t); }
   else if(r) r[el.dataset.k] = el.value; else return;
   tbSave(t); updateTableCalc(t);
@@ -1837,6 +1914,7 @@ $('#tbWrap').addEventListener('change', async e => {
   const el = e.target, k = el.dataset.k; let {t, r} = tbAt(el); if(!t) return;
   if(k === 'name'){ el.value = t.name; return; }
   if(el.tagName !== 'SELECT') return;
+  if(undoGroup){ clearTimeout(tbSaveT); persist(); undoGroup = null; }
   let v = el.value;
   if(v === '+'){
     const K = r && kindInfo(rowKind(r, t));
@@ -1873,17 +1951,36 @@ $('#tbWrap').addEventListener('click', e => {
   else if('open' in d && r) drawRow(t, r);
   else if('tmenu' in d) tableMenu(t.id);
 });
-/* riga trascinata col dito da sinistra a destra: oltre metà larghezza (o con un colpo veloce) si elimina, altrimenti torna al suo posto */
+/* riga trascinata col dito da sinistra a destra: si sposta al massimo di un terzo della larghezza. Lasciandola oltre metà
+   di quel tratto (o con un colpo veloce) resta aperta col cestino sul rosso: si elimina solo toccando il cestino.
+   Altrimenti, o toccando altrove, torna al suo posto. */
 const TRASH_SVG = `<svg viewBox="0 0 26 30" aria-hidden="true">
   <g class="lid" fill="currentColor"><rect x="9" y="1" width="8" height="4" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="1" y="5" width="24" height="3.5" rx="1.5"/></g>
   <path d="M3.5 11h19l-1.6 16.4a2 2 0 01-2 1.6H7.1a2 2 0 01-2-1.6z" fill="currentColor"/>
   <path d="M9.5 14.5v11M13 14.5v11M16.5 14.5v11" stroke="#d93a3a" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 (() => {
-  let sw = null, noClick = false;
-  const reset = () => { if(!sw) return; const {row, bg} = sw; sw = null;
-    row.classList.remove('swipe'); row.classList.add('back'); row.style.transform = ''; bg.style.transition = 'width .2s'; bg.style.width = '0'; bg.style.padding = '0';
+  let sw = null, open = null, noClick = false, skip = false;
+  const most = row => row.offsetWidth / 3;   // la riga si sposta al massimo di un terzo
+  const close = o => { if(!o) return; const {row, bg} = o;
+    row.classList.remove('swipe'); row.classList.add('back'); row.style.transform = ''; bg.classList.remove('open'); bg.style.transition = 'width .2s'; bg.style.width = '0';
     setTimeout(() => { row.classList.remove('back'); bg.remove(); }, 220); };
+  const shut = () => { const o = open; open = null; close(o); };
+  const eat = () => { noClick = true; setTimeout(() => noClick = false, 500); };
+  // con una riga aperta, toccando altrove si richiude; toccando la riga stessa si richiude soltanto
+  document.addEventListener('pointerdown', e => {
+    if(!open || e.target.closest('.swipe-bg')) return;
+    const same = e.target.closest('.tb-row[data-r]') === open.row;
+    shut();
+    if(same){ skip = true; eat(); }
+  }, true);
+  const trash = bg => {   // toccando il cestino la riga si elimina
+    if(!open || open.bg !== bg) return;
+    const {row} = open, {t, r} = tbAt(row); open = null;
+    row.classList.add('gone'); row.style.transform = `translateX(${row.offsetWidth}px)`; bg.style.transition = 'width .2s'; bg.style.width = row.offsetWidth + 'px';
+    setTimeout(() => { bg.remove(); if(t && r) delRow(t, r); else renderTable(); }, 200);
+  };
   $('#tbWrap').addEventListener('pointerdown', e => {
+    if(skip){ skip = false; return; }
     if(e.button || sw) return;
     const row = e.target.closest('.tb-row[data-r]'); if(!row) return;
     sw = {row, x:e.clientX, y:e.clientY, t:e.timeStamp, dx:0, on:false, id:e.pointerId, bg:null};
@@ -1897,24 +1994,28 @@ const TRASH_SVG = `<svg viewBox="0 0 26 30" aria-hidden="true">
       sw.on = true; noClick = true;
       if(document.activeElement && sw.row.contains(document.activeElement)) document.activeElement.blur();
       try{ sw.row.setPointerCapture(e.pointerId); }catch(x){}
-      const bg = sw.bg = document.createElement('div'); bg.className = 'swipe-bg'; bg.setAttribute('aria-label', 'Elimina'); bg.innerHTML = TRASH_SVG;
+      const bg = sw.bg = document.createElement('div'); bg.className = 'swipe-bg'; bg.setAttribute('role', 'button'); bg.setAttribute('aria-label', 'Elimina riga'); bg.innerHTML = TRASH_SVG;
+      bg.onclick = () => trash(bg);
       bg.style.top = sw.row.offsetTop + 'px'; bg.style.height = sw.row.offsetHeight + 'px'; bg.style.bottom = 'auto';
       sw.row.parentNode.insertBefore(bg, sw.row); sw.row.classList.add('swipe');
     }
-    sw.dx = Math.max(0, dx); sw.row.style.transform = `translateX(${sw.dx}px)`; sw.bg.style.width = sw.dx + 'px';   // il rosso solo a sinistra della riga, col cestino nel mezzo
-    sw.bg.style.setProperty('--k', Math.min(1, sw.dx / (sw.row.offsetWidth * .45)).toFixed(3));   // coperchio aperto del tutto quando, lasciando, si elimina
+    const m = most(sw.row);
+    sw.dx = Math.min(m, Math.max(0, dx)); sw.row.style.transform = `translateX(${sw.dx}px)`; sw.bg.style.width = sw.dx + 'px';   // il rosso solo a sinistra della riga, col cestino nel mezzo
+    sw.bg.style.setProperty('--k', (sw.dx / m).toFixed(3));   // coperchio aperto del tutto a un terzo
     e.preventDefault();
   });
   const end = e => {
     if(!sw || e.pointerId !== sw.id) return;
     if(!sw.on){ sw = null; return; }
-    const w = sw.row.offsetWidth, fast = sw.dx > w * .3 && sw.dx / Math.max(1, e.timeStamp - sw.t) > .8;
-    if(e.type === 'pointerup' && (sw.dx > w * .45 || fast)){
-      const {row, bg} = sw; sw = null;
-      const {t, r} = tbAt(row);
-      row.classList.remove('swipe'); row.classList.add('gone'); row.style.transform = `translateX(${w}px)`; bg.style.transition = 'width .2s'; bg.style.width = w + 'px';
-      setTimeout(() => { bg.remove(); if(t && r) delRow(t, r); else renderTable(); }, 200);
-    } else reset();
+    const m = most(sw.row), fast = sw.dx > m * .3 && sw.dx / Math.max(1, e.timeStamp - sw.t) > .5;
+    const o = {row:sw.row, bg:sw.bg}, dx = sw.dx; sw = null;
+    if(e.type === 'pointerup' && o.row.isConnected && (dx > m * .5 || fast)){
+      // resta aperta col cestino: si elimina solo toccandolo
+      o.row.classList.remove('swipe'); o.row.classList.add('back'); o.row.style.transform = `translateX(${m}px)`;
+      o.bg.style.transition = 'width .2s'; o.bg.style.width = m + 'px'; o.bg.style.setProperty('--k', 1); o.bg.classList.add('open');
+      setTimeout(() => { o.row.classList.remove('back'); o.bg.style.transition = ''; }, 220);
+      open = o;
+    } else close(o);
     setTimeout(() => noClick = false, 50);
   };
   $('#tbWrap').addEventListener('pointerup', end);
@@ -1939,7 +2040,7 @@ function editNote(t){
 }
 async function delRow(t, r){
   if(r.d){
-    if(!await askConfirm('Eliminare “' + (r.n || 'Disegno') + '”?', 'Si elimina anche il disegno.')) return;
+    if(!await askConfirm('Eliminare “' + (r.n || 'Disegno') + '”?', 'Si elimina anche il disegno.')) return renderTable();   // la riga torna a vedersi
     t = openTables().find(x => x.id === t.id); if(!t) return;
   }
   dropDrawings([r]); t.rows = t.rows.filter(x => x.id !== r.id); tbSave(t); renderTable();
@@ -2398,6 +2499,7 @@ let showArea = false;
 let dpr = 1, lastPT = 'mouse', lastSize = null;
 
 function openEditor(id){
+  editSess++;   // per Annulla: tutto quello che si fa nel disegno è un'azione sola
   D = db.drawings.find(d => d.id === id);
   if(!D.solids) D.solids = [];
   D.shapes.forEach(s => { if(!s.measures) s.measures = {}; if(s.geo) regen(s); });
@@ -4421,10 +4523,11 @@ function showUpdate(v){
 }
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') checkUpdate(); });
 
+undoReset();
+$('#btnUndo').onclick = $('#tbUndo').onclick = undoLast;
 renderHome();
 newsAtStart();
 checkUpdate();
-$("#verTag").textContent = "Versione " + APP_VERSION;
 if(FIREBASE_CONFIG && !window.claude) initCloud(); else initRemote();
 </script>
 </body>
