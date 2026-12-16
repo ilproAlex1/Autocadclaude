@@ -471,10 +471,12 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '33';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '34';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['34', ['<b>Spazio online:</b> toccando il pulsante col tuo nome vedi quanto spazio usa l’archivio online (su 1 GB gratuito di Firebase).',
+    'Quando arriva all’80% compare in alto un avviso giallo, una volta al giorno. Se Firebase blocca le modifiche perché il limite è finito, l’app te lo dice: intanto quello che fai resta sul dispositivo.']],
   ['33', ['<b>Avviso del backup:</b> se il backup si ferma, in alto compare un avviso giallo. Succede se da 3 giorni le modifiche non arrivano online, se da 3 giorni non si salva il file nella cartella del computer o, senza account, se da 7 giorni non salvi un backup. Con <b>Salva</b> lo fai subito; la ✕ lo nasconde fino a domani.',
     '<b>Dati protetti:</b> l’app chiede al browser di non cancellare da solo i suoi dati. In 💾 vedi se è attivo (🔒).']],
   ['32', ['<b>Senza internet:</b> l’app si apre e funziona anche senza rete (dopo averla aperta almeno una volta con internet). Quello che fai si salva sul dispositivo e si invia da solo quando torna la rete.',
@@ -966,8 +968,26 @@ async function cloudSync(){
   if(big){ setAcct('error'); cloudNote(`“${big}” è troppo grande per l'archivio in comune: resta solo su questo dispositivo.`); return; }
   if(clash || CL.again || cloudPending()) cloudSchedule(clash ? 1500 : 700); else setAcct('cloud');
 }
+/* ---- spazio dell'archivio online ----
+   Google non dice all'app quanto spazio è occupato, ma l'app ha tutto quello che c'è online (CL.synced = il testo
+   di ogni voce com'è salvata): lo somma, più circa 1 KB a voce per nome, campi e indici di Firestore.
+   FB_SPACE = spazio gratuito di Firestore (piano Spark): se il progetto passa a Blaze, alzarlo. */
+const FB_SPACE = 1024 ** 3, FB_WARN = .8;
+function cloudSpace(){ let n = 0; if(CL.on) for(const k in CL.synced) n += CL.synced[k].length + 1024; return n; }
+const spacePct = n => Math.min(100, Math.round(n / FB_SPACE * 1000) / 10).toLocaleString('it-IT');
+const fmtSpace = n => n >= 1024 ** 3 ? nf(n / 1024 ** 3, 2, 0) + ' GB' : n >= 1024 ** 2 ? nf(n / 1024 ** 2, 1, 0) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+function spaceMsg(n){
+  if(n < FB_SPACE * FB_WARN) return '';
+  return `L’archivio online è quasi pieno: circa ${fmtSpace(n)} su ${fmtSpace(FB_SPACE)} (${spacePct(n)}%). Quando è pieno le modifiche restano solo sui dispositivi: elimina i Sal vecchi che non servono (dopo averne salvato un backup) o passa al piano a pagamento di Firebase.`;
+}
 async function cloudFail(e){
   setAcct('error');
+  if(e && e.code === 'resource-exhausted'){
+    // finito lo spazio o le scritture gratuite di oggi: si riprova più tardi, intanto i dati restano qui
+    if(!cloudFail.told){ cloudFail.told = true; spaceBar('L’archivio online ha raggiunto il limite gratuito di Firebase (spazio o modifiche di oggi). Quello che fai resta su questo dispositivo e si invia quando c’è di nuovo posto.'); }
+    clearTimeout(CL.timer); CL.timer = setTimeout(cloudSync, 15 * 60000);
+    return;
+  }
   if(e && e.code === 'permission-denied'){
     // forse non sono più nel gruppo
     try{
@@ -1134,7 +1154,8 @@ function cloudMenu(){
     ...(l.folders.length || l.drawings.length ? [{label:'📱 Metti in comune i disegni di questo dispositivo', fn:cloudBring}] : []),
     {label:'💾 Backup', fn: backupMenu},
     {label:'Esci dall’account', danger:true, fn: cloudLogout},
-  ], 'Sei nell’<b>archivio in comune</b>: tutte le persone del gruppo vedono e possono modificare le stesse cartelle, tabelle e disegni.');
+  ], 'Sei nell’<b>archivio in comune</b>: tutte le persone del gruppo vedono e possono modificare le stesse cartelle, tabelle e disegni.'
+    + `<br><br>☁️ Spazio online usato: circa <b>${fmtSpace(cloudSpace())}</b> su ${fmtSpace(FB_SPACE)} (${spacePct(cloudSpace())}%).`);
 }
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2232,13 +2253,18 @@ const ONLINE_OK_KEY = 'misure_forme_online_ok';
 function bkWarn(dir){
   if(!bkReady() || $('#updBar') || bk.warnOff === bkToday()) return;
   const ago = t => Math.floor((Date.now() - (t || 0)) / 864e5), okAt = +lsGet(ONLINE_OK_KEY) || 0;
-  let msg = '', fn = null;
-  if(CL.on && okAt && ago(okAt) >= 3 && cloudPending()) msg = `Da ${ago(okAt)} giorni le modifiche non arrivano nell’archivio online: collegati a internet con l’app aperta.`;
+  let msg = spaceMsg(cloudSpace()), fn = null;   // prima di tutto: archivio online quasi pieno
+  if(msg){ /* basta questo */ }
+  else if(CL.on && okAt && ago(okAt) >= 3 && cloudPending()) msg = `Da ${ago(okAt)} giorni le modifiche non arrivano nell’archivio online: collegati a internet con l’app aperta.`;
   else if(dir && ago(bk.lastFileAt) >= 3){ msg = bk.lastFileAt ? `Il backup nella cartella non si salva da ${ago(bk.lastFileAt)} giorni.` : 'Il backup nella cartella non si è ancora salvato.'; fn = bkSaveToDir; }
   else if(!CL.on && !dir && ago(bk.exportAt || bk.since) >= 7){ msg = (bk.exportAt ? `L’ultimo backup salvato è di ${ago(bk.exportAt)} giorni fa.` : 'Non hai ancora salvato un backup.') + ' Senza account i dati sono solo qui.'; fn = exportBackup; }
   const old = $('#bkBar');
   if(!msg){ if(old && old.dataset.warn) old.remove(); return; }
-  if(old) old.remove();   // l'avviso conta più delle altre barre del backup
+  spaceBar(msg, fn);
+}
+/* barra gialla in alto con un avviso (spazio online, backup fermo); ✕ = non mostrarla più fino a domani */
+function spaceBar(msg, fn){
+  const old = $('#bkBar'); if(old) old.remove();   // l'avviso conta più delle altre barre del backup
   const b = document.createElement('div'); b.id = 'bkBar'; b.className = 'upd warn'; b.dataset.warn = '1';
   b.innerHTML = `<span>⚠️ ${esc(msg)}</span><span style="display:flex;gap:6px">${fn ? '<button class="btn sm" data-k="ok">Salva</button>' : ''}<button class="btn sm" data-k="no" aria-label="Nascondi fino a domani">✕</button></span>`;
   if(fn) b.querySelector('[data-k=ok]').onclick = async () => { b.remove(); await fn(); };
