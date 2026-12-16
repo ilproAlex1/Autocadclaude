@@ -18,7 +18,7 @@
 if((/iPad/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('ipad-app');</script>
 <style>
 /* --acc e --danger per scritte e linee, --accb e --dangerb per gli sfondi con la scritta bianca */
-:root{color-scheme:light;--acc:#1f6feb;--accb:#1f6feb;--acc-soft:#dde7f8;--bg:#e3e6eb;--card:#f0f2f4;--cell:#f6f7f9;--stage:#eceff3;--ink:#243042;--txt:#1b2330;--mut:#6b7686;--line:#d5dae2;--danger:#d93a3a;--dangerb:#d93a3a;--err:#fdecec;--ok:#16a34a;--ok-soft:#e7f7ee;--ok-line:#bfe8cf;--note:#1b2330;--tq:#c7f1ee;--tql:#5ccdc4}
+:root{color-scheme:light;--acc:#1f6feb;--accb:#1f6feb;--acc-soft:#dde7f8;--bg:#d4d8de;--card:#eaecef;--crema:#fbf1dc;--crema-l:#e6d6b4;--cell:#f6f7f9;--stage:#eceff3;--ink:#243042;--txt:#1b2330;--mut:#6b7686;--line:#d5dae2;--danger:#d93a3a;--dangerb:#d93a3a;--err:#fdecec;--ok:#16a34a;--ok-soft:#e7f7ee;--ok-line:#bfe8cf;--note:#1b2330;--tq:#c7f1ee;--tql:#5ccdc4}
 /* modalità scura: grigio scuro, non nero. I colori del disegno sono in INK_DARK */
 html.dark{color-scheme:dark;--acc:#7db0ff;--accb:#2f74e8;--acc-soft:#3a4d6b;--bg:#2b2f36;--card:#383d46;--cell:#2d3138;--stage:#31363e;--ink:#dfe5ee;--txt:#eceff4;--mut:#adb6c3;--line:#4c535f;--danger:#ff8a8a;--err:#553439;--ok:#62d58c;--ok-soft:#2f4a3b;--ok-line:#47705a;--note:#545d6b;--tq:#1f5b58;--tql:#3f9a93}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -45,6 +45,8 @@ input,select{-webkit-user-select:text;user-select:text}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;position:relative;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:transform .1s}
 .card:active{transform:scale(.98)}
+/* di giorno le cartelle sono color crema, così risaltano sul grigio */
+html:not(.dark) .card{background:var(--crema);border-color:var(--crema-l)}
 .card .more{position:absolute;top:4px;right:4px;width:36px;height:36px;border:0;background:transparent;border-radius:10px;font-size:20px;color:var(--mut);cursor:pointer}
 .card .more:active{background:var(--bg)}
 .card .ico{width:44px;height:36px;color:#f2b632}
@@ -181,18 +183,27 @@ input,select{-webkit-user-select:text;user-select:text}
 .tbx-head .tb-x{font-size:20px;width:30px;height:36px;flex-shrink:0}
 .tbx,.tb-res{--tbg:hsl(var(--h) 70% 90%);--tln:hsl(var(--h) 45% 72%)}
 html.dark .tbx,html.dark .tb-res{--tbg:hsl(var(--h) 20% 28%);--tln:hsl(var(--h) 20% 44%)}
-.tb{background:var(--tbg,var(--card));border:1px solid var(--tln,var(--line));border-radius:14px;overflow:hidden}
-.tb-row{display:grid;grid-template-columns:minmax(0,1fr) 50px minmax(min(186px,52vw),1.8fr) 22px;gap:3px;align-items:center;padding:4px 4px 4px 3px;border-top:1px solid var(--tln,var(--line))}
+.tb{position:relative;background:var(--tbg,var(--card));border:1px solid var(--tln,var(--line));border-radius:14px;overflow:hidden}
+.tb-row{display:grid;grid-template-columns:minmax(0,1fr) 50px minmax(min(222px,59vw),1.8fr);gap:3px;align-items:center;padding:4px 4px 4px 3px;border-top:1px solid var(--tln,var(--line))}
+/* riga trascinata verso destra per eliminarla: sotto compare il rosso con la scritta Elimina */
+.tb-row[data-r]{position:relative;touch-action:pan-y}
+.tb-row.swipe{transition:none;z-index:1}
+.tb-row.back{transition:transform .2s}
+.tb-row.gone{transition:transform .2s,opacity .2s;opacity:0}
+.swipe-bg{position:absolute;left:0;top:0;bottom:0;width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--dangerb);color:#000;z-index:0;pointer-events:none}
+/* cestino in mezzo al rosso: il coperchio si alza man mano che si trascina (--k da 0 a 1) */
+.swipe-bg svg{flex-shrink:0;width:22px;height:26px;margin-top:6px;overflow:visible}
+.swipe-bg .lid{transform-box:fill-box;transform-origin:100% 100%;transform:translateY(calc(var(--k,0) * -2px)) rotate(calc(var(--k,0) * 30deg))}
 .tb-row select{width:100%;min-width:0;font:inherit;font-size:14px;padding:8px 1px;border:1px solid var(--tln,var(--line));border-radius:8px;background:var(--cell);color:var(--txt);-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center;cursor:pointer}
 .tb .tb-row.head{border-top:0;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:0;padding:8px 4px 8px 3px}
 .tb-row.head span{text-align:center}
 .tb-row .lg{display:flex;align-items:center;min-width:0}
 .tb-row .lg b{padding-left:5px;font-size:17px;color:var(--danger)}
 /* QT/UM: griglia fissa uguale in ogni riga (con Formato davanti se nella tabella c'è un pavimento), così le caselle stanno in colonna */
-.tb-row .ms{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:3px;align-items:center;min-width:0}
-.tb.f .tb-row .ms{grid-template-columns:60px minmax(0,1fr) 64px}
+.tb-row .ms{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:3px;align-items:center;min-width:0}
+.tb.f .tb-row .ms{grid-template-columns:54px minmax(0,1fr) 58px}
 .tb-row .ms>*{width:100%;min-width:0}
-.tb-row .lh{display:flex;align-items:center;gap:3px;min-width:0}
+.tb-row .lh{display:flex;align-items:center;gap:2px;min-width:0}
 .tb-row .lh .num{flex:1 1 0}
 /* telefono: misure e disegno usano anche lo spazio del Formato, che in quelle righe è vuoto */
 @media(max-width:699px){.tb-row .ms>.sp{display:none}.tb.f .tb-row .ms>.sp~.lh,.tb.f .tb-row .ms>.sp~.dr{grid-column:span 2}}
@@ -222,7 +233,6 @@ select{pointer-events:none}
 .tb-row .tot{background:var(--tq);border-color:var(--tql);font-weight:700}
 .tb-row.minus .ar,.tb-row.minus input{color:var(--danger)}
 .tb-x{border:0;background:none;color:var(--mut);font-size:16px;cursor:pointer;width:30px;height:30px;border-radius:8px;padding:0}
-.tb-row .tb-x{width:22px}
 .tb-x:active{background:var(--bg)}
 .tb-plus{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;border-top:1px solid var(--tln,var(--line))}
 .tb-plus button{border:0;border-left:1px solid var(--tln,var(--line));background:none;font:inherit;font-size:24px;font-weight:700;line-height:1;height:44px;padding:0;color:var(--acc);cursor:pointer}
@@ -290,20 +300,19 @@ select{pointer-events:none}
   .tbx-head{gap:10px;margin-bottom:8px}
   .tbx-name{font-size:18px;padding:11px 12px}
   .tbx-head .unit-sel{flex-basis:30%;padding:11px 8px}
-  .tb-row{grid-template-columns:minmax(0,1fr) 84px minmax(0,1.5fr) 34px;gap:8px;padding:6px 8px}
+  .tb-row{grid-template-columns:minmax(0,.9fr) 84px minmax(0,2fr);gap:8px;padding:6px 8px}
   .tb .tb-row.head{font-size:13px;padding:10px 8px}
   .tb-row .ms{gap:8px}
   .tb-row select,.tb-row .dr{font-size:16px;padding:10px 4px}
   .tb-row input,.tb-row .lg input{font-size:17px;padding:10px 8px}
   .tb-row input.num{padding:10px 4px}
   .tb-row input.num::placeholder{font-size:15px}
-  .tb-row .ms{grid-template-columns:minmax(0,1fr) 112px}
-  .tb.f .tb-row .ms{grid-template-columns:112px minmax(0,1fr) 112px}
+  .tb-row .ms{grid-template-columns:minmax(0,1fr) 108px}
+  .tb.f .tb-row .ms{grid-template-columns:100px minmax(0,1fr) 108px}
   .tb-row .lh{gap:8px}
   .tb-note{font-size:17px;padding:12px 16px}
   .tb-row .ar{font-size:16px;min-height:43px}
   .tb-row .ar.long,.tb-row select.long{font-size:13px}
-  .tb-row .tb-x{width:34px;height:36px;font-size:18px}
   .tb-plus [data-draw],.tb-plus [data-note]{font-size:17px}
   .tb-res .row{font-size:17px}
   .tb-res .row.fm{font-size:15.5px}
@@ -335,7 +344,7 @@ html.ipad-app .login{padding-top:max(40px,calc(env(safe-area-inset-top) + 28px))
   .btn:hover,.acct:hover,.seg button:not(.on):hover,.pick:hover,.unit-sel:hover{filter:brightness(.96)}
   html.dark :is(.btn,.acct,.seg button:not(.on),.pick,.unit-sel):hover{filter:brightness(1.12)}
   .icon-btn:hover,.card .more:hover,.tool:not(.on):hover,.drop button:not(.on):not(.del):hover{background:var(--bg)}
-  .card:hover{border-color:var(--acc)}
+  html .card:hover{border-color:var(--acc)}
 }
 button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 </style>
@@ -444,10 +453,13 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '28';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '29';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['29', ['<b>Eliminare una riga:</b> trascina la riga col dito da sinistra verso destra: alla sua sinistra compare il rosso con un cestino: il coperchio si alza mentre trascini e, quando è aperto del tutto, lasciando la riga si elimina. La ✕ non c’è più, così la tabella ha più spazio.',
+    '<b>Rivestimento:</b> ha anche il formato, tutto nella stessa riga. Nella tabella l’area è solo il numero, senza m²; nel PDF resta con m². Nel PDF il formato del rivestimento sta nella colonna Formato, come per i pavimenti, e nei totali è diviso per formato.',
+    '<b>Colori:</b> di giorno lo sfondo è un po’ più scuro e le cartelle sono color crema. Il sole e la luna sono solo nella schermata iniziale.']],
   ['28', ['<b>Icone nuove:</b> i clienti hanno un palazzo con le finestre blu, i lavori un casco da cantiere e i Sal una cartellina con le voci spuntate e la barra dell’avanzamento.']],
   ['27', ['<b>Anteprima del PDF:</b> in alto a destra c’è il tasto <b>Chiudi</b>, sempre visibile.',
     '<b>Punto delle migliaia:</b> nel Sal i numeri da 1.000 in su hanno il punto (1.250,50), sia quelli che scrivi sia i risultati dei calcoli. Mentre scrivi in una casella il punto sparisce e torna quando ne esci.']],
@@ -1351,6 +1363,7 @@ function renderHome(){
     });
   }
   $('#crumbs').innerHTML = cr;
+  $('#btnTheme').classList.toggle('hidden', !!path.length);   // sole e luna solo nella schermata iniziale
   $('#crumbs').scrollLeft = 9999;
   $('#crumbs').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { curFolder = b.dataset.go || null; renderHome(); });
   $('#crumbs').querySelectorAll('[data-ditta]').forEach(b => b.onclick = () => { setDitta(b.dataset.ditta); renderHome(); $('#list').scrollTop = 0; });
@@ -1587,6 +1600,7 @@ function tableToMeters(t){
   t.unit = 'm'; tbSave(t);
 }
 /* somme di una o più tabelle, divise per tipologia */
+const hasFmt = k => k === 'pav' || k === 'riv';   // tipologie con la tendina del formato
 function tableCalc(ts){
   const c = {n:0, miss:0, sums:[]};
   ts.forEach(t => t.rows.forEach(r => {
@@ -1596,7 +1610,7 @@ function tableCalc(ts){
     c.n++;
     let s = c.sums.find(x => x.k === k && x.u === q.u); if(!s) c.sums.push(s = {k, u:q.u, pos:0, neg:0, fm:{}});
     s[r.minus ? 'neg' : 'pos'] += q.v;
-    if(k === 'pav'){ const f = r.f || ''; s.fm[f] = (s.fm[f] || 0) + (r.minus ? -q.v : q.v); }   // solo i pavimenti hanno il formato
+    if(hasFmt(k)){ const f = r.f || ''; s.fm[f] = (s.fm[f] || 0) + (r.minus ? -q.v : q.v); }   // solo pavimenti e rivestimenti hanno il formato
   }));
   const pos = k => (Object.keys(TB_TYPES).indexOf(k) + 1) || 99; c.sums.sort((a,b) => pos(a.k) - pos(b.k) || a.k.localeCompare(b.k, 'it'));
   return c;
@@ -1754,12 +1768,12 @@ function tableHTML(t){
   const kindSel = k => `<select data-k="tipo" class="${kindInfo(k).ab.length > 6 ? 'long' : ''}" aria-label="Tipo">${tbChoices('tipo', k).map(x => opt(x, k, kindInfo(x).ab, 'tipo')).join('')}${opt('+', '', 'Altro…')}</select>`;
   const unitSel = u => `<select class="um" data-k="um" aria-label="Unità di misura">${tbChoices('um', u).map(x => opt(x, u, x, 'um')).join('')}${opt('+', '', 'Altro…')}</select>`;
   const fmtSel = r => `<select class="fmt" data-k="f" aria-label="Formato in cm">${opt('', r.f || '', 'Form.')}${formatGroups().map(g => { const o = g[1].map(v => opt(v, r.f, v, 'f')).join(''); return g[1].every(v => tbGone('f', v)) ? o : `<optgroup label="${g[0]}">${o}</optgroup>`; }).join('')}${opt('+', '', 'Altro…')}</select>`;
-  const hasF = t.rows.some(r => rowKind(r, t) === 'pav');
+  const hasF = t.rows.some(r => hasFmt(rowKind(r, t)));
   const cells = r => {
-    const k = rowKind(r, t), K = kindInfo(k), pre = k === 'pav' ? fmtSel(r) : hasF ? '<span class="hf"></span>' : '';
+    const k = rowKind(r, t), K = kindInfo(k), pre = hasFmt(k) ? fmtSel(r) : hasF ? '<span class="hf"></span>' : '';
     const sp = hasF ? '<span class="hf sp"></span>' : '';
     if(r.d) return sp + '<button class="dr" data-open aria-label="Apri il disegno">✏️ Disegno</button><span class="ar tot" data-ar></span>';
-    if(K.rect) return sp + '<span class="lh">' + num('l', r, 'Lunghezza', 'lungh.') + '<i>×</i>' + num('h', r, 'Altezza', 'alt.') + '</span><span class="ar tot" data-ar></span>';
+    if(K.rect) return (hasFmt(k) ? pre : sp) + '<span class="lh">' + num('l', r, 'Lunghezza', 'lungh.') + '<i>×</i>' + num('h', r, 'Altezza', 'alt.') + '</span><span class="ar tot" data-ar></span>';
     return pre + num('l', r, 'Misura').replace('class="num"', 'class="num q tot"') + unitSel(rowUnit(r, K));
   };
   const fl = t.piano || '';
@@ -1768,12 +1782,11 @@ function tableHTML(t){
       <select class="unit-sel" data-k="piano" aria-label="Piano">${opt('', fl, 'Piano…')}${tbChoices('piano', fl).map(x => opt(x, fl, x, 'piano')).join('')}${opt('+', '', 'Altro…')}</select>
       <button class="tb-x" data-tmenu aria-label="Opzioni appartamento">⋯</button></div>
     <div class="tb ${hasF ? 'f' : ''}">
-      <div class="tb-row head"><span>Luogo</span><span>Tipo</span><span class="ms">${hasF ? '<span class="hf">Formato</span>' : ''}<span>QT</span><span class="hu">UM</span></span><span></span></div>
+      <div class="tb-row head"><span>Luogo</span><span>Tipo</span><span class="ms">${hasF ? '<span class="hf">Formato</span>' : ''}<span>QT</span><span class="hu">UM</span></span></div>
       ${t.rows.map((r, i) => `<div class="tb-row ${r.minus?'minus':''}" data-r="${esc(r.id)}">
         <span class="lg">${r.minus ? '<b aria-label="Da togliere">−</b>' : ''}<input data-k="n" value="${esc(r.n||'')}" placeholder="" maxlength="80" autocomplete="off" aria-label="Luogo, riga ${i+1}"></span>
         ${kindSel(rowKind(r, t))}
         <span class="ms">${cells(r)}</span>
-        <button class="tb-x" data-del aria-label="Elimina riga ${i+1}">✕</button>
       </div>`).join('')}
       <div class="tb-plus"><button data-add aria-label="Aggiungi riga">＋</button><button data-minus aria-label="Aggiungi riga da togliere">−</button><button data-draw>✏️ Disegno</button><button data-note>📝 Note</button></div>
       ${t.note ? `<button class="tb-note" data-note><b>Note</b>${esc(t.note)}</button>` : ''}
@@ -1794,7 +1807,9 @@ function updateTableCalc(t){
   s.querySelectorAll('.tb-row[data-r]').forEach((el, i) => {
     const r = t.rows[i], ar = el.querySelector('[data-ar]'), q = ar && rowQty(r, t);
     el.querySelectorAll('.num').forEach(inp => { const v = evalNum(r[inp.dataset.k]); inp.classList.toggle('bad', v != null && (isNaN(v) || v < 0)); });
-    if(ar){ ar.textContent = q ? (r.minus ? '−' : '') + fmtQty(q.v, q.u) : 'm²'; ar.classList.toggle('long', ar.textContent.length > 8); }
+    // nel rivestimento si vede solo il numero (m² resta nel PDF e nei totali)
+    const bare = !r.d && rowKind(r, t) === 'riv';
+    if(ar){ ar.textContent = q ? (r.minus ? '−' : '') + (bare ? nf(q.v, 2, 2) : fmtQty(q.v, q.u)) : bare ? '' : 'm²'; ar.classList.toggle('long', ar.textContent.length > 8); }
   });
 }
 function addRow(t, minus){
@@ -1853,8 +1868,56 @@ $('#tbWrap').addEventListener('click', e => {
   else if('note' in d) editNote(t);
   else if('open' in d && r) drawRow(t, r);
   else if('tmenu' in d) tableMenu(t.id);
-  else if(r) delRow(t, r);
 });
+/* riga trascinata col dito da sinistra a destra: oltre metà larghezza (o con un colpo veloce) si elimina, altrimenti torna al suo posto */
+const TRASH_SVG = `<svg viewBox="0 0 26 30" aria-hidden="true">
+  <g class="lid" fill="currentColor"><rect x="9" y="1" width="8" height="4" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="1" y="5" width="24" height="3.5" rx="1.5"/></g>
+  <path d="M3.5 11h19l-1.6 16.4a2 2 0 01-2 1.6H7.1a2 2 0 01-2-1.6z" fill="currentColor"/>
+  <path d="M9.5 14.5v11M13 14.5v11M16.5 14.5v11" stroke="#d93a3a" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+(() => {
+  let sw = null, noClick = false;
+  const reset = () => { if(!sw) return; const {row, bg} = sw; sw = null;
+    row.classList.remove('swipe'); row.classList.add('back'); row.style.transform = ''; bg.style.transition = 'width .2s'; bg.style.width = '0'; bg.style.padding = '0';
+    setTimeout(() => { row.classList.remove('back'); bg.remove(); }, 220); };
+  $('#tbWrap').addEventListener('pointerdown', e => {
+    if(e.button || sw) return;
+    const row = e.target.closest('.tb-row[data-r]'); if(!row) return;
+    sw = {row, x:e.clientX, y:e.clientY, t:e.timeStamp, dx:0, on:false, id:e.pointerId, bg:null};
+  });
+  $('#tbWrap').addEventListener('pointermove', e => {
+    if(!sw || e.pointerId !== sw.id) return;
+    const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+    if(!sw.on){
+      if(Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)){ sw = null; return; }   // sta scorrendo la pagina
+      if(dx < 14 || dx < Math.abs(dy) * 1.5) return;
+      sw.on = true; noClick = true;
+      if(document.activeElement && sw.row.contains(document.activeElement)) document.activeElement.blur();
+      try{ sw.row.setPointerCapture(e.pointerId); }catch(x){}
+      const bg = sw.bg = document.createElement('div'); bg.className = 'swipe-bg'; bg.setAttribute('aria-label', 'Elimina'); bg.innerHTML = TRASH_SVG;
+      bg.style.top = sw.row.offsetTop + 'px'; bg.style.height = sw.row.offsetHeight + 'px'; bg.style.bottom = 'auto';
+      sw.row.parentNode.insertBefore(bg, sw.row); sw.row.classList.add('swipe');
+    }
+    sw.dx = Math.max(0, dx); sw.row.style.transform = `translateX(${sw.dx}px)`; sw.bg.style.width = sw.dx + 'px';   // il rosso solo a sinistra della riga, col cestino nel mezzo
+    sw.bg.style.setProperty('--k', Math.min(1, sw.dx / (sw.row.offsetWidth * .45)).toFixed(3));   // coperchio aperto del tutto quando, lasciando, si elimina
+    e.preventDefault();
+  });
+  const end = e => {
+    if(!sw || e.pointerId !== sw.id) return;
+    if(!sw.on){ sw = null; return; }
+    const w = sw.row.offsetWidth, fast = sw.dx > w * .3 && sw.dx / Math.max(1, e.timeStamp - sw.t) > .8;
+    if(e.type === 'pointerup' && (sw.dx > w * .45 || fast)){
+      const {row, bg} = sw; sw = null;
+      const {t, r} = tbAt(row);
+      row.classList.remove('swipe'); row.classList.add('gone'); row.style.transform = `translateX(${w}px)`; bg.style.transition = 'width .2s'; bg.style.width = w + 'px';
+      setTimeout(() => { bg.remove(); if(t && r) delRow(t, r); else renderTable(); }, 200);
+    } else reset();
+    setTimeout(() => noClick = false, 50);
+  };
+  $('#tbWrap').addEventListener('pointerup', end);
+  $('#tbWrap').addEventListener('pointercancel', end);
+  // dopo il trascinamento il tocco non deve aprire tendine o caselle
+  document.addEventListener('click', e => { if(noClick){ e.stopPropagation(); e.preventDefault(); noClick = false; } }, true);
+})();
 /* nota dell'appartamento: si scrive con il pulsante Note e compare sotto la tabella (toccandola si cambia) */
 function editNote(t){
   openModal(`<h3>Note · ${esc(t.name)}</h3><textarea id="mNote" class="note-in" maxlength="2000" placeholder="Scrivi una nota…">${esc(t.note || '')}</textarea>
@@ -4053,7 +4116,7 @@ function buildSalPdf(sal){
         if(ensure(RH)) band(t, true);
         const k = rowKind(r, t), K = kindInfo(k), q = rowQty(r, t);
         const mis = r.d ? 'da disegno' : K.rect ? fmtM(r.l) + ' × ' + fmtM(r.h) : '';
-        const cells = [(r.minus ? '− ' : '') + (r.n || (r.minus ? 'Da togliere' : '')), K.nm, k === 'pav' ? r.f || '' : '', mis, q ? (r.minus ? '− ' : '') + fmtQty(q.v, q.u) : 'incompleta'];
+        const cells = [(r.minus ? '− ' : '') + (r.n || (r.minus ? 'Da togliere' : '')), K.nm, hasFmt(k) && !r.d ? r.f || '' : '', mis, q ? (r.minus ? '− ' : '') + fmtQty(q.v, q.u) : 'incompleta'];
         if(z++ % 2) pdf.fillRect(M, y - RH, CW, RH, C.zebra);
         let x = M;
         cols.forEach((c, j) => {
