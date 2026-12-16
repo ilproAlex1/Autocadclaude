@@ -129,6 +129,8 @@ input,select{-webkit-user-select:text;user-select:text}
 .login-box h1{font-size:25px;margin:18px 0 4px}
 .login-box p{margin:0 0 18px;color:var(--mut);line-height:1.45}
 .login-box form .btn{width:100%;margin-top:10px;padding:13px}
+.upd{position:fixed;left:12px;right:12px;margin:0 auto;max-width:440px;top:calc(10px + env(safe-area-inset-top));z-index:80;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accb);color:#fff;border-radius:14px;padding:9px 10px 9px 16px;font-size:15px;box-shadow:0 6px 20px rgba(20,30,50,.3)}
+.upd .btn{background:#fff;color:var(--accb);border:0;font-weight:700}
 .note{position:fixed;left:0;right:0;margin:0 auto;bottom:calc(100px + env(safe-area-inset-bottom));z-index:60;background:var(--note);color:#fff;border-radius:12px;padding:11px 16px;font-size:14px;line-height:1.4;width:max-content;max-width:min(88vw,420px);pointer-events:none}
 .inp{width:100%;font-size:19px;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-family:inherit;outline:none;background:var(--card);color:var(--txt)}
 .inp:focus{border-color:var(--acc)}
@@ -437,10 +439,11 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '25';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '26';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['26', ['<b>Aggiornamenti:</b> quando esce una versione nuova, in alto compare il pulsante <b>Aggiorna</b>: toccalo e l’app si aggiorna subito.']],
   ['25', ['<b>Anteprima del PDF:</b> prima di condividere o scaricare il PDF del Sal vedi tutte le pagine.',
     '<b>Colori:</b> nel PDF ogni appartamento ha lo stesso colore che ha nel Sal.',
     '<b>Disegni e note:</b> sotto ogni appartamento compaiono i suoi disegni, con le misure, e le sue note in un riquadro.']],
@@ -4149,8 +4152,32 @@ function newsAtStart(){
   if(list.length) showNews(list, () => lsSet(SEEN_KEY, APP_VERSION));
 }
 
+/* ---- aggiornamenti ----
+   Il telefono (soprattutto l'app sulla schermata Home di iPhone) tiene in memoria la pagina e può continuare ad aprire
+   la versione vecchia. All'apertura e ogni volta che si torna nell'app si scarica la pagina saltando la memoria
+   (cache:'reload' aggiorna anche la copia salvata): se la versione online è più nuova compare il pulsante Aggiorna. */
+let updChecked = 0;
+async function checkUpdate(){
+  if(window.claude || location.protocol === 'file:' || Date.now() - updChecked < 60000) return;
+  updChecked = Date.now();
+  try{
+    const t = await (await fetch(location.pathname, {cache:'reload'})).text();
+    const m = /const APP_VERSION = '(\d+)'/.exec(t);
+    if(m && +m[1] > +APP_VERSION) showUpdate(m[1]);
+  }catch(e){}
+}
+function showUpdate(v){
+  if($('#updBar')) return;
+  const b = document.createElement('div'); b.id = 'updBar'; b.className = 'upd';
+  b.innerHTML = `<span>È uscita la <b>versione ${esc(v)}</b></span><button class="btn sm">Aggiorna</button>`;
+  b.querySelector('button').onclick = () => location.reload();
+  document.body.append(b);
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') checkUpdate(); });
+
 renderHome();
 newsAtStart();
+checkUpdate();
 $("#verTag").textContent = "Versione " + APP_VERSION;
 if(FIREBASE_CONFIG && !window.claude) initCloud(); else initRemote();
 </script>
