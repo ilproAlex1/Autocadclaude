@@ -30,7 +30,8 @@ App web per disegnare forme col dito (o col mouse), inserire le misure e calcola
 - **Zoom illimitato** con due dita, rotella o pulsanti.
 - **3D:** solidi (parallelepipedo, cubo, cilindro, tubo, cono, tronco di cono, sfera, semisfera, calotta, ellissoide, piramide, tronco di piramide, prismi, toro) ed **estrusione** di una forma del disegno 2D. Volume in m³ e litri.
 - **Computo metrico PDF:** descrizione per ogni voce, disegno in scala, tabella di superfici e volumi con i totali.
-- **Account:** aperta da claude.ai, ogni persona salva i propri disegni nel proprio account (privati) e li ritrova su tutti i dispositivi. Backup esportabile/importabile in .json.
+- **Account:** aperta da claude.ai, ogni persona salva i propri disegni nel proprio account (privati) e li ritrova su tutti i dispositivi.
+- **Backup (tasto 💾 in alto nella schermata iniziale):** salva il backup in .json quando vuoi e importa un altro backup (aggiungendo solo quello che manca o rimettendo com’era il giorno del backup; non si cancella mai niente). Sul computer con Chrome o Edge si sceglie una cartella dove l’app salva da sola un file al giorno (`misure-forme-backup-AAAA-MM-GG.json`); se il browser chiede di nuovo il permesso compare una barra con **Salva**. In più ogni dispositivo tiene da solo una copia al giorno degli ultimi 14 giorni (💾 → Copie automatiche).
 - **Archivio in comune** (come è stato configurato: `GUIDA-ONLINE.md`)**:** ognuno entra col proprio account (nome, email, password) e il codice del gruppo; tutti vedono e modificano le stesse cartelle, tabelle e disegni. Due persone nella stessa tabella: le modifiche si uniscono. Nello stesso disegno nello stesso momento: si tengono entrambe le versioni.
 
 ## Note

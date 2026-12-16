@@ -38,7 +38,7 @@ input,select{-webkit-user-select:text;user-select:text}
 .crumbs .seg button.on{color:#fff}
 .crumbs .sep{color:var(--mut);font-weight:400}
 .crumbs .cur{color:var(--txt);padding:6px 4px}
-.acct{flex-shrink:0;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 11px;font:inherit;font-size:13px;font-weight:650;color:var(--mut);cursor:pointer;max-width:min(46vw,calc(100vw - 225px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct{flex-shrink:0;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 11px;font:inherit;font-size:13px;font-weight:650;color:var(--mut);cursor:pointer;max-width:min(46vw,calc(100vw - 265px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acct.cloud{color:var(--ok);border-color:var(--ok-line);background:var(--ok-soft)}
 .list{flex:1;overflow-y:auto;padding:16px;padding-bottom:130px}
 .sec-title{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:4px 2px 10px;font-weight:700}
@@ -356,6 +356,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
   <header class="bar">
     <button id="btnUp" class="icon-btn" aria-label="Indietro">‹</button>
     <div class="crumbs" id="crumbs"></div>
+    <button id="btnBackup" class="icon-btn" style="font-size:21px" title="Backup: salva o importa" aria-label="Backup: salva o importa">💾</button>
     <button id="btnTheme" class="icon-btn" style="font-size:21px"></button>
     <button id="acct" class="acct" title="Account e salvataggio">📱 Su questo dispositivo</button>
   </header>
@@ -453,10 +454,13 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '29';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '30';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['30', ['<b>Backup:</b> in alto c’è il tasto 💾. Da lì salvi il backup quando vuoi, importi un altro backup e, sul computer con Chrome o Edge, scegli una cartella dove l’app salva da sola il backup <b>ogni giorno</b> (un file per giorno).',
+    'In più l’app tiene da sola, su ogni dispositivo, una copia al giorno degli ultimi 14 giorni: le trovi in 💾 → Copie automatiche, da importare o scaricare.',
+    'Importando un backup scegli se <b>aggiungere solo quello che manca</b> o <b>rimettere com’era</b> nel giorno del backup. In tutti e due i casi non si cancella niente.']],
   ['29', ['<b>Eliminare una riga:</b> trascina la riga col dito da sinistra verso destra: alla sua sinistra compare il rosso con un cestino: il coperchio si alza mentre trascini e, quando è aperto del tutto, lasciando la riga si elimina. La ✕ non c’è più, così la tabella ha più spazio.',
     '<b>Rivestimento:</b> ha anche il formato, tutto nella stessa riga. Nella tabella l’area è solo il numero, senza m²; nel PDF resta con m². Nel PDF il formato del rivestimento sta nella colonna Formato, come per i pavimenti, e nei totali è diviso per formato.',
     '<b>Colori:</b> di giorno lo sfondo è un po’ più scuro e le cartelle sono color crema. Il sole e la luna sono solo nella schermata iniziale.']],
@@ -1055,8 +1059,7 @@ function cloudMenu(){
       catch(e){ console.warn(e); cloudNote('Nome non cambiato: riprova quando sei online.'); }
     }},
     ...(l.folders.length || l.drawings.length ? [{label:'📱 Metti in comune i disegni di questo dispositivo', fn:cloudBring}] : []),
-    {label:'⬇️ Esporta backup (file .json)', fn: exportBackup},
-    {label:'⬆️ Importa backup', fn: () => $('#fileIn').click()},
+    {label:'💾 Backup', fn: backupMenu},
     {label:'Esci dall’account', danger:true, fn: cloudLogout},
   ], 'Sei nell’<b>archivio in comune</b>: tutte le persone del gruppo vedono e possono modificare le stesse cartelle, tabelle e disegni.');
 }
@@ -1364,6 +1367,7 @@ function renderHome(){
   }
   $('#crumbs').innerHTML = cr;
   $('#btnTheme').classList.toggle('hidden', !!path.length);   // sole e luna solo nella schermata iniziale
+  $('#btnBackup').classList.toggle('hidden', !!path.length);  // anche il tasto del backup
   $('#crumbs').scrollLeft = 9999;
   $('#crumbs').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { curFolder = b.dataset.go || null; renderHome(); });
   $('#crumbs').querySelectorAll('[data-ditta]').forEach(b => b.onclick = () => { setDitta(b.dataset.ditta); renderHome(); $('#list').scrollTop = 0; });
@@ -1976,31 +1980,168 @@ $('#acct').onclick = () => {
     : `In questo momento i disegni sono salvati <b>solo su questo dispositivo</b>.<br><br>Per averli su tutti i dispositivi e con account separati apri l'app dal link di Claude (claude.ai) e accedi con il tuo account. Qui sotto puoi anche esportare un backup e importarlo su un altro dispositivo.`;
   actionSheet((cloud ? 'Il tuo account' : 'Salvataggio') + ' · versione ' + APP_VERSION, [
     ...(FIREBASE_CONFIG && !cloud ? [{label:'👥 Accedi all’archivio in comune', fn: () => { lsSet(NOACCT_KEY, ''); initCloud(); }}] : []),
-    {label:'⬇️ Esporta backup (file .json)', fn: exportBackup},
-    {label:'⬆️ Importa backup', fn: () => $('#fileIn').click()},
+    {label:'💾 Backup', fn: backupMenu},
     {label:'🆕 Novità', fn: () => showNews(NEWS)},
   ], desc);
 };
 async function exportBackup(){
-  const data = JSON.stringify({app:'misure-forme', v:2, exported:Date.now(), folders:db.folders, drawings:db.drawings});
-  await saveFile('misure-forme-backup-' + new Date().toISOString().slice(0,10) + '.json', new Blob([data], {type:'application/json'}));
+  await saveFile(bkName(bkToday()), new Blob([bkData()], {type:'application/json'}));
 }
 $('#fileIn').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if(!f) return;
-  try{
-    const d = JSON.parse(await f.text());
-    if(!Array.isArray(d.folders) || !Array.isArray(d.drawings)) throw new Error('formato');
-    let nf = 0, nd = 0;
-    d.folders.forEach(x => { if(x && x.id && !db.folders.find(y => y.id === x.id)){ db.folders.push(x); nf++; } });
-    d.drawings.forEach(x => {
-      if(!x || !x.id || !Array.isArray(x.shapes)) return;
-      const i = db.drawings.findIndex(y => y.id === x.id);
-      if(i < 0){ db.drawings.push(x); nd++; } else if((x.updated||0) > (db.drawings[i].updated||0)){ db.drawings[i] = x; nd++; }
-    });
-    persist(); renderHome();
-    actionSheet('Backup importato', [], `Aggiunte ${plural(nf,'cartella','cartelle')} e ${plural(nd,'disegno','disegni')} (aggiornati o nuovi).`);
-  }catch(err){ actionSheet('Importazione non riuscita', [], 'Il file scelto non è un backup di Misure Forme.'); }
+  let d;
+  try{ d = JSON.parse(await f.text()); if(!Array.isArray(d.folders) || !Array.isArray(d.drawings)) throw new Error('formato'); }
+  catch(err){ return actionSheet('Importazione non riuscita', [], 'Il file scelto non è un backup di Misure Forme.'); }
+  askImportMode(d, f.name);
 };
+/* Come importare un backup. Non si cancella mai niente: o si aggiunge quello che manca (e i disegni più recenti),
+   oppure cartelle, tabelle e disegni presenti nel backup tornano come erano quel giorno. */
+function askImportMode(d, name){
+  const when = d.exported ? ' del ' + new Date(d.exported).toLocaleString('it-IT', {day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+  actionSheet('Importa backup', [
+    {label:'➕ Aggiungi solo quello che manca', fn: () => importData(d, false)},
+    {label:'↩️ Rimetti com’era nel backup', fn: async () => {
+      if(await askConfirm('Rimettere com’era?', 'Cartelle, tabelle e disegni che sono nel backup tornano come erano' + when + ': le modifiche fatte dopo su quelle cose si perdono. Le cose nuove create dopo restano.', 'Rimetti com’era')) importData(d, true);
+    }},
+  ], `Backup${esc(when)}${name ? '<br><small>' + esc(name) + '</small>' : ''}<br>${plural(d.folders.length,'cartella','cartelle')} e ${plural(d.drawings.length,'disegno','disegni')}. Non si cancella niente di quello che c’è adesso.`);
+}
+function importData(d, restore){
+  let nf = 0, nd = 0;
+  d.folders.forEach(x => {
+    if(!x || !x.id) return;
+    const i = db.folders.findIndex(y => y.id === x.id);
+    if(i < 0){ db.folders.push(x); nf++; } else if(restore && JSON.stringify(x) !== JSON.stringify(db.folders[i])){ db.folders[i] = x; nf++; }
+  });
+  d.drawings.forEach(x => {
+    if(!x || !x.id || !Array.isArray(x.shapes)) return;
+    const i = db.drawings.findIndex(y => y.id === x.id);
+    if(i < 0){ db.drawings.push(x); nd++; }
+    else if(restore ? JSON.stringify(x) !== JSON.stringify(db.drawings[i]) : (x.updated||0) > (db.drawings[i].updated||0)){ db.drawings[i] = x; nd++; }
+  });
+  persist(); renderHome();
+  actionSheet('Backup importato', [], nf || nd ? `${restore ? 'Rimesse com’erano' : 'Aggiunte o aggiornate'}: ${plural(nf,'cartella','cartelle')} e ${plural(nd,'disegno','disegni')}.` : 'Era già tutto uguale: non è cambiato niente.');
+}
+
+/* ---- backup automatico ----
+   Ogni giorno, la prima volta che l'app è aperta con dei dati:
+   1) tiene una copia qui sul dispositivo (IndexedDB), le ultime 14;
+   2) se è stata scelta una cartella del computer (Chrome/Edge), ci scrive misure-forme-backup-AAAA-MM-GG.json.
+   Se il browser vuole di nuovo il permesso per la cartella compare una barra in alto con "Salva". */
+const BK_KEY = 'misure_forme_backup', BK_KEEP = 14;
+let bk = {}; try{ bk = JSON.parse(lsGet(BK_KEY) || '{}') || {}; }catch(e){}
+const bkSave = () => lsSet(BK_KEY, JSON.stringify(bk));
+const bkToday = () => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0') + '-' + String(t.getDate()).padStart(2,'0'); };
+const bkCanDir = () => !!window.showDirectoryPicker && !window.claude && window.self === window.top;
+const bkData = () => JSON.stringify({app:'misure-forme', v:2, exported:Date.now(), folders:db.folders, drawings:db.drawings});
+const bkName = day => 'misure-forme-backup-' + day + '.json';
+const bkDay = day => new Date(day + 'T12:00').toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+let bkDB = null;
+function bkIdb(){
+  if(!bkDB) bkDB = new Promise((res, rej) => {
+    const r = indexedDB.open('misure_forme_backup', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result); r.onerror = () => { bkDB = null; rej(r.error); };
+  });
+  return bkDB;
+}
+async function bkIdbDo(mode, fn){
+  const d = await bkIdb();
+  return new Promise((res, rej) => {
+    const t = d.transaction('kv', mode), r = fn(t.objectStore('kv'));
+    t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error);
+  });
+}
+const bkGet = k => bkIdbDo('readonly', s => s.get(k));
+const bkPut = (k, v) => bkIdbDo('readwrite', s => s.put(v, k));
+const bkDel = k => bkIdbDo('readwrite', s => s.delete(k));
+async function bkCopies(){ return ((await bkIdbDo('readonly', s => s.getAllKeys())) || []).filter(k => String(k).startsWith('copy-')).map(k => k.slice(5)).sort().reverse(); }
+
+function bkReady(){ return (db.folders.length || db.drawings.length) && (!CL.on || CL.ready); }
+async function bkWriteDir(dir, day){
+  const fh = await dir.getFileHandle(bkName(day), {create:true});
+  const w = await fh.createWritable(); await w.write(bkData()); await w.close();
+  bk.lastFile = day; bk.lastFileAt = Date.now(); bkSave(); bkBar(false);
+}
+let bkBusy = false;
+async function autoBackup(){
+  if(bkBusy || !bkReady()) return;
+  bkBusy = true;
+  const day = bkToday();
+  try{
+    if(bk.lastCopy !== day){
+      await bkPut('copy-' + day, bkData()); bk.lastCopy = day; bkSave();
+      for(const k of (await bkCopies()).slice(BK_KEEP)) await bkDel('copy-' + k);
+    }
+  }catch(e){ console.warn('Copia automatica non riuscita', e); }
+  try{
+    if(bkCanDir() && bk.lastFile !== day){
+      const dir = await bkGet('dir');
+      if(dir){ if(await dir.queryPermission({mode:'readwrite'}) === 'granted') await bkWriteDir(dir, day); else bkBar(true); }
+    }
+  }catch(e){ console.warn('Backup nella cartella non riuscito', e); bkBar(true); }
+  bkBusy = false;
+}
+/* barra in alto quando il browser vuole la conferma per scrivere nella cartella (serve un tocco) */
+function bkBar(on){
+  const old = $('#bkBar'); if(!on){ if(old) old.remove(); return; } if(old || $('#updBar')) return;
+  const b = document.createElement('div'); b.id = 'bkBar'; b.className = 'upd';
+  b.innerHTML = `<span>💾 Backup di oggi nella cartella</span><span style="display:flex;gap:6px"><button class="btn sm" data-k="ok">Salva</button><button class="btn sm" data-k="no" aria-label="Più tardi">✕</button></span>`;
+  b.querySelector('[data-k=ok]').onclick = () => bkSaveToDir();
+  b.querySelector('[data-k=no]').onclick = () => b.remove();
+  document.body.append(b);
+}
+async function bkSaveToDir(){
+  try{
+    const dir = await bkGet('dir'); if(!dir) return backupMenu();
+    if(await dir.requestPermission({mode:'readwrite'}) !== 'granted'){ bkBar(false); return cloudNote('Senza il permesso il backup nella cartella non si può salvare.'); }
+    await bkWriteDir(dir, bkToday());
+    cloudNote('Backup salvato nella cartella “' + dir.name + '”.');
+  }catch(e){ console.warn(e); bkBar(false); cloudNote('Backup nella cartella non riuscito: la cartella c’è ancora? Scegline un’altra dal tasto 💾.'); }
+}
+async function bkPickDir(){
+  let dir;
+  try{ dir = await window.showDirectoryPicker({id:'misure-forme-backup', mode:'readwrite', startIn:'documents'}); }
+  catch(e){ if(e && e.name !== 'AbortError'){ console.warn(e); cloudNote('Questa cartella non si può usare: scegline un’altra (per esempio in Documenti).'); } return; }
+  try{
+    await bkPut('dir', dir); bk.lastFile = ''; bkSave();
+    await bkWriteDir(dir, bkToday());
+    actionSheet('Backup automatico attivo', [], `Ogni giorno l’app salva da sola il backup nella cartella <b>${esc(dir.name)}</b> (un file per giorno). Il primo l’ha appena salvato.<br><br>Se il browser chiede il permesso per la cartella, scegli <b>Consenti a ogni visita</b>.`);
+  }catch(e){ console.warn(e); cloudNote('Backup nella cartella non riuscito: scegline un’altra.'); }
+}
+async function backupMenu(){
+  let dir = null, copies = [];
+  try{ copies = await bkCopies(); if(bkCanDir()) dir = await bkGet('dir'); }catch(e){}
+  const last = bk.lastFileAt ? new Date(bk.lastFileAt).toLocaleString('it-IT', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'}) : '';
+  const desc = (dir ? `📁 Backup automatico ogni giorno nella cartella <b>${esc(dir.name)}</b>${last ? '<br>Ultimo: ' + esc(last) : ''}.`
+      : bkCanDir() ? 'Scegli una cartella del computer (anche di Google Drive, OneDrive o una chiavetta): l’app ci salverà da sola il backup <b>ogni giorno</b>.'
+      : 'Qui la cartella per il backup automatico non si può scegliere: si fa dal computer, con Chrome o Edge. Su questo dispositivo usa ogni tanto “Salva backup adesso”.')
+    + `<br><br>🕘 Su questo dispositivo ci sono ${plural(copies.length, 'copia automatica', 'copie automatiche')} (una al giorno, le ultime ${BK_KEEP}).`;
+  actionSheet('💾 Backup', [
+    {label:'⬇️ Salva backup adesso', fn: exportBackup},
+    {label:'⬆️ Importa un backup', fn: () => $('#fileIn').click()},
+    ...(bkCanDir() ? [{label: dir ? '📁 Cambia cartella del backup automatico' : '📁 Scegli cartella per il backup automatico', fn: bkPickDir}] : []),
+    ...(dir ? [{label:'💾 Salva ora nella cartella', fn: bkSaveToDir}] : []),
+    ...(copies.length ? [{label:'🕘 Copie automatiche', fn: () => bkCopiesMenu(copies)}] : []),
+    ...(dir ? [{label:'Togli il backup automatico nella cartella', danger:true, fn: async () => { await bkDel('dir'); bkBar(false); cloudNote('Backup nella cartella tolto. Le copie sul dispositivo continuano.'); }}] : []),
+  ], desc);
+}
+function bkCopiesMenu(copies){
+  actionSheet('🕘 Copie automatiche', copies.map(day => ({label: bkDay(day), fn: () => bkCopyMenu(day)})),
+    'Una copia al giorno, salvata da sola su questo dispositivo. Scegli il giorno.');
+}
+async function bkCopyMenu(day){
+  let txt = null; try{ txt = await bkGet('copy-' + day); }catch(e){}
+  if(!txt) return cloudNote('Copia non trovata.');
+  const d = JSON.parse(txt);
+  actionSheet('Copia di ' + bkDay(day), [
+    {label:'↩️ Importa questa copia', fn: () => askImportMode(d)},
+    {label:'⬇️ Scarica come file', fn: () => saveFile(bkName(day), new Blob([txt], {type:'application/json'}))},
+  ], `${plural(d.folders.length,'cartella','cartelle')} e ${plural(d.drawings.length,'disegno','disegni')}.`);
+}
+$('#btnBackup').onclick = backupMenu;
+setInterval(autoBackup, 10 * 60000);
+setTimeout(autoBackup, 4000);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') setTimeout(autoBackup, 1500); });
 async function saveFile(name, blob){
   if(dl){
     try{ await dl.save({filename:name, data:blob}); return true; }

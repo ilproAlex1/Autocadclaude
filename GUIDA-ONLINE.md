@@ -34,4 +34,4 @@ I nomi dei menu possono cambiare leggermente, perché Google li aggiorna ogni ta
 ## Dopo
 - **Invitare qualcuno:** mandagli il link dell'app e il codice. Si registra con nome, email e password.
 - **Togliere qualcuno:** in Firestore elimina il suo documento nella raccolta `membri`, poi cambia il codice in `config/accesso`. Chi è già dentro non deve fare niente.
-- **Copia di sicurezza:** ogni tanto usa “Esporta backup” nell'app. Tutti possono modificare ed eliminare, e un'eliminazione non si annulla.
+- **Copia di sicurezza:** dal tasto 💾 scegli una cartella del computer per il backup automatico di ogni giorno, oppure usa “Salva backup adesso”. Tutti possono modificare ed eliminare, e un'eliminazione non si annulla.
