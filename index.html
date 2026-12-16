@@ -18,7 +18,7 @@
 if((/iPad/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('ipad-app');</script>
 <style>
 /* --acc e --danger per scritte e linee, --accb e --dangerb per gli sfondi con la scritta bianca */
-:root{color-scheme:light;--acc:#1f6feb;--accb:#1f6feb;--acc-soft:#e8f0fe;--bg:#f4f6fa;--card:#fff;--cell:#fff;--stage:#fbfcfe;--ink:#243042;--txt:#1b2330;--mut:#6b7686;--line:#e3e7ee;--danger:#d93a3a;--dangerb:#d93a3a;--err:#fdecec;--ok:#16a34a;--ok-soft:#e7f7ee;--ok-line:#bfe8cf;--note:#1b2330;--tq:#c7f1ee;--tql:#5ccdc4}
+:root{color-scheme:light;--acc:#1f6feb;--accb:#1f6feb;--acc-soft:#dde7f8;--bg:#e3e6eb;--card:#f0f2f4;--cell:#f6f7f9;--stage:#eceff3;--ink:#243042;--txt:#1b2330;--mut:#6b7686;--line:#d5dae2;--danger:#d93a3a;--dangerb:#d93a3a;--err:#fdecec;--ok:#16a34a;--ok-soft:#e7f7ee;--ok-line:#bfe8cf;--note:#1b2330;--tq:#c7f1ee;--tql:#5ccdc4}
 /* modalità scura: grigio scuro, non nero. I colori del disegno sono in INK_DARK */
 html.dark{color-scheme:dark;--acc:#7db0ff;--accb:#2f74e8;--acc-soft:#3a4d6b;--bg:#2b2f36;--card:#383d46;--cell:#2d3138;--stage:#31363e;--ink:#dfe5ee;--txt:#eceff4;--mut:#adb6c3;--line:#4c535f;--danger:#ff8a8a;--err:#553439;--ok:#62d58c;--ok-soft:#2f4a3b;--ok-line:#47705a;--note:#545d6b;--tq:#1f5b58;--tql:#3f9a93}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -60,6 +60,10 @@ input,select{-webkit-user-select:text;user-select:text}
 .fab{position:fixed;right:20px;bottom:calc(22px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;border:0;background:var(--accb);color:#fff;font-size:38px;line-height:1;box-shadow:0 6px 18px rgba(31,111,235,.42);cursor:pointer;z-index:5}
 .fab:active{transform:scale(.95)}
 .home-actions{position:fixed;left:16px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:5}
+/* tasto dell'anno: il <select> sta sopra, trasparente; il tocco apre la tendina (openDrop) */
+.home-year{position:fixed;right:16px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:5;cursor:pointer}
+.home-year select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.home-year span{pointer-events:none}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:12px;padding:11px 16px;font-size:15px;font-weight:650;cursor:pointer;font-family:inherit}
 .btn:active{filter:brightness(.95)}
 .btn.primary{background:var(--accb);border-color:var(--accb);color:#fff}
@@ -87,6 +91,7 @@ input,select{-webkit-user-select:text;user-select:text}
 .rot-bar input[type=range]{width:100%;accent-color:#1f6feb;height:28px}
 .rot-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center}
 .rot-row .btn.sm{padding:7px 9px;font-size:13px}
+.rot-piv{flex:1 1 140px;font-size:12.5px;color:var(--mut);line-height:1.3}
 .rot-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
 .rot-steps .btn.sm{padding:8px 0;font-size:12.5px;text-align:center}
 .draft-bar{position:absolute;bottom:12px;left:0;right:0;margin:0 auto;width:fit-content;display:flex;gap:6px;background:var(--card);padding:6px;border-radius:14px;white-space:nowrap}
@@ -172,7 +177,7 @@ input,select{-webkit-user-select:text;user-select:text}
 .mv{display:flex;flex-direction:column;gap:6px}
 .mv .btn{text-align:left;font-size:15px;padding:10px 12px;word-break:break-word}
 .tbx-head .tb-x{font-size:20px;width:30px;height:36px;flex-shrink:0}
-.tbx,.tb-res{--tbg:hsl(var(--h) 75% 93%);--tln:hsl(var(--h) 48% 76%)}
+.tbx,.tb-res{--tbg:hsl(var(--h) 70% 90%);--tln:hsl(var(--h) 45% 72%)}
 html.dark .tbx,html.dark .tb-res{--tbg:hsl(var(--h) 20% 28%);--tln:hsl(var(--h) 20% 44%)}
 .tb{background:var(--tbg,var(--card));border:1px solid var(--tln,var(--line));border-radius:14px;overflow:hidden}
 .tb-row{display:grid;grid-template-columns:minmax(0,1fr) 50px minmax(min(186px,52vw),1.8fr) 22px;gap:3px;align-items:center;padding:4px 4px 4px 3px;border-top:1px solid var(--tln,var(--line))}
@@ -264,6 +269,7 @@ select{pointer-events:none}
   .thumb{height:140px}
   .empty{font-size:18px}
   .home-actions{left:24px}
+  .home-year{right:24px;font-size:17px;padding:14px 20px}
   .fab{right:24px}
   .home-actions .btn{font-size:17px;padding:14px 20px}
   .modal-box{max-width:520px;padding:24px}
@@ -338,6 +344,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
   <main id="list" class="list"></main>
   <div id="verTag" style="position:fixed;bottom:calc(6px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:11px;color:var(--mut);pointer-events:none"></div>
   <div class="home-actions"><button id="btnNewFolder" class="btn shadow">📁 Nuovo cliente</button></div>
+  <div id="yearWrap" class="home-year btn shadow hidden"><span id="yearLab"></span> ▾<select id="yearSel" aria-label="Anno dei lavori"></select></div>
   <button id="fab" class="fab" aria-label="Nuovo disegno" title="Nuovo disegno">+</button>
 </div>
 
@@ -380,6 +387,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
         <button class="btn sm" data-rd="1">↻ 1°</button><button class="btn sm" data-rd="15">↻ 15°</button><button class="btn sm" data-rd="90">↻ 90°</button>
       </div>
       <div class="rot-row">
+        <button class="btn sm" id="rCenter">◎ Centro</button><span id="rPivTxt" class="rot-piv"></span>
         <span style="display:flex;gap:6px;margin-left:auto"><button class="btn sm ghost" id="rCancel">Annulla</button><button class="btn sm primary" id="rOk">Fatto</button></span></div>
     </div>
     <div id="result" class="result shadow hidden"></div>
@@ -427,10 +435,15 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '21';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '22';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['22', ['<b>Ruota da un angolo:</b> premendo Ruota scegli se girare la forma attorno al centro o a un suo angolo (toccalo). Se un angolo è attaccato a un’altra forma, viene scelto da solo e resta fermo mentre ruoti.',
+    '<b>Tabella:</b> in turchese solo la casella QT; UM resta bianca. Nel rivestimento è colorato il risultato della moltiplicazione.',
+    '<b>Anno dei lavori:</b> dentro un cliente, in basso a destra, scegli l’anno (o Tutti, divisi per anno). Dal menu ⋯ di un lavoro puoi cambiarne l’anno.',
+    '<b>Modalità giorno</b> meno accesa: il bianco è più morbido.',
+    '<b>Tastiera subito</b> quando fai Nuovo cliente o Nuovo lavoro.']],
   ['21', ['<b>Tabella in colonna:</b> le caselle di ogni riga stanno una sotto l’altra, con la stessa larghezza.',
     '<b>Totali in turchese:</b> in ogni riga le caselle con i m², ml o pezzi sono colorate di turchese.',
     '<b>Note:</b> accanto a Disegno c’è il pulsante Note per scrivere una nota sull’appartamento. Compare sotto la tabella: toccala per cambiarla.',
@@ -1104,11 +1117,13 @@ function openDrop(sel){
   place(); const on = items.find(b => b.className === 'on'); if(on) box.scrollTop = on.offsetTop - box.clientHeight / 2;
 }
 
-function askText(title, value, okLabel='OK', desc=''){
+function askText(title, value, okLabel='OK', desc='', inputMode='text'){
   return new Promise(res => {
-    openModal(`<h3>${esc(title)}</h3>${desc?`<p>${esc(desc)}</p>`:''}<input id="mIn" class="inp" maxlength="60" value="${esc(value||'')}">
+    openModal(`<h3>${esc(title)}</h3>${desc?`<p>${esc(desc)}</p>`:''}<input id="mIn" class="inp" maxlength="60" inputmode="${inputMode}" autocomplete="off" value="${esc(value||'')}">
       <div class="mrow"><button class="btn ghost" id="mCancel">Annulla</button><button class="btn primary" id="mOk">${esc(okLabel)}</button></div>`, () => res(null));
-    const inp = $('#mIn'); setTimeout(() => { inp.focus(); inp.select(); }, 60);
+    // la tastiera di iPhone e iPad si apre solo se il campo prende il fuoco subito, dentro il tocco sul pulsante
+    const inp = $('#mIn'), sel = () => { try{ inp.setSelectionRange(0, inp.value.length); }catch(e){} };
+    inp.focus(); sel(); setTimeout(() => { if(document.activeElement !== inp) inp.focus(); sel(); }, 60);
     const done = v => { closeModal(); res(v); };
     $('#mCancel').onclick = () => done(null);
     $('#mOk').onclick = () => { const v = inp.value.trim(); if(v) done(v); else inp.focus(); };
@@ -1250,6 +1265,32 @@ function descendants(fid){
 }
 function plural(n, s, p){ return n + ' ' + (n===1 ? s : p); }
 
+/* ---- anno dei lavori ----
+   Dentro un cliente si vedono i lavori di un anno solo, scelto con il tasto in basso a destra, oppure Tutti divisi per anno.
+   L'anno di un lavoro è f.anno (se è stato scelto) o quello in cui è stato creato. */
+const thisYear = () => new Date().getFullYear();
+let curYear = lsGet('misure_forme_anno') || String(thisYear());
+const jobYear = f => f.anno || new Date(f.created || Date.now()).getFullYear();
+const isJob = f => !f.sal && !!f.parentId && !(db.folders.find(p => p.id === f.parentId) || {}).parentId;
+function fillYears(){
+  const ys = new Set([thisYear(), thisYear() - 1, ...db.folders.filter(isJob).map(jobYear)]);
+  if(curYear !== 'tutti') ys.add(+curYear);
+  const sel = $('#yearSel');
+  sel.innerHTML = `<option value="tutti">Tutti</option>` + [...ys].sort((a, b) => b - a).map(y => `<option value="${y}">${y}</option>`).join('');
+  sel.value = curYear;
+  $('#yearLab').textContent = '📅 ' + (curYear === 'tutti' ? 'Tutti' : curYear);
+}
+$('#yearSel').onchange = e => { curYear = e.target.value; lsSet('misure_forme_anno', curYear); renderHome(); $('#list').scrollTop = 0; };
+async function changeJobYear(id){
+  const f = db.folders.find(x => x.id === id); if(!f) return;
+  let v = await askText('Anno del lavoro', String(jobYear(f)), 'Salva', 'Il lavoro si vede tra quelli di questo anno.', 'numeric');
+  if(!v) return;
+  v = parseInt(v, 10);
+  if(!(v >= 1990 && v <= 2100)) return cloudNote('Scrivi un anno, per esempio ' + thisYear() + '.');
+  const x = db.folders.find(y => y.id === id); if(!x) return;
+  if(v === new Date(x.created || Date.now()).getFullYear()) delete x.anno; else x.anno = v;
+  persist(); renderHome();
+}
 function renderHome(){
   const path = folderPath(curFolder);
   let cr = '';
@@ -1270,8 +1311,12 @@ function renderHome(){
   const level = path.length;   // 0 = clienti, 1 = lavori di un cliente, 2 o più = dentro un lavoro
   $('#btnNewFolder').textContent = ['📁 Nuovo cliente', '📁 Nuovo lavoro'][level] || (inLavoro(path) ? '📋 Nuovo Sal' : '🏠 Nuovo appartamento');
   $('#fab').classList.toggle('hidden', level < 2);
+  $('#yearWrap').classList.toggle('hidden', level !== 1);
+  if(level === 1) fillYears();
 
-  const subs = db.folders.filter(f => f.parentId === curFolder && (level || dittaOf(f) === curDitta())).sort(byName);
+  const allSubs = db.folders.filter(f => f.parentId === curFolder && (level || dittaOf(f) === curDitta())).sort(byName);
+  // tra i lavori di un cliente si vedono solo quelli dell'anno scelto (o tutti, divisi per anno)
+  const subs = level === 1 && curYear !== 'tutti' ? allSubs.filter(f => f.sal || jobYear(f) === +curYear) : allSubs;
   const inTab = tableDrawings();   // quelli nelle tabelle si aprono da lì
   const draws = curFolder ? db.drawings.filter(d => d.folderId === curFolder && !inTab.has(d.id)).sort((a,b) => b.updated - a.updated) : [];
   const curF = curFolder ? db.folders.find(f => f.id === curFolder) : null;
@@ -1283,7 +1328,7 @@ function renderHome(){
       <button class="more" id="tbMore" aria-label="Opzioni">⋯</button></div></div>`;
   }
   if(!subs.length && !draws.length && !tabs.length)
-    html += `<div class="empty"><div class="big">📐</div>${['<b>' + DITTE[curDitta()] + '</b><br>Nessun cliente.', 'Nessun lavoro.'][level] || (inLavoro(path) ? 'Nessun Sal.' : 'Nessun appartamento e nessun disegno.')}</div>`;
+    html += `<div class="empty"><div class="big">📐</div>${['<b>' + DITTE[curDitta()] + '</b><br>Nessun cliente.', 'Nessun lavoro' + (curYear !== 'tutti' ? ' nel ' + curYear : '') + '.'][level] || (inLavoro(path) ? 'Nessun Sal.' : 'Nessun appartamento e nessun disegno.')}</div>`;
   const folderCards = (title, list) => {
     if(list.length) html += `<div class="sec-title">${title}</div><div class="grid">` + list.map(f => {
       const c = countIn(f.id);
@@ -1294,7 +1339,9 @@ function renderHome(){
     }).join('') + `</div>`;
   };
   folderCards('Sal', subs.filter(f => f.sal));
-  folderCards(['Clienti','Lavori'][level] || 'Cartelle', subs.filter(f => !f.sal));
+  const plain = subs.filter(f => !f.sal);
+  if(level === 1) [...new Set(plain.map(jobYear))].sort((a, b) => b - a).forEach(y => folderCards('Lavori ' + y, plain.filter(f => jobYear(f) === y)));
+  else folderCards(['Clienti','Lavori'][level] || 'Cartelle', plain);
   if(draws.length){
     html += `<div class="sec-title">Disegni</div><div class="grid">` + draws.map(d =>
       `<div class="card" data-draw="${d.id}"><div class="thumb">${thumbSVG(d)}</div><div class="name">${esc(d.name)}</div>
@@ -1347,6 +1394,8 @@ async function newFolder(parentId){
   const name = await askText(title, word + n, 'Crea');
   if(!name) return null;
   const f = {id:uid(), name, parentId, created:Date.now(), ...(parentId ? {} : {ditta})};
+  // un lavoro fatto mentre si guarda un altro anno va in quell'anno
+  if(folderPath(parentId).length === 1 && curYear !== 'tutti' && +curYear !== thisYear()) f.anno = +curYear;
   db.folders.push(f); persist();
   return f;
 }
@@ -1360,6 +1409,7 @@ function folderMenu(id){
   const f = db.folders.find(x => x.id === id), client = !f.parentId;
   actionSheet(f.name, [
     f.sal ? {label:'✏️ Nome e data', fn: () => editSal(id)} : {label:'✏️ Rinomina', fn: async () => { const v = await askText('Rinomina', f.name, 'Salva'); if(v){ f.name = v; persist(); renderHome(); } }},
+    ...(isJob(f) ? [{label:'📅 Cambia anno (' + jobYear(f) + ')', fn: () => changeJobYear(id)}] : []),
     {label:'📂 Sposta in…', fn: () => pickPlace(f.name, {here:f.parentId || dittaOf(f), not:descendants(id), root:true}, (to, ditta) => {
       const x = db.folders.find(y => y.id === id); if(!x || descendants(id).includes(to)) return;
       x.parentId = to; if(to) delete x.ditta; else x.ditta = ditta;
@@ -1653,7 +1703,7 @@ function tableHTML(t){
   const opt = (v, cur, txt, k) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''} ${k && tbGone(k, v) ? 'hidden' : ''} ${v ? '' : 'data-lab="—"'}>${esc(txt || v)}</option>`;
   const num = (f, r, lab, ph) => `<input data-k="${f}" class="num" value="${esc(r[f]||'')}" inputmode="decimal" placeholder="${ph || '0'}" autocomplete="off" aria-label="${lab}">`;
   const kindSel = k => `<select data-k="tipo" class="${kindInfo(k).ab.length > 6 ? 'long' : ''}" aria-label="Tipo">${tbChoices('tipo', k).map(x => opt(x, k, kindInfo(x).ab, 'tipo')).join('')}${opt('+', '', 'Altro…')}</select>`;
-  const unitSel = u => `<select class="um tot" data-k="um" aria-label="Unità di misura">${tbChoices('um', u).map(x => opt(x, u, x, 'um')).join('')}${opt('+', '', 'Altro…')}</select>`;
+  const unitSel = u => `<select class="um" data-k="um" aria-label="Unità di misura">${tbChoices('um', u).map(x => opt(x, u, x, 'um')).join('')}${opt('+', '', 'Altro…')}</select>`;
   const fmtSel = r => `<select class="fmt" data-k="f" aria-label="Formato in cm">${opt('', r.f || '', 'Form.')}${formatGroups().map(g => { const o = g[1].map(v => opt(v, r.f, v, 'f')).join(''); return g[1].every(v => tbGone('f', v)) ? o : `<optgroup label="${g[0]}">${o}</optgroup>`; }).join('')}${opt('+', '', 'Altro…')}</select>`;
   const hasF = t.rows.some(r => rowKind(r, t) === 'pav');
   const cells = r => {
@@ -2657,22 +2707,47 @@ function updateHint(){
 $('#sMerge').onclick = () => { if(mergePick) return; mergePick = selShape; refresh(); };
 $('#sMergeX').onclick = () => { mergePick = null; refresh(); };
 
-/* ---- RUOTA tutta la forma, dell'angolo che vuoi, attorno al suo centro ---- */
-let rotEdit = null; // {id, base:(forma prima della rotazione, in JSON), ang}
-function rotatedCopy(base, ang){
-  const s = JSON.parse(base);
-  if(s.geo){ s.geo.rot = (s.geo.rot || 0) + ang; regen(s); return s; }
+/* ---- RUOTA tutta la forma, dell'angolo che vuoi, attorno al centro o a un suo angolo ----
+   Il perno è un punto fisso del disegno: se è un angolo attaccato a un'altra forma, ruotando resta attaccato. */
+let rotEdit = null; // {id, orig:(forma prima della rotazione, in JSON), base:(forma all'ultimo cambio di perno), off:(gradi fatti fino ad allora), ang:(gradi in tutto), pivot:{x,y} oppure null = centro}
+function shapeCenter(s){
+  if(s.geo) return {x:s.geo.cx, y:s.geo.cy};
   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
   s.pts.forEach(q => { x0=Math.min(x0,q.x); y0=Math.min(y0,q.y); x1=Math.max(x1,q.x); y1=Math.max(y1,q.y); });
-  const cx = (x0+x1)/2, cy = (y0+y1)/2, a = ang*Math.PI/180, c = Math.cos(a), sn = Math.sin(a);
-  const tr = q => { const x = q.x - cx, y = q.y - cy; return {...q, x:cx + x*c - y*sn, y:cy + x*sn + y*c}; };
+  return {x:(x0+x1)/2, y:(y0+y1)/2};
+}
+function rotatedCopy(base, ang, pivot){
+  const s = JSON.parse(base), P = pivot || shapeCenter(s), a = ang*Math.PI/180, c = Math.cos(a), sn = Math.sin(a);
+  const tr = q => { const x = q.x - P.x, y = q.y - P.y; return {...q, x:P.x + x*c - y*sn, y:P.y + x*sn + y*c}; };
+  if(s.geo){ const g = tr({x:s.geo.cx, y:s.geo.cy}); s.geo.cx = g.x; s.geo.cy = g.y; s.geo.rot = (s.geo.rot || 0) + ang; regen(s); return s; }
   s.pts = s.pts.map(tr); s.holes = (s.holes || []).map(r => r.map(tr));
   return s;
 }
+/* l'angolo della forma che tocca un'altra forma (un suo lato o un suo angolo): è il perno proposto */
+function touchingCorner(s){
+  const tol = 1.5 / view.z, others = D.shapes.filter(o => o.id !== s.id);
+  for(const q of s.pts) for(const o of others)
+    for(let i=0;i<segCount(o);i++) if(segDist(q, o.pts[i], o.pts[(i+1)%o.pts.length]) <= tol) return {x:q.x, y:q.y};
+  return null;
+}
 function startRotate(){
   const s = D.shapes.find(x => x.id === selShape); if(!s) return;
-  mergePick = null; rotEdit = {id:s.id, base:JSON.stringify(s), ang:0};
+  mergePick = null;
+  const b = JSON.stringify(s);
+  rotEdit = {id:s.id, orig:b, base:b, off:0, ang:0, pivot:isCurved(s) ? null : touchingCorner(s)};
   setRot(0); refresh();
+}
+/* cambia il perno: la rotazione fatta fin qui resta, da qui in poi si ruota attorno al nuovo punto */
+function setPivot(pv){
+  if(!rotEdit) return;
+  const s = D.shapes.find(x => x.id === rotEdit.id); if(!s) return;
+  rotEdit.base = JSON.stringify(s); rotEdit.off = rotEdit.ang; rotEdit.pivot = pv;
+  updatePivotUI(); draw();
+}
+function updatePivotUI(){
+  if(!rotEdit) return;
+  $('#rCenter').classList.toggle('primary', !rotEdit.pivot);
+  $('#rPivTxt').textContent = rotEdit.pivot ? 'Ruota attorno all’angolo arancione. Tocca un altro angolo per cambiarlo' : 'Ruota attorno al centro, oppure tocca un angolo della forma';
 }
 function setRot(ang, from){
   if(!rotEdit || !isFinite(ang)) return;
@@ -2680,22 +2755,40 @@ function setRot(ang, from){
   ang = Math.round(ang * 100) / 100;
   rotEdit.ang = ang;
   const i = D.shapes.findIndex(x => x.id === rotEdit.id); if(i < 0) return;
-  D.shapes[i] = rotatedCopy(rotEdit.base, ang);
+  D.shapes[i] = rotatedCopy(rotEdit.base, ang - rotEdit.off, rotEdit.pivot);
   if(from !== 'deg') $('#rDeg').value = numStr(ang);
   if(from !== 'range') $('#rRange').value = ang;
-  draw();
+  updatePivotUI(); draw();
 }
 function endRotate(ok, noRefresh){
   if(!rotEdit) return;
   const i = D.shapes.findIndex(x => x.id === rotEdit.id);
   if(i >= 0){
     const rotated = D.shapes[i];
-    D.shapes[i] = JSON.parse(rotEdit.base);
-    if(ok && rotEdit.ang){ pushHistory(); D.shapes[i] = rotated; save(); }
+    D.shapes[i] = JSON.parse(rotEdit.orig);
+    if(ok && JSON.stringify(rotated) !== rotEdit.orig){ pushHistory(); D.shapes[i] = rotated; save(); }
   }
   rotEdit = null;
   if(!noRefresh) refresh();
 }
+/* durante la rotazione un tocco su un angolo della forma lo sceglie come perno (sul centro torna al centro) */
+function rotTap(p){
+  const s = D.shapes.find(x => x.id === rotEdit.id); if(!s) return false;
+  const tol = tolPx(); let best = null, bd = tol;
+  if(!isCurved(s)) s.pts.forEach(q => { const d = dist(ws(q), p); if(d < bd){ bd = d; best = q; } });
+  if(best){ setPivot({x:best.x, y:best.y}); return true; }
+  if(dist(ws(shapeCenter(s)), p) < tol){ setPivot(null); return true; }
+  return false;
+}
+function drawPivot(){
+  if(!rotEdit) return;
+  const s = D.shapes.find(x => x.id === rotEdit.id); if(!s) return;
+  if(!isCurved(s)) s.pts.forEach(q => { const p = ws(q); ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, TAU); ctx.fillStyle = ink('#fff'); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = ink('#f59e0b'); ctx.stroke(); });
+  const P = ws(rotEdit.pivot || shapeCenter(s));
+  if(!rotEdit.pivot){ ctx.beginPath(); ctx.moveTo(P.x - 16, P.y); ctx.lineTo(P.x + 16, P.y); ctx.moveTo(P.x, P.y - 16); ctx.lineTo(P.x, P.y + 16); ctx.strokeStyle = ink('#f59e0b'); ctx.lineWidth = 2; ctx.stroke(); }
+  ctx.beginPath(); ctx.arc(P.x, P.y, 9, 0, TAU); ctx.fillStyle = ink('#f59e0b'); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = ink('#fff'); ctx.stroke();
+}
+$('#rCenter').onclick = () => setPivot(null);
 $('#sRot').onclick = startRotate;
 $('#rRange').oninput = e => setRot(+e.target.value, 'range');
 $('#rDeg').oninput = e => { const v = parseNum(e.target.value); if(isFinite(v)) setRot(v, 'deg'); };
@@ -2767,7 +2860,9 @@ function zoomAt(p, f){
 const INK_DARK = {'#fbfcfe':'#31363e', '#fff':'#31363e', '#243042':'#dfe5ee', '#1b2330':'#eceff4', '#6b7686':'#adb6c3', '#1f6feb':'#7db0ff', '#d93a3a':'#ff8a8a', '#b45309':'#ffbd66', '#9aa4b2':'#adb6c3',
   '#dfe4ec':'#4a515c', '#eef1f6':'#3b414b', '#e3e7ee':'#4a515c', 'rgba(255,255,255,.93)':'rgba(67,74,85,.95)', 'rgba(31,111,235,.06)':'rgba(125,176,255,.12)', 'rgba(31,111,235,.13)':'rgba(125,176,255,.24)', 'rgba(31,111,235,.08)':'rgba(125,176,255,.16)'};
 let paper = false;
-const ink = c => opts.dark && !paper && INK_DARK[c] || c;
+// modalità giorno: fondo del disegno e griglia un po' più scuri, per non abbagliare (sul PDF resta tutto bianco)
+const INK_LIGHT = {'#fbfcfe':'#eceff3', '#fff':'#f6f7f9', '#eef1f6':'#e0e4ea', '#dfe4ec':'#d0d6df', 'rgba(255,255,255,.93)':'rgba(246,247,249,.94)'};
+const ink = c => !paper && (opts.dark ? INK_DARK : INK_LIGHT)[c] || c;
 function rr(c, x, y, w, h, r){ c.beginPath(); if(c.roundRect) c.roundRect(x,y,w,h,r); else c.rect(x,y,w,h); }
 function pill(text, x, y, angle, color, bg, bold, c){
   c = c || ctx;
@@ -2799,6 +2894,7 @@ function draw(){
   }
   D.shapes.forEach(drawLabels);
   if(act && act.snapAt){ const c = ws(act.snapAt); ctx.beginPath(); ctx.arc(c.x, c.y, 9, 0, TAU); ctx.strokeStyle = ink('#f59e0b'); ctx.lineWidth = 2.5; ctx.stroke(); }
+  drawPivot();
   if(showArea && D.scale) D.shapes.forEach(s => {
     if(!s.closed) return;
     const c = ws(centroid(s.pts));
@@ -2970,6 +3066,7 @@ function onDown(p){
     act = {type:'free', down:p, moved:false, pts:[w]};
   } else {
     if(mergePick){ act = {type:'mergepick', down:p, moved:false}; return; }
+    if(rotEdit){ if(!rotTap(p)) act = {type:'pan', down:p, view0:{...view}, moved:false}; return; }
     const hv = hitVertex(p);
     if(hv){ selShape = hv.shape.id; selSide = null; act = {type:'vertex', down:p, moved:false, shape:hv.shape, idx:hv.idx}; return; }
     const hs = hitSegment(p);
