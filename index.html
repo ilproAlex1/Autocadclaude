@@ -234,6 +234,10 @@ select{pointer-events:none}
 .note-in{display:block;width:100%;min-height:150px;resize:vertical;font:inherit;font-size:16px;line-height:1.45;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--cell);color:var(--txt);outline:none;-webkit-user-select:text;user-select:text}
 .note-in:focus{border-color:var(--acc)}
 /* anteprima del PDF del Sal */
+/* titolo dell'anteprima fermo in alto, con Chiudi a destra */
+.pv-head{position:sticky;top:-20px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-20px -20px 4px;padding:14px 20px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+.pv-head h3{margin:0!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-head .btn{flex-shrink:0}
 .pdf-pv canvas{display:block;width:100%;height:auto;margin:0 0 12px;border:1px solid var(--line);border-radius:4px;box-shadow:0 2px 10px rgba(20,30,50,.18);background:#fff}
 .tb-plus button:active{background:var(--cell)}
 .tb-res{margin-top:10px;background:var(--tbg,var(--card));border:1px solid var(--tln,var(--line));border-radius:14px;padding:6px 14px}
@@ -277,6 +281,7 @@ select{pointer-events:none}
   .fab{right:24px}
   .home-actions .btn{font-size:17px;padding:14px 20px}
   .modal-box{max-width:520px;padding:24px}
+  .pv-head{top:-24px;margin:-24px -24px 6px;padding:16px 24px 12px}
   .modal-box.wide{max-width:760px}
   /* tabella: caselle e scritte più grandi */
   .tb-wrap{padding:14px 24px 92px}
@@ -439,10 +444,12 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '26';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '27';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['27', ['<b>Anteprima del PDF:</b> in alto a destra c’è il tasto <b>Chiudi</b>, sempre visibile.',
+    '<b>Punto delle migliaia:</b> nel Sal i numeri da 1.000 in su hanno il punto (1.250,50), sia quelli che scrivi sia i risultati dei calcoli. Mentre scrivi in una casella il punto sparisce e torna quando ne esci.']],
   ['26', ['<b>Aggiornamenti:</b> quando esce una versione nuova, in alto compare il pulsante <b>Aggiorna</b>: toccalo e l’app si aggiorna subito.']],
   ['25', ['<b>Anteprima del PDF:</b> prima di condividere o scaricare il PDF del Sal vedi tutte le pagine.',
     '<b>Colori:</b> nel PDF ogni appartamento ha lo stesso colore che ha nel Sal.',
@@ -1048,7 +1055,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const UNITS = ['mm','cm','m','km'];
 const UNIT_F = {mm:10, cm:1, m:0.01, km:0.00001};   // da cm a unità
 const UNIT_DEC = {mm:0, cm:1, m:2, km:3};
-const nf = (v, dec, min=0) => v.toLocaleString('it-IT', {maximumFractionDigits:dec, minimumFractionDigits:min});
+// il punto delle migliaia sempre, anche per 1.234 (in italiano toLocaleString lo mette solo da 10.000)
+const groupDigits = s => String(s).replace(/(^|[^\d.,])(\d{4,})/g, (m, p, d) => p + d.replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
+const nf = (v, dec, min=0) => groupDigits(v.toLocaleString('it-IT', {maximumFractionDigits:dec, minimumFractionDigits:min, useGrouping:false}));
 const numStr = v => v.toLocaleString('it-IT', {maximumFractionDigits:4, useGrouping:false});
 function fromCm(cm, u){ return cm * UNIT_F[u]; }
 function toCm(v, u){ return v / UNIT_F[u]; }
@@ -1715,7 +1724,8 @@ function tbAt(el){
 }
 function tableHTML(t){
   const opt = (v, cur, txt, k) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''} ${k && tbGone(k, v) ? 'hidden' : ''} ${v ? '' : 'data-lab="—"'}>${esc(txt || v)}</option>`;
-  const num = (f, r, lab, ph) => `<input data-k="${f}" class="num" value="${esc(r[f]||'')}" inputmode="decimal" placeholder="${ph || '0'}" autocomplete="off" aria-label="${lab}">`;
+  // le misure si vedono col punto delle migliaia; scrivendo si torna al numero com'è salvato (focusin qui sotto)
+  const num = (f, r, lab, ph) => `<input data-k="${f}" class="num" value="${esc(groupDigits(r[f]||''))}" inputmode="decimal" placeholder="${ph || '0'}" autocomplete="off" aria-label="${lab}">`;
   const kindSel = k => `<select data-k="tipo" class="${kindInfo(k).ab.length > 6 ? 'long' : ''}" aria-label="Tipo">${tbChoices('tipo', k).map(x => opt(x, k, kindInfo(x).ab, 'tipo')).join('')}${opt('+', '', 'Altro…')}</select>`;
   const unitSel = u => `<select class="um" data-k="um" aria-label="Unità di misura">${tbChoices('um', u).map(x => opt(x, u, x, 'um')).join('')}${opt('+', '', 'Altro…')}</select>`;
   const fmtSel = r => `<select class="fmt" data-k="f" aria-label="Formato in cm">${opt('', r.f || '', 'Form.')}${formatGroups().map(g => { const o = g[1].map(v => opt(v, r.f, v, 'f')).join(''); return g[1].every(v => tbGone('f', v)) ? o : `<optgroup label="${g[0]}">${o}</optgroup>`; }).join('')}${opt('+', '', 'Altro…')}</select>`;
@@ -1758,7 +1768,7 @@ function updateTableCalc(t){
   const s = tbEl(t.id); if(!s) return;
   s.querySelectorAll('.tb-row[data-r]').forEach((el, i) => {
     const r = t.rows[i], ar = el.querySelector('[data-ar]'), q = ar && rowQty(r, t);
-    el.querySelectorAll('.num').forEach(inp => { const v = evalNum(inp.value); inp.classList.toggle('bad', v != null && (isNaN(v) || v < 0)); });
+    el.querySelectorAll('.num').forEach(inp => { const v = evalNum(r[inp.dataset.k]); inp.classList.toggle('bad', v != null && (isNaN(v) || v < 0)); });
     if(ar){ ar.textContent = q ? (r.minus ? '−' : '') + fmtQty(q.v, q.u) : 'm²'; ar.classList.toggle('long', ar.textContent.length > 8); }
   });
 }
@@ -1766,6 +1776,13 @@ function addRow(t, minus){
   const r = emptyRow(t); r.minus = minus; t.rows.push(r); tbSave(t); renderTable();
   tbEl(t.id, r.id, 'n').focus();
 }
+/* punto delle migliaia solo da vedere: entrando nella casella si scrive sul numero salvato, uscendo torna col punto */
+$('#tbWrap').addEventListener('focusin', e => {
+  const el = e.target; if(!el.classList.contains('num')) return;
+  const {r} = tbAt(el), raw = r ? String(r[el.dataset.k] || '') : el.value;
+  if(el.value !== raw){ el.value = raw; try{ el.setSelectionRange(raw.length, raw.length); }catch(x){} }
+});
+$('#tbWrap').addEventListener('focusout', e => { const el = e.target; if(el.classList.contains('num')) el.value = groupDigits(el.value); });
 $('#tbWrap').addEventListener('input', e => {
   const el = e.target, {s, t, r} = tbAt(el); if(!t || el.tagName !== 'INPUT') return;
   if(el.dataset.k === 'name'){ t.name = el.value.trim() || (t.num ? 'Appartamento ' + t.num : 'Appartamento'); s.style.cssText = tableColor(t); }
@@ -4114,10 +4131,10 @@ async function shareSalPdf(id){
   const path = folderPath(sal.id), job = path.length > 1 ? path[path.length - 2].name : '';
   const name = ([sal.name, job].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Sal') + '.pdf';
   const touch = matchMedia('(pointer:coarse)').matches;
-  openModal(`<h3>Anteprima · ${esc(sal.name)}</h3><p>${plural(pdf.pages.length, 'pagina', 'pagine')} A4 · ${esc(name)}</p>
+  openModal(`<div class="pv-head"><h3>Anteprima · ${esc(sal.name)}</h3><button class="btn sm" id="pvClose">✕ Chiudi</button></div><p>${plural(pdf.pages.length, 'pagina', 'pagine')} A4 · ${esc(name)}</p>
     <div class="pdf-pv" id="pdfPv">${pdf.pages.map(() => '<canvas></canvas>').join('')}</div>
     <div class="mrow"><button class="btn ghost" id="mCancel">Chiudi</button><button class="btn primary" id="mOk">${touch ? '📤 Condividi' : '⬇️ Scarica PDF'}</button></div>`, null, true);
-  $('#mCancel').onclick = closeModal;
+  $('#mCancel').onclick = $('#pvClose').onclick = closeModal;
   $('#mOk').onclick = () => { closeModal(); sendPdf(bytes, name, sal.name); };
   const imgs = await pdfImages(pdf), box = $('#pdfPv'); if(!box) return;
   const px = Math.min(1400, Math.round(box.clientWidth * (window.devicePixelRatio || 1)));
