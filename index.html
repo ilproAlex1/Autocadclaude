@@ -231,6 +231,8 @@ select{pointer-events:none}
 .tb-note b{color:var(--mut);font-size:12px;text-transform:uppercase;margin-right:6px}
 .note-in{display:block;width:100%;min-height:150px;resize:vertical;font:inherit;font-size:16px;line-height:1.45;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--cell);color:var(--txt);outline:none;-webkit-user-select:text;user-select:text}
 .note-in:focus{border-color:var(--acc)}
+/* anteprima del PDF del Sal */
+.pdf-pv canvas{display:block;width:100%;height:auto;margin:0 0 12px;border:1px solid var(--line);border-radius:4px;box-shadow:0 2px 10px rgba(20,30,50,.18);background:#fff}
 .tb-plus button:active{background:var(--cell)}
 .tb-res{margin-top:10px;background:var(--tbg,var(--card));border:1px solid var(--tln,var(--line));border-radius:14px;padding:6px 14px}
 .tb-res .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--tln,var(--line));font-size:15px}
@@ -435,10 +437,13 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '24';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '25';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['25', ['<b>Anteprima del PDF:</b> prima di condividere o scaricare il PDF del Sal vedi tutte le pagine.',
+    '<b>Colori:</b> nel PDF ogni appartamento ha lo stesso colore che ha nel Sal.',
+    '<b>Disegni e note:</b> sotto ogni appartamento compaiono i suoi disegni, con le misure, e le sue note in un riquadro.']],
   ['24', ['<b>PDF del Sal:</b> nel menu ⋯ di un Sal c’è <b>Condividi PDF (A4)</b>. Il PDF è sulla carta intestata del Consorzio CEB, con tutti gli appartamenti, le misure e i totali. Sul telefono si apre la condivisione (WhatsApp, Mail…), sul computer si scarica.']],
   ['23', ['<b>Si incolla da sola:</b> mentre ruoti con il cursore o con i tasti da 15° e 90°, quando un lato arriva vicino al lato di un’altra forma la forma si gira e si attacca da sola. Per staccarla usa i tasti da 1° o scrivi i gradi.',
     '<b>Anni:</b> nella tendina ci sono il 2026 e gli anni dopo (2027, 2028…).']],
@@ -3883,10 +3888,23 @@ function wrapTxt(s, size, maxw, bold){
 }
 const fmtM = v => { const n = evalNum(v); return n == null || isNaN(n) ? String(v || '') : nf(n, 2); };
 const dayIt = t => new Date(t).toLocaleDateString('it-IT', {day:'2-digit', month:'2-digit', year:'numeric'});
+/* colori dell'appartamento come nell'app (tableColor: --h = tinta); senza tinta, il blu del Consorzio */
+function hslRgb(h, s, l){
+  s /= 100; l /= 100;
+  const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+  return [f(0), f(8), f(4)].map(v => Math.round(v * 1000) / 1000);
+}
+function aptColors(t){
+  const m = /--h:([\d.]+)/.exec(tableColor(t));
+  if(!m) return {band:C_NAVY, bandTxt:[1,1,1], bandSub:[0.85,0.88,0.97], acc:C_NAVY, head:[0.9,0.915,0.95], zebra:C_ZEBRA, box:[0.955,0.962,0.985], line:[0.88,0.9,0.94], soft:[0.965,0.97,0.99]};
+  const h = +m[1];
+  return {band:hslRgb(h, 62, 84), bandTxt:C_TXT, bandSub:C_GREY, acc:hslRgb(h, 55, 36), head:hslRgb(h, 60, 92), zebra:hslRgb(h, 60, 96.5),
+    box:hslRgb(h, 60, 94), line:hslRgb(h, 35, 84), soft:hslRgb(h, 60, 96.5)};
+}
 function buildSalPdf(sal){
   const pdf = new PDF(), W = pdf.W, H = pdf.H, M = 48, CW = W - 2*M, TOP = H - 132, BOTTOM = 74;
   const path = folderPath(sal.id), client = path.length > 2 ? path[path.length - 3].name : '', job = path.length > 1 ? path[path.length - 2].name : '';
-  const tabs = (sal.tables || []).filter(t => t.rows.some(rowFilled));
+  const tabs = (sal.tables || []).filter(t => t.rows.some(rowFilled) || t.note);
   // carta intestata: logo a sinistra, dati della sede a destra, doppia riga blu e rossa
   const letterhead = () => {
     const lw = 158, lh = lw * CEB_LOGO.h / CEB_LOGO.w;
@@ -3909,19 +3927,19 @@ function buildSalPdf(sal){
   info.forEach(([k, v], i) => { pdf.text(ix, y - 14, k, 7, true, 'left', C_GREY); pdf.text(ix, y - 29, fitTxt(v, 11, bw[i] - 20, true), 11, true, 'left', C_TXT); ix += bw[i]; });
   y -= 60;
 
-  // colonne della tabella di ogni appartamento
   const cols = [{t:'Luogo', w:150}, {t:'Tipologia', w:112}, {t:'Formato', w:62}, {t:'Misure (m)', w:92}, {t:'Quantità', w:CW - 416, r:true}];
   const RH = 17;
+  let C = aptColors({});
   const colHead = () => {
-    pdf.fillRect(M, y - 16, CW, 16, [0.9,0.915,0.95]);
+    pdf.fillRect(M, y - 16, CW, 16, C.head);
     let x = M; cols.forEach(c => { pdf.text(c.r ? x + c.w - 6 : x + 6, y - 11, c.t.toUpperCase(), 7, true, c.r ? 'right' : 'left', C_GREY); x += c.w; });
     y -= 16;
   };
-  const band = (t, more) => {
-    pdf.fillRect(M, y - 22, CW, 22, C_NAVY);
-    pdf.text(M + 8, y - 15, fitTxt(t.name + (more ? '  (continua)' : ''), 11.5, CW - 130, true), 11.5, true, 'left', [1,1,1]);
-    if(t.piano) pdf.text(W - M - 8, y - 15, t.piano, 9.5, false, 'right', [0.85,0.88,0.97]);
-    y -= 22; colHead();
+  const band = (t, more, noCols) => {
+    pdf.fillRect(M, y - 22, CW, 22, C.band); pdf.fillRect(M, y - 22, 4, 22, C.acc);
+    pdf.text(M + 12, y - 15, fitTxt(t.name + (more ? '  (continua)' : ''), 11.5, CW - 130, true), 11.5, true, 'left', C.bandTxt);
+    if(t.piano) pdf.text(W - M - 8, y - 15, t.piano, 9.5, false, 'right', C.bandSub);
+    y -= 22; if(!noCols) colHead();
   };
   const sumsBox = (c, title, big) => {
     // righe dei totali per tipologia (i pavimenti anche per formato)
@@ -3935,47 +3953,78 @@ function buildSalPdf(sal){
     const lh = big ? 19 : 15, hh = title ? (big ? 24 : 18) : 0, need = hh + lines.length * lh + 10;
     ensure(need);
     const x0 = big ? M : M + CW*0.45, w = big ? CW : CW*0.55;
-    pdf.fillRect(x0, y - need, w, need, big ? C_TINT : [0.955,0.962,0.985]);
-    pdf.fillRect(x0, y - need, 3, need, big ? C_RED : C_NAVY);
+    pdf.fillRect(x0, y - need, w, need, big ? C_TINT : C.box);
+    pdf.fillRect(x0, y - need, 3, need, big ? C_RED : C.acc);
     let yy = y - 6;
-    if(title){ pdf.text(x0 + 12, yy - (big ? 13 : 10), title, big ? 11 : 8, true, 'left', C_NAVY); yy -= hh; }
+    if(title){ pdf.text(x0 + 12, yy - (big ? 13 : 10), title, big ? 11 : 8, true, 'left', big ? C_NAVY : C.acc); yy -= hh; }
     lines.forEach(L => {
       const sz = big ? (L.main ? 11 : 9.5) : (L.main ? 9.5 : 8.5), col = L.warn ? C_RED : L.main ? C_TXT : C_GREY, lx = x0 + 12 + (L.main ? 0 : 12);
       pdf.text(lx, yy - lh + 5, L.l, sz, !!L.main, 'left', col);
       if(L.sub) pdf.text(lx + tw(L.l, sz, true) + 8, yy - lh + 5, '(' + L.sub + ')', sz - 1.5, false, 'left', C_GREY);
-      if(L.v) pdf.text(x0 + w - 12, yy - lh + 5, L.v, sz, !!L.main, 'right', L.main ? C_NAVY : C_GREY);
+      if(L.v) pdf.text(x0 + w - 12, yy - lh + 5, L.v, sz, !!L.main, 'right', L.main ? (big ? C_NAVY : C.acc) : C_GREY);
       yy -= lh;
     });
     y -= need;
   };
+  // nota dell'appartamento in un riquadro del suo colore
+  const noteBox = t => {
+    const ls = wrapTxt(t.note, 9.5, CW - 30), lh = 13;
+    let i = 0;
+    while(i < ls.length){
+      ensure(22 + lh * Math.min(2, ls.length - i));
+      const fit = Math.max(1, Math.min(ls.length - i, Math.floor((y - BOTTOM - 26) / lh))), h = 22 + fit * lh;
+      pdf.fillRect(M, y - h, CW, h, C.soft); pdf.fillRect(M, y - h, 3, h, C.acc);
+      pdf.text(M + 14, y - 13, i ? 'NOTE (continua)' : 'NOTE', 7, true, 'left', C.acc);
+      ls.slice(i, i + fit).forEach((s, k) => pdf.text(M + 14, y - 26 - k * lh, s, 9.5, false, 'left', C_TXT));
+      y -= h + 10; i += fit;
+    }
+  };
+  // disegno di una riga, sotto il suo appartamento, con le misure scritte sui lati
+  const drawingBox = r => {
+    const d = db.drawings.find(x => x.id === r.d); if(!d || !d.shapes.length) return;
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+    d.shapes.forEach(s => s.pts.forEach(p => { x0=Math.min(x0,p.x); y0=Math.min(y0,p.y); x1=Math.max(x1,p.x); y1=Math.max(y1,p.y); }));
+    let bh = Math.max(150, Math.min(300, (CW - 68) * (y1 - y0) / Math.max(x1 - x0, 1e-9) + 68));
+    const q = rowQty(r, {rows:[]}), room = y - BOTTOM - 40;
+    if(room >= 150 && room < bh) bh = room;   // se ci sta un po' più piccolo, resta sulla stessa pagina
+    ensure(bh + 26);
+    pdf.text(M, y - 11, 'Disegno · ' + fitTxt(r.n || d.name || 'senza nome', 10, CW - 180, true), 10, true, 'left', C.acc);
+    if(q) pdf.text(W - M, y - 11, 'Superficie: ' + fmtQty(q.v, q.u), 9.5, true, 'right', C_TXT);
+    y -= 18;
+    pdf.fillRect(M, y - bh, CW, bh, [1,1,1]); pdf.strokeRect(M, y - bh, CW, bh, C.line, 0.8);
+    const keep = D; D = d;
+    try{ pdfDrawing(pdf, M, y - bh, CW, bh); } finally { D = keep; }
+    y -= bh + 14;
+  };
 
   if(!tabs.length){ pdf.text(M, y, 'In questo Sal non ci sono ancora misure.', 11, false, 'left', C_GREY); y -= 20; }
   tabs.forEach(t => {
-    ensure(22 + 16 + RH * 2); band(t);
-    let z = 0;
-    t.rows.filter(rowFilled).forEach(r => {
-      if(ensure(RH)) band(t, true);
-      const k = rowKind(r, t), K = kindInfo(k), q = rowQty(r, t);
-      const mis = r.d ? 'da disegno' : K.rect ? fmtM(r.l) + ' × ' + fmtM(r.h) : '';
-      const cells = [(r.minus ? '− ' : '') + (r.n || (r.minus ? 'Da togliere' : '')), K.nm, k === 'pav' ? r.f || '' : '', mis, q ? (r.minus ? '− ' : '') + fmtQty(q.v, q.u) : 'incompleta'];
-      if(z++ % 2) pdf.fillRect(M, y - RH, CW, RH, C_ZEBRA);
-      let x = M;
-      cols.forEach((c, j) => {
-        const red = r.minus && (j === 0 || j === 4) || (j === 4 && !q);
-        pdf.text(c.r ? x + c.w - 6 : x + 6, y - 11.5, fitTxt(cells[j], 9, c.w - 12, j === 4), 9, j === 4, c.r ? 'right' : 'left', red ? C_RED : C_TXT);
-        x += c.w;
+    C = aptColors(t);
+    const rows = t.rows.filter(rowFilled);
+    if(rows.length){
+      ensure(22 + 16 + RH * 2); band(t);
+      let z = 0;
+      rows.forEach(r => {
+        if(ensure(RH)) band(t, true);
+        const k = rowKind(r, t), K = kindInfo(k), q = rowQty(r, t);
+        const mis = r.d ? 'da disegno' : K.rect ? fmtM(r.l) + ' × ' + fmtM(r.h) : '';
+        const cells = [(r.minus ? '− ' : '') + (r.n || (r.minus ? 'Da togliere' : '')), K.nm, k === 'pav' ? r.f || '' : '', mis, q ? (r.minus ? '− ' : '') + fmtQty(q.v, q.u) : 'incompleta'];
+        if(z++ % 2) pdf.fillRect(M, y - RH, CW, RH, C.zebra);
+        let x = M;
+        cols.forEach((c, j) => {
+          const red = r.minus && (j === 0 || j === 4) || (j === 4 && !q);
+          pdf.text(c.r ? x + c.w - 6 : x + 6, y - 11.5, fitTxt(cells[j], 9, c.w - 12, j === 4), 9, j === 4, c.r ? 'right' : 'left', red ? C_RED : C_TXT);
+          x += c.w;
+        });
+        y -= RH; pdf.line(M, y, W - M, y, C.line, 0.5);
       });
-      y -= RH; pdf.line(M, y, W - M, y, [0.88,0.9,0.94], 0.5);
-    });
-    y -= 8;
-    sumsBox(tableCalc([t]), tabs.length > 1 ? 'Totale ' + t.name : 'Totale', false);
-    if(t.note){
-      const ls = wrapTxt(t.note, 9, CW - 24);
-      ensure(18 + ls.length * 12); y -= 6;
-      pdf.text(M, y - 10, 'NOTE', 7, true, 'left', C_GREY); y -= 14;
-      ls.forEach(s => { ensure(12); pdf.text(M, y - 9, s, 9, false, 'left', C_TXT); y -= 12; });
-    }
-    y -= 22;
+      y -= 8;
+      sumsBox(tableCalc([t]), tabs.length > 1 ? 'Totale ' + t.name : 'Totale', false);
+      y -= 10;
+    } else { ensure(22 + 40); band(t, false, true); y -= 8; }
+    if(t.note) noteBox(t);
+    rows.filter(r => r.d).forEach(drawingBox);
+    y -= 16;
   });
   if(tabs.length > 1){ ensure(60); pdf.text(M, y, 'Riepilogo del Sal', 14, true, 'left', C_NAVY); pdf.fillRect(M, y - 6, 40, 1.6, C_RED); y -= 16; sumsBox(tableCalc(tabs), 'Tutti gli appartamenti', true); }
 
@@ -3988,25 +4037,88 @@ function buildSalPdf(sal){
     pdf.text(M, 36, fitTxt(foot, 7.5, 180), 7.5, false, 'left', C_GREY);
     pdf.text(W - M, 36, 'Pagina ' + (i + 1) + ' di ' + pdf.pages.length, 7.5, false, 'right', C_GREY);
   });
-  return pdf.build();
+  return pdf;
+}
+
+/* ---- anteprima: le pagine del PDF ridisegnate su canvas leggendo i comandi che il generatore ha scritto ---- */
+const CP1252_BACK = Object.fromEntries(Object.entries(CP1252).filter(([ch]) => ch !== '−' && ch !== '≈').map(([ch, c]) => [c, ch]));
+function pdfImages(pdf){
+  return Promise.all(pdf.imgs.map(i => new Promise(res => {
+    const im = new Image(), u = URL.createObjectURL(new Blob([i.bytes], {type:'image/jpeg'}));
+    im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => res(null); im.src = u;
+  })));
+}
+function drawPdfPage(cv, pdf, n, imgs, px){
+  const s = px / pdf.W, ctx = cv.getContext('2d');
+  cv.width = Math.round(pdf.W * s); cv.height = Math.round(pdf.H * s);
+  ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(s, 0, 0, -s, 0, pdf.H * s);
+  const src = pdf.pages[n].join('\n'), tok = /\((?:\\.|[^\\)])*\)|\/[A-Za-z0-9]+|-?\d*\.?\d+(?:e-?\d+)?|[A-Za-z*]+/g;
+  const rgb = a => `rgb(${a.map(v => Math.round(v * 255)).join(',')})`;
+  let st = [], font = 'F1', size = 10, tx = 0, ty = 0, m;
+  ctx.beginPath();
+  while((m = tok.exec(src))){
+    const t = m[0], c = t[0];
+    if(c === '(' || c === '/' || /[\d.-]/.test(c)){ st.push(t); continue; }
+    const N = k => +st[st.length - k];
+    switch(t){
+      case 'q': ctx.save(); break;
+      case 'Q': ctx.restore(); break;
+      case 'cm': ctx.transform(N(6), N(5), N(4), N(3), N(2), N(1)); break;
+      case 'Do': { const im = imgs[+st[st.length - 1].slice(3) - 1]; if(im){ ctx.save(); ctx.translate(0, 1); ctx.scale(1, -1); ctx.drawImage(im, 0, 0, 1, 1); ctx.restore(); } break; }
+      case 'rg': ctx.fillStyle = rgb([N(3), N(2), N(1)]); break;
+      case 'RG': ctx.strokeStyle = rgb([N(3), N(2), N(1)]); break;
+      case 'w': ctx.lineWidth = N(1); break;
+      case 'J': ctx.lineCap = ['butt','round','square'][N(1)] || 'butt'; break;
+      case 'j': ctx.lineJoin = ['miter','round','bevel'][N(1)] || 'miter'; break;
+      case 'm': ctx.moveTo(N(2), N(1)); break;
+      case 'l': ctx.lineTo(N(2), N(1)); break;
+      case 'c': ctx.bezierCurveTo(N(6), N(5), N(4), N(3), N(2), N(1)); break;
+      case 'h': ctx.closePath(); break;
+      case 're': ctx.rect(N(4), N(3), N(2), N(1)); break;
+      case 'f': ctx.fill(); ctx.beginPath(); break;
+      case 'S': ctx.stroke(); ctx.beginPath(); break;
+      case 'B*': ctx.fill('evenodd'); ctx.stroke(); ctx.beginPath(); break;
+      case 'Tf': font = st[st.length - 2].slice(1); size = N(1); break;
+      case 'Td': tx = N(2); ty = N(1); break;
+      case 'Tj': {
+        const raw = st[st.length - 1].slice(1, -1).replace(/\\(.)/g, '$1');
+        const txt = [...raw].map(ch => CP1252_BACK[ch.charCodeAt(0)] || ch).join('');
+        ctx.save(); ctx.translate(tx, ty); ctx.scale(1, -1);
+        ctx.font = font === 'F3' ? `italic ${size}px "Times New Roman", Times, serif` : `${font === 'F2' ? 'bold ' : ''}${size}px Helvetica, Arial, sans-serif`;
+        ctx.fillText(txt, 0, 0); ctx.restore(); break;
+      }
+    }
+    st = [];
+  }
 }
 /* sul telefono e sul tablet si apre la condivisione (WhatsApp, Mail…); sul computer, o se non si può condividere, si scarica */
-async function shareSalPdf(id){
-  const sal = db.folders.find(x => x.id === id); if(!sal) return;
-  let bytes;
-  try{ bytes = buildSalPdf(sal); }catch(e){ console.error(e); return cloudNote('Non sono riuscito a creare il PDF: ' + (e && e.message || e)); }
-  const path = folderPath(sal.id), job = path.length > 1 ? path[path.length - 2].name : '';
-  const name = ([sal.name, job].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Sal') + '.pdf';
+async function sendPdf(bytes, name, title){
   const blob = new Blob([bytes], {type:'application/pdf'});
-  const touch = matchMedia('(pointer:coarse)').matches;
-  if(touch && navigator.canShare && window.File){
+  if(matchMedia('(pointer:coarse)').matches && navigator.canShare && window.File){
     const file = new File([blob], name, {type:'application/pdf'});
     if(navigator.canShare({files:[file]})){
-      try{ await navigator.share({files:[file], title:sal.name}); return; }
+      try{ await navigator.share({files:[file], title}); return; }
       catch(e){ if(e && e.name === 'AbortError') return; }
     }
   }
   if(await saveFile(name, blob)) cloudNote('PDF del Sal pronto ✓');
+}
+async function shareSalPdf(id){
+  const sal = db.folders.find(x => x.id === id); if(!sal) return;
+  let pdf, bytes;
+  try{ pdf = buildSalPdf(sal); bytes = pdf.build(); }catch(e){ console.error(e); return cloudNote('Non sono riuscito a creare il PDF: ' + (e && e.message || e)); }
+  const path = folderPath(sal.id), job = path.length > 1 ? path[path.length - 2].name : '';
+  const name = ([sal.name, job].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Sal') + '.pdf';
+  const touch = matchMedia('(pointer:coarse)').matches;
+  openModal(`<h3>Anteprima · ${esc(sal.name)}</h3><p>${plural(pdf.pages.length, 'pagina', 'pagine')} A4 · ${esc(name)}</p>
+    <div class="pdf-pv" id="pdfPv">${pdf.pages.map(() => '<canvas></canvas>').join('')}</div>
+    <div class="mrow"><button class="btn ghost" id="mCancel">Chiudi</button><button class="btn primary" id="mOk">${touch ? '📤 Condividi' : '⬇️ Scarica PDF'}</button></div>`, null, true);
+  $('#mCancel').onclick = closeModal;
+  $('#mOk').onclick = () => { closeModal(); sendPdf(bytes, name, sal.name); };
+  const imgs = await pdfImages(pdf), box = $('#pdfPv'); if(!box) return;
+  const px = Math.min(1400, Math.round(box.clientWidth * (window.devicePixelRatio || 1)));
+  [...box.children].forEach((cv, i) => drawPdfPage(cv, pdf, i, imgs, px));
 }
 
 /* ---- tastiera (PC) ---- */
