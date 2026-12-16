@@ -44,7 +44,7 @@ input,select{-webkit-user-select:text;user-select:text}
 .acct{flex-shrink:0;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 11px;font:inherit;font-size:13px;font-weight:650;color:var(--mut);cursor:pointer;max-width:min(46vw,calc(100vw - 292px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acct.cloud{color:var(--ok);border-color:var(--ok-line);background:var(--ok-soft)}
 .list{flex:1;overflow-y:auto;padding:16px;padding-bottom:130px}
-.sec-title{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:4px 2px 10px;font-weight:700}
+.sec-title{font-size:14px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:4px 2px 10px;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;position:relative;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:transform .1s}
 .card:active{transform:scale(.98)}
@@ -53,10 +53,10 @@ html:not(.dark) .card{background:var(--crema);border-color:var(--crema-l)}
 .card .more{position:absolute;top:4px;right:4px;width:36px;height:36px;border:0;background:transparent;border-radius:10px;font-size:20px;color:var(--mut);cursor:pointer}
 .card .more:active{background:var(--bg)}
 .card .ico{width:44px;height:36px;color:#f2b632}
-.card .name{font-weight:650;word-break:break-word;padding-right:26px;font-size:17px}
+.card .name{font-weight:650;word-break:break-word;padding-right:26px;font-size:19px}
 .card .name.sal{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;padding-right:0}
-.name.sal small,.title-btn .sal small{display:inline;font-size:13.5px;font-weight:500;color:var(--mut)}
-.card .meta{font-size:14px;color:var(--mut)}
+.name.sal small,.title-btn .sal small{display:inline;font-size:14.5px;font-weight:500;color:var(--mut)}
+.card .meta{font-size:15.5px;color:var(--mut)}
 .thumb{height:96px;background:var(--stage);border:1px solid var(--line);border-radius:10px;margin-bottom:4px;overflow:hidden}
 .thumb svg{width:100%;height:100%;display:block}
 .empty{text-align:center;color:var(--mut);margin-top:12vh;padding:0 24px;line-height:1.5}
@@ -294,11 +294,11 @@ select{pointer-events:none}
   .bar .seg button{padding:9px 16px;font-size:16px}
   .list{padding:24px max(24px,calc((100% - 1200px)/2)) 130px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-bottom:28px}
-  .sec-title{font-size:14.5px}
+  .sec-title{font-size:15.5px}
   .card{padding:16px}
-  .card .name{font-size:19px}
-  .card .meta{font-size:16px}
-  .name.sal small{font-size:15.5px}
+  .card .name{font-size:21.5px}
+  .card .meta{font-size:17.5px}
+  .name.sal small{font-size:17px}
   .thumb{height:140px}
   .empty{font-size:18px}
   .home-actions{left:24px}
@@ -471,10 +471,13 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '34';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '35';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['35', ['<b>Appartamenti del Sal:</b> quelli con lo stesso numero sono lo stesso appartamento su piani diversi, quindi sulla cartella del Sal si contano una volta sola (Appartamento 1 al piano terra e Appartamento 1 al 1° piano = 1 appartamento).',
+    '<b>Nome dei Sal:</b> ora c’è il punto, <b>Sal N.1</b>, <b>Sal N.2</b>… Anche quelli già fatti cambiano da soli.',
+    '<b>Cartelle:</b> scritte ancora più grandi.']],
   ['34', ['<b>Spazio online:</b> toccando il pulsante col tuo nome vedi quanto spazio usa l’archivio online (su 1 GB gratuito di Firebase).',
     'Quando arriva all’80% compare in alto un avviso giallo, una volta al giorno. Se Firebase blocca le modifiche perché il limite è finito, l’app te lo dice: intanto quello che fai resta sul dispositivo.']],
   ['33', ['<b>Avviso del backup:</b> se il backup si ferma, in alto compare un avviso giallo. Succede se da 3 giorni le modifiche non arrivano online, se da 3 giorni non si salva il file nella cartella del computer o, senza account, se da 7 giorni non salvi un backup. Con <b>Salva</b> lo fai subito; la ✕ lo nasconde fino a domani.',
@@ -1337,9 +1340,16 @@ const byName = (a, b) => a.name.localeCompare(b.name, 'it', {numeric:true});
 const salDate = f => f.sal ? `<small>${new Date(f.created).toLocaleDateString('it-IT', {day:'2-digit', month:'2-digit', year:'numeric'})}</small>` : '';
 const inLavoro = path => path.length === 2 && !path[1].sal;   // qui si creano i Sal
 function newSal(pid){
-  const n = Math.max(0, ...db.folders.filter(f => f.parentId === pid && f.sal).map(f => Math.max(f.sal, +(/^\s*sal\s+n\s*(\d+)\s*$/i.exec(f.name) || [])[1] || 0))) + 1;
-  const f = {id:uid(), name:'Sal N' + n, sal:n, parentId:pid, created:Date.now()};
+  const n = Math.max(0, ...db.folders.filter(f => f.parentId === pid && f.sal).map(f => Math.max(f.sal, +(/^\s*sal\s+n\s*\.?\s*(\d+)\s*$/i.exec(f.name) || [])[1] || 0))) + 1;
+  const f = {id:uid(), name:'Sal N.' + n, sal:n, parentId:pid, created:Date.now()};
   db.folders.push(f); newApartment(f.id);
+}
+/* i Sal fatti prima della versione 35 si chiamano "Sal N1": diventano "Sal N.1" (solo quelli col nome di partenza).
+   Non è un'azione da annullare: undoRebase la toglie dal confronto di Annulla. */
+function fixSalNames(){
+  const ch = [];
+  db.folders.forEach(f => { const m = f.sal && /^Sal N(\d+)$/.exec(f.name); if(m){ f.name = 'Sal N.' + m[1]; ch.push('f_' + f.id); } });
+  if(ch.length){ undoRebase(ch); persist(); }
 }
 /* un Sal si apre direttamente sulla tabella; la pagina della cartella serve solo se contiene altro (disegni sciolti, cartelle) */
 function openFolder(id){
@@ -1410,7 +1420,16 @@ function countIn(fid){
   // f = cartelle (di cui s = Sal) che contiene; t e d = appartamenti e disegni, anche quelli più dentro
   const sub = db.folders.filter(x => x.parentId === fid), ids = descendants(fid), inTab = tableDrawings();
   return { f: sub.length, s: sub.filter(x => x.sal).length,
-    t: db.folders.filter(x => ids.includes(x.id)).reduce((n, x) => n + (x.tables || []).length, 0), d: db.drawings.filter(x => ids.includes(x.folderId) && !inTab.has(x.id)).length };
+    t: db.folders.filter(x => ids.includes(x.id)).reduce((n, x) => n + aptCount(x.tables || []), 0), d: db.drawings.filter(x => ids.includes(x.folderId) && !inTab.has(x.id)).length };
+}
+/* appartamenti di un Sal: quelli con lo stesso numero nel nome sono lo stesso appartamento su piani diversi
+   ("Appartamento 1" al piano terra e "Appartamento 1" al 1° piano = 1). I formati (60x60) non contano, come in tableColor;
+   senza numero conta il nome. */
+function aptCount(tables){
+  return new Set(tables.map(t => {
+    const name = String(t.name || ''), m = name.replace(/\d+([.,]\d+)?\s*[x×]\s*\d+([.,]\d+)?/gi, ' ').match(/\d+/);
+    return m ? 'n' + +m[0] : 'x' + name.trim().toLowerCase();
+  })).size;
 }
 function descendants(fid){
   const out = [fid];
@@ -1448,6 +1467,7 @@ async function changeJobYear(id){
   persist(); renderHome();
 }
 function renderHome(){
+  fixSalNames();
   const path = folderPath(curFolder);
   let cr = '';
   if(!path.length) cr = `<div class="seg" role="group" aria-label="Ditta">${Object.keys(DITTE).map(k => `<button data-ditta="${k}" class="${k === curDitta() ? 'on' : ''}" aria-pressed="${k === curDitta()}">${DITTE[k]}</button>`).join('')}</div>`;
@@ -1853,6 +1873,7 @@ function closeTable(silent){
 let tbSaveT = null;
 function tbSave(t){ t.updated = Date.now(); clearTimeout(tbSaveT); tbSaveT = setTimeout(persist, 400); }
 function tableTitle(){
+  fixSalNames();
   const p = folderPath(T.fid), f = p.pop(); if(!f) return;
   $('#tbTitle').innerHTML = `<span class="sal">${esc(f.name)} ${salDate(f)}${f.sal ? ' <small>✏️</small>' : ''}</span>` + (p.length ? `<small>${esc(p.map(x => x.name).join(' › '))}</small>` : '');
   $('#tbTitle').onclick = f.sal ? () => editSal(f.id) : null;
