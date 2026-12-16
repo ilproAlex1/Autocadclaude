@@ -144,6 +144,8 @@ html:not(.dark) .card{background:var(--crema);border-color:var(--crema-l)}
 .login-box form .btn{width:100%;margin-top:10px;padding:13px}
 .upd{position:fixed;left:12px;right:12px;margin:0 auto;max-width:440px;top:calc(10px + env(safe-area-inset-top));z-index:80;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accb);color:#fff;border-radius:14px;padding:9px 10px 9px 16px;font-size:15px;box-shadow:0 6px 20px rgba(20,30,50,.3)}
 .upd .btn{background:#fff;color:var(--accb);border:0;font-weight:700}
+.upd.warn{background:#f2b632;color:#2a1d00}
+.upd.warn .btn{color:#2a1d00}
 .note{position:fixed;left:0;right:0;margin:0 auto;bottom:calc(100px + env(safe-area-inset-bottom));z-index:60;background:var(--note);color:#fff;border-radius:12px;padding:11px 16px;font-size:14px;line-height:1.4;width:max-content;max-width:min(88vw,420px);pointer-events:none}
 .inp{width:100%;font-size:19px;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-family:inherit;outline:none;background:var(--card);color:var(--txt)}
 .inp:focus{border-color:var(--acc)}
@@ -469,10 +471,12 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '32';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '33';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['33', ['<b>Avviso del backup:</b> se il backup si ferma, in alto compare un avviso giallo. Succede se da 3 giorni le modifiche non arrivano online, se da 3 giorni non si salva il file nella cartella del computer o, senza account, se da 7 giorni non salvi un backup. Con <b>Salva</b> lo fai subito; la ✕ lo nasconde fino a domani.',
+    '<b>Dati protetti:</b> l’app chiede al browser di non cancellare da solo i suoi dati. In 💾 vedi se è attivo (🔒).']],
   ['32', ['<b>Senza internet:</b> l’app si apre e funziona anche senza rete (dopo averla aperta almeno una volta con internet). Quello che fai si salva sul dispositivo e si invia da solo quando torna la rete.',
     '<b>Backup automatico:</b> la copia di oggi sul dispositivo si aggiorna da sola un minuto dopo ogni modifica, e così il file nella cartella del computer. Sul computer, se la cartella non è ancora scelta, in alto compare la barra per sceglierla.',
     '<b>Piani:</b> c’è il <b>Piano interrato</b>, sopra il piano terra. Se scrivi un piano a mano, per esempio “5” o “5 piano”, diventa <b>5° piano</b>.',
@@ -649,6 +653,7 @@ async function runSync(){
 }
 function setAcct(state){
   if(state) acct.state = state;
+  if(acct.state === 'cloud' && CL.on) lsSet('misure_forme_online_ok', String(Date.now()));   // tutto arrivato online (per l'avviso del backup)
   const b = $('#acct');
   b.classList.toggle('cloud', acct.state === 'cloud' || acct.state === 'syncing');
   b.textContent = acct.state === 'local' ? '📱 Su questo dispositivo'
@@ -2109,6 +2114,7 @@ $('#acct').onclick = () => {
 };
 async function exportBackup(){
   await saveFile(bkName(bkToday()), new Blob([bkData()], {type:'application/json'}));
+  bk.exportAt = Date.now(); bkSave(); bkWarn(null);
 }
 $('#fileIn').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if(!f) return;
@@ -2196,6 +2202,8 @@ async function autoBackup(){
   if(bkBusy || !bkReady()) return;
   bkBusy = true;
   const day = bkToday(), sign = bkSign();
+  let dir = null;
+  if(!bk.since){ bk.since = Date.now(); bkSave(); }   // da quando ci sono dati su questo dispositivo
   try{
     if(bk.lastCopy !== day || bk.copySign !== sign){
       await bkPut('copy-' + day, bkData()); bk.lastCopy = day; bk.copySign = sign; bkSave();
@@ -2204,7 +2212,7 @@ async function autoBackup(){
   }catch(e){ console.warn('Copia automatica non riuscita', e); }
   try{
     if(bkCanDir()){
-      const dir = await bkGet('dir');
+      dir = await bkGet('dir');
       if(dir && (bk.lastFile !== day || bk.fileSign !== sign)){
         if(await dir.queryPermission({mode:'readwrite'}) === 'granted'){ await bkWriteDir(dir, day); bk.fileSign = sign; bkSave(); }
         else if(bk.lastFile !== day) bkBar(true);   // il permesso si chiede al massimo una volta al giorno
@@ -2213,6 +2221,29 @@ async function autoBackup(){
     }
   }catch(e){ console.warn('Backup nella cartella non riuscito', e); if(bk.lastFile !== day) bkBar(true); }
   bkBusy = false;
+  bkWarn(dir);
+}
+/* ---- avviso: il backup è fermo da giorni ----
+   - con l'account: ci sono modifiche che da 3 giorni non arrivano online;
+   - con la cartella del computer: da 3 giorni non si scrive nessun file;
+   - senza account e senza cartella: da 7 giorni non si salva un backup a mano (💾 → Salva backup adesso).
+   La ✕ lo nasconde fino a domani. */
+const ONLINE_OK_KEY = 'misure_forme_online_ok';
+function bkWarn(dir){
+  if(!bkReady() || $('#updBar') || bk.warnOff === bkToday()) return;
+  const ago = t => Math.floor((Date.now() - (t || 0)) / 864e5), okAt = +lsGet(ONLINE_OK_KEY) || 0;
+  let msg = '', fn = null;
+  if(CL.on && okAt && ago(okAt) >= 3 && cloudPending()) msg = `Da ${ago(okAt)} giorni le modifiche non arrivano nell’archivio online: collegati a internet con l’app aperta.`;
+  else if(dir && ago(bk.lastFileAt) >= 3){ msg = bk.lastFileAt ? `Il backup nella cartella non si salva da ${ago(bk.lastFileAt)} giorni.` : 'Il backup nella cartella non si è ancora salvato.'; fn = bkSaveToDir; }
+  else if(!CL.on && !dir && ago(bk.exportAt || bk.since) >= 7){ msg = (bk.exportAt ? `L’ultimo backup salvato è di ${ago(bk.exportAt)} giorni fa.` : 'Non hai ancora salvato un backup.') + ' Senza account i dati sono solo qui.'; fn = exportBackup; }
+  const old = $('#bkBar');
+  if(!msg){ if(old && old.dataset.warn) old.remove(); return; }
+  if(old) old.remove();   // l'avviso conta più delle altre barre del backup
+  const b = document.createElement('div'); b.id = 'bkBar'; b.className = 'upd warn'; b.dataset.warn = '1';
+  b.innerHTML = `<span>⚠️ ${esc(msg)}</span><span style="display:flex;gap:6px">${fn ? '<button class="btn sm" data-k="ok">Salva</button>' : ''}<button class="btn sm" data-k="no" aria-label="Nascondi fino a domani">✕</button></span>`;
+  if(fn) b.querySelector('[data-k=ok]').onclick = async () => { b.remove(); await fn(); };
+  b.querySelector('[data-k=no]').onclick = () => { b.remove(); bk.warnOff = bkToday(); bkSave(); };
+  document.body.append(b);
 }
 /* dopo ogni modifica, il backup si aggiorna da solo un minuto dopo */
 var bkSoonT = null;   // var e function: persist() la chiama anche prima che lo script arrivi qui
@@ -2254,13 +2285,14 @@ async function bkPickDir(){
   }catch(e){ console.warn(e); cloudNote('Backup nella cartella non riuscito: scegline un’altra.'); }
 }
 async function backupMenu(){
-  let dir = null, copies = [];
-  try{ copies = await bkCopies(); if(bkCanDir()) dir = await bkGet('dir'); }catch(e){}
+  let dir = null, copies = [], kept = false;
+  try{ copies = await bkCopies(); if(bkCanDir()) dir = await bkGet('dir'); kept = await navigator.storage.persisted(); }catch(e){}
   const last = bk.lastFileAt ? new Date(bk.lastFileAt).toLocaleString('it-IT', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'}) : '';
   const desc = (dir ? `📁 Backup automatico ogni giorno nella cartella <b>${esc(dir.name)}</b>${last ? '<br>Ultimo: ' + esc(last) : ''}.`
       : bkCanDir() ? 'Scegli una cartella del computer (anche di Google Drive, OneDrive o una chiavetta): l’app ci salverà da sola il backup <b>ogni giorno</b>.'
       : 'Qui la cartella per il backup automatico non si può scegliere: si fa dal computer, con Chrome o Edge. Su questo dispositivo usa ogni tanto “Salva backup adesso”.')
-    + `<br><br>🕘 Su questo dispositivo ci sono ${plural(copies.length, 'copia automatica', 'copie automatiche')} (una al giorno, le ultime ${BK_KEEP}).`;
+    + `<br><br>🕘 Su questo dispositivo ci sono ${plural(copies.length, 'copia automatica', 'copie automatiche')} (una al giorno, le ultime ${BK_KEEP}).`
+    + (kept ? '<br>🔒 Il browser non cancella da solo i dati dell’app.' : '<br>Il browser potrebbe cancellare i dati dell’app se manca spazio: tieni anche un backup fuori dal dispositivo.');
   actionSheet('💾 Backup', [
     {label:'⬇️ Salva backup adesso', fn: exportBackup},
     {label:'⬆️ Importa un backup', fn: () => $('#fileIn').click()},
@@ -4570,6 +4602,8 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 /* senza internet: sw.js tiene una copia dell'app e di Firebase (non dentro claude.ai) */
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.claude && window.self === window.top)
   navigator.serviceWorker.register('sw.js').catch(e => console.warn('Uso senza internet non disponibile', e));
+/* chiede al browser di non cancellare da solo i dati dell'app (dati, copie automatiche) quando manca spazio */
+try{ navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); }catch(e){}
 undoReset();
 $('#verTag').textContent = 'Versione ' + APP_VERSION;
 $('#btnUndo').onclick = $('#tbUndo').onclick = undoLast;
