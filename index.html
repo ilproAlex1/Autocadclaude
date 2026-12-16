@@ -67,7 +67,8 @@ html:not(.dark) .card{background:var(--crema);border-color:var(--crema-l)}
 /* tasti in basso: il più giù possibile, appena sopra la barretta del telefono */
 :root{--low:max(10px,calc(env(safe-area-inset-bottom) - 12px))}
 .home-actions{position:fixed;left:16px;bottom:var(--low);z-index:5}
-.ver{text-align:center;font-size:11px;color:var(--mut);margin-top:8px}
+/* scritta della versione proprio in fondo, sotto i tasti (che partono da 10px) */
+.ver{position:fixed;left:0;right:0;bottom:max(1px,calc(env(safe-area-inset-bottom) - 22px));text-align:center;font-size:10px;line-height:9px;color:var(--mut);pointer-events:none;z-index:4}
 /* tasto dell'anno: il <select> sta sopra, trasparente; il tocco apre la tendina (openDrop) */
 .home-year{position:fixed;right:16px;bottom:var(--low);z-index:5;cursor:pointer}
 .home-year select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
@@ -370,6 +371,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
     <button id="acct" class="acct" title="Account e salvataggio">📱 Su questo dispositivo</button>
   </header>
   <main id="list" class="list"></main>
+  <div id="verTag" class="ver"></div>
   <div class="home-actions"><button id="btnNewFolder" class="btn shadow">🏢 Nuovo cliente</button></div>
   <div id="yearWrap" class="home-year btn shadow hidden"><span id="yearLab"></span> ▾<select id="yearSel" aria-label="Anno dei lavori"></select></div>
   <button id="fab" class="fab" aria-label="Nuovo disegno" title="Nuovo disegno">+</button>
@@ -1467,7 +1469,7 @@ function renderHome(){
         <div class="meta">${CL.on ? plural(d.shapes.length,'forma','forme') : new Date(d.updated).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})}${(d.solids||[]).length ? ' · 3D: ' + plural(d.solids.length,'solido','solidi') : ''}</div>
         <button class="more" data-dmenu="${d.id}" aria-label="Opzioni">⋯</button></div>`).join('') + `</div>`;
   }
-  $('#list').innerHTML = html + `<div class="ver">Versione ${APP_VERSION}</div>`;   // in fondo all'elenco: in basso ci sono i tasti
+  $('#list').innerHTML = html;
   $('#list').querySelectorAll('[data-folder]').forEach(el => el.onclick = () => openFolder(el.dataset.folder));
   $('#list').querySelectorAll('[data-draw]').forEach(el => el.onclick = () => openEditor(el.dataset.draw));
   $('#list').querySelectorAll('[data-fmenu]').forEach(el => el.onclick = e => { e.stopPropagation(); folderMenu(el.dataset.fmenu); });
@@ -4524,6 +4526,7 @@ function showUpdate(v){
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') checkUpdate(); });
 
 undoReset();
+$('#verTag').textContent = 'Versione ' + APP_VERSION;
 $('#btnUndo').onclick = $('#tbUndo').onclick = undoLast;
 renderHome();
 newsAtStart();
