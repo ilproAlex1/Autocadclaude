@@ -136,6 +136,10 @@ html:not(.dark) .card{background:var(--crema);border-color:var(--crema-l)}
 .login-box{width:100%;max-width:380px;margin:auto}
 .login-box img{border-radius:20px;display:block}
 .login-box h1{font-size:25px;margin:18px 0 4px}
+/* caricamento all'avvio: logo grande in mezzo allo schermo */
+.login.wait .login-box{text-align:center}
+.login.wait .login-box img{width:min(52vw,240px);height:auto;margin:0 auto;border-radius:22%;box-shadow:0 10px 30px rgba(20,30,50,.18)}
+.login.wait .login-box h1{font-size:30px;margin-top:24px}
 .login-box p{margin:0 0 18px;color:var(--mut);line-height:1.45}
 .login-box form .btn{width:100%;margin-top:10px;padding:13px}
 .upd{position:fixed;left:12px;right:12px;margin:0 auto;max-width:440px;top:calc(10px + env(safe-area-inset-top));z-index:80;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accb);color:#fff;border-radius:14px;padding:9px 10px 9px 16px;font-size:15px;box-shadow:0 6px 20px rgba(20,30,50,.3)}
@@ -465,10 +469,14 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 <script>
 'use strict';
 /* =================== DATI =================== */
-const APP_VERSION = '31';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
+const APP_VERSION = '32';   // si vede toccando il pulsante dell'account: serve a capire se il telefono ha l'ultima versione
 /* A ogni nuova versione aggiungi in cima le novità: la prima volta che si apre l'app aggiornata
    compare il resoconto di tutte le versioni uscite dall'ultima volta. */
 const NEWS = [
+  ['32', ['<b>Senza internet:</b> l’app si apre e funziona anche senza rete (dopo averla aperta almeno una volta con internet). Quello che fai si salva sul dispositivo e si invia da solo quando torna la rete.',
+    '<b>Backup automatico:</b> la copia di oggi sul dispositivo si aggiorna da sola un minuto dopo ogni modifica, e così il file nella cartella del computer. Sul computer, se la cartella non è ancora scelta, in alto compare la barra per sceglierla.',
+    '<b>Piani:</b> c’è il <b>Piano interrato</b>, sopra il piano terra. Se scrivi un piano a mano, per esempio “5” o “5 piano”, diventa <b>5° piano</b>.',
+    '<b>All’avvio</b> il logo è grande, in mezzo allo schermo.']],
   ['31', ['<b>Annulla:</b> in alto c’è la freccia ↶: toccala e torna indietro l’ultima cosa che hai fatto (una riga eliminata, un numero scritto, un cliente creato…). Toccandola di nuovo torni ancora più indietro.',
     '<b>Eliminare una riga:</b> trascinandola a destra la riga si ferma a un terzo e compare il cestino. Si elimina solo se tocchi il cestino; toccando altrove torna al suo posto.',
     '<b>Tabella:</b> la casella del formato è più larga, luogo e QT un po’ più strette. Quando una scritta non entra nella casella diventa più piccola, così si legge.',
@@ -557,7 +565,7 @@ function loadDB(){
   try{ const d = JSON.parse(lsGet(LS_KEY)); if(d && d.folders && d.drawings) return d; }catch(e){}
   return {folders:[], drawings:[]};
 }
-function persist(){ undoRecord(); if(CL.on){ cloudSave(); cloudSchedule(); return; } lsSet(LS_KEY, JSON.stringify(db)); scheduleSync(); }
+function persist(){ undoRecord(); bkSoon(); if(CL.on){ cloudSave(); cloudSchedule(); return; } lsSet(LS_KEY, JSON.stringify(db)); scheduleSync(); }
 /* ---- Annulla (tasto ↶ in alto): torna indietro di un'azione ----
    A ogni salvataggio si confronta ogni cartella, appartamento e disegno (voci f_, t_, d_ come nell'archivio in comune)
    con com'era prima: l'azione ricorda solo le voci cambiate, così annullando non si tocca il resto.
@@ -999,7 +1007,8 @@ function showLogin(kind, err, keep){
     join: ['Entra nel gruppo', 'Manca solo il codice del gruppo: te lo dà chi ti ha invitato.', name + code, 'Entra', link('out', 'Esci da questo account')],
     reset:['Password dimenticata', 'Ti mandiamo un’email per sceglierne una nuova.', mail, 'Manda email', link('login', 'Torna indietro')]}[kind];
   $('#login').classList.remove('hidden');
-  $('#loginBox').innerHTML = `<img src="icone/metro-192.png" alt="" width="84" height="84"><h1>${P[0]}</h1><p>${P[1]}</p>
+  $('#login').classList.toggle('wait', kind === 'wait');
+  $('#loginBox').innerHTML = `<img src="icone/${kind === 'wait' ? 'metro-512' : 'metro-192'}.png" alt="" width="84" height="84"><h1>${P[0]}</h1><p>${P[1]}</p>
     <form id="lgForm">${P[2]}<div id="lgErr" class="err ${err ? '' : 'hidden'}" role="alert">${esc(err || '')}</div>${P[3] ? `<button class="btn primary" id="lgOk">${P[3]}</button>` : ''}</form><div class="sheet-actions">${P[4]}</div>`;
   const val = id => $('#' + id) ? $('#' + id).value.trim() : '';
   const all = () => ({name:val('lgName') || v.name, mail:val('lgMail') || v.mail, code:val('lgCode') || v.code});
@@ -1029,7 +1038,9 @@ async function cloudEnter(user){
   CL.user = user;
   let cached = null; try{ cached = JSON.parse(lsGet(CLOUD_KEY + user.uid)); }catch(e){}
   try{
-    let m = await F.getDoc(ref);
+    // senza rete getDoc può aspettare a lungo: se c'è l'ultima copia si parte da quella dopo pochi secondi
+    const slow = new Promise((_, no) => setTimeout(() => no(new Error('offline')), navigator.onLine === false ? 300 : 6000));
+    let m = await (cached && cached.name ? Promise.race([F.getDoc(ref), slow]) : F.getDoc(ref));
     if(!m.exists()){
       if(!j) return showLogin('join');
       await F.setDoc(ref, {nome:j.name, codice:j.code, creato:F.serverTimestamp()});
@@ -1581,7 +1592,16 @@ const TB_TYPES = {
 };
 const TB_ORDER = ['pav','riv','bat','sca','imp','mas'];
 const TB_FORMATS = [['Quadrate', ['20x20','30x30','60x60']], ['Rettangolari', ['30x60','20x120','60x120']]];
-const TB_FLOORS = ['Piano terra','1° piano','2° piano','3° piano'];
+const TB_FLOORS = ['Piano interrato','Piano terra','1° piano','2° piano','3° piano'];
+/* piano scritto a mano: "5", "5 piano", "piano 5", "5°" → "5° piano"; "interrato", "terra" → quelli dell'elenco */
+function askedFloor(v){
+  const s = v.trim().replace(/\s+/g, ' ');
+  if(/^(piano )?(interrato|seminterrato)$/i.test(s)) return /semi/i.test(s) ? 'Piano seminterrato' : 'Piano interrato';
+  if(/^(piano )?terra$/i.test(s)) return 'Piano terra';
+  const m = /^(?:piano )?(\d{1,3}) ?(?:°|º|o|\^)? ?(?:piano)?$/i.exec(s);
+  if(m) return +m[1] === 0 ? 'Piano terra' : +m[1] + '° piano';
+  return tbChoices('piano').find(x => sameText(x, s)) || s.slice(0, 30);
+}
 const TB_F = {mm:1000, cm:100, m:1};   // quante unità in un metro
 let T = null;            // {fid} cartella di cui sono aperte le tabelle
 const isKind = k => typeof k === 'string' && (Object.keys(TB_TYPES).includes(k) || /^x:./.test(k));
@@ -1925,7 +1945,7 @@ $('#tbWrap').addEventListener('change', async e => {
     t = openTables().find(x => x.id === t.id); r = t && r && t.rows.find(x => x.id === r.id);
     if(!t) return;
     if(!v) return renderTable();
-    v = k === 'f' ? askedFormat(v) : k === 'tipo' ? askedKind(v) : k === 'um' ? askedUnit(v) : tbChoices('piano').find(x => sameText(x, v)) || v.slice(0, 30);
+    v = k === 'f' ? askedFormat(v) : k === 'tipo' ? askedKind(v) : k === 'um' ? askedUnit(v) : askedFloor(v);
     keepChoice(k, v);
   }
   if(k === 'piano') t.piano = v;
@@ -2166,23 +2186,45 @@ async function bkWriteDir(dir, day){
   bk.lastFile = day; bk.lastFileAt = Date.now(); bkSave(); bkBar(false);
 }
 let bkBusy = false;
+/* impronta dei dati: se cambiano, la copia di oggi (e il file di oggi nella cartella) si riscrive */
+function bkSign(){
+  const s = JSON.stringify([db.folders, db.drawings]); let h = 0;
+  for(let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return s.length + ':' + h;
+}
 async function autoBackup(){
   if(bkBusy || !bkReady()) return;
   bkBusy = true;
-  const day = bkToday();
+  const day = bkToday(), sign = bkSign();
   try{
-    if(bk.lastCopy !== day){
-      await bkPut('copy-' + day, bkData()); bk.lastCopy = day; bkSave();
+    if(bk.lastCopy !== day || bk.copySign !== sign){
+      await bkPut('copy-' + day, bkData()); bk.lastCopy = day; bk.copySign = sign; bkSave();
       for(const k of (await bkCopies()).slice(BK_KEEP)) await bkDel('copy-' + k);
     }
   }catch(e){ console.warn('Copia automatica non riuscita', e); }
   try{
-    if(bkCanDir() && bk.lastFile !== day){
+    if(bkCanDir()){
       const dir = await bkGet('dir');
-      if(dir){ if(await dir.queryPermission({mode:'readwrite'}) === 'granted') await bkWriteDir(dir, day); else bkBar(true); }
+      if(dir && (bk.lastFile !== day || bk.fileSign !== sign)){
+        if(await dir.queryPermission({mode:'readwrite'}) === 'granted'){ await bkWriteDir(dir, day); bk.fileSign = sign; bkSave(); }
+        else if(bk.lastFile !== day) bkBar(true);   // il permesso si chiede al massimo una volta al giorno
+      }
+      else if(!dir && !(bk.askDirAfter > Date.now())) bkAskDir();
     }
-  }catch(e){ console.warn('Backup nella cartella non riuscito', e); bkBar(true); }
+  }catch(e){ console.warn('Backup nella cartella non riuscito', e); if(bk.lastFile !== day) bkBar(true); }
   bkBusy = false;
+}
+/* dopo ogni modifica, il backup si aggiorna da solo un minuto dopo */
+var bkSoonT = null;   // var e function: persist() la chiama anche prima che lo script arrivi qui
+function bkSoon(){ clearTimeout(bkSoonT); bkSoonT = setTimeout(autoBackup, 60000); }
+/* sul computer, finché non c'è la cartella del backup, una barra in alto propone di sceglierla */
+function bkAskDir(){
+  if($('#bkBar') || $('#updBar')) return;
+  const b = document.createElement('div'); b.id = 'bkBar'; b.className = 'upd';
+  b.innerHTML = `<span>💾 Scegli la cartella dove salvare il backup ogni giorno</span><span style="display:flex;gap:6px"><button class="btn sm" data-k="ok">Scegli</button><button class="btn sm" data-k="no" aria-label="Più tardi">✕</button></span>`;
+  b.querySelector('[data-k=ok]').onclick = () => { b.remove(); bkPickDir(); };
+  b.querySelector('[data-k=no]').onclick = () => { b.remove(); bk.askDirAfter = Date.now() + 7 * 864e5; bkSave(); };   // ripropone tra una settimana
+  document.body.append(b);
 }
 /* barra in alto quando il browser vuole la conferma per scrivere nella cartella (serve un tocco) */
 function bkBar(on){
@@ -2207,7 +2249,7 @@ async function bkPickDir(){
   catch(e){ if(e && e.name !== 'AbortError'){ console.warn(e); cloudNote('Questa cartella non si può usare: scegline un’altra (per esempio in Documenti).'); } return; }
   try{
     await bkPut('dir', dir); bk.lastFile = ''; bkSave();
-    await bkWriteDir(dir, bkToday());
+    await bkWriteDir(dir, bkToday()); bk.fileSign = bkSign(); bkSave();
     actionSheet('Backup automatico attivo', [], `Ogni giorno l’app salva da sola il backup nella cartella <b>${esc(dir.name)}</b> (un file per giorno). Il primo l’ha appena salvato.<br><br>Se il browser chiede il permesso per la cartella, scegli <b>Consenti a ogni visita</b>.`);
   }catch(e){ console.warn(e); cloudNote('Backup nella cartella non riuscito: scegline un’altra.'); }
 }
@@ -4525,6 +4567,9 @@ function showUpdate(v){
 }
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') checkUpdate(); });
 
+/* senza internet: sw.js tiene una copia dell'app e di Firebase (non dentro claude.ai) */
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.claude && window.self === window.top)
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn('Uso senza internet non disponibile', e));
 undoReset();
 $('#verTag').textContent = 'Versione ' + APP_VERSION;
 $('#btnUndo').onclick = $('#tbUndo').onclick = undoLast;
